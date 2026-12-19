@@ -1,0 +1,17 @@
+// Service Worker: App offline verfügbar machen (nur eigene Dateien, keine Microsoft-/KI-Daten)
+const CACHE = "lehrerapp-v0.1.0";
+const DATEIEN = ["./", "./index.html", "./styles.css", "./app.js", "./lehrplan.js", "./manifest.json", "./icons/icon.svg"];
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(DATEIEN))); self.skipWaiting(); });
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener("fetch", (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  if (url.searchParams.has("code") || url.searchParams.has("error")) return; // Microsoft-Anmeldung nicht abfangen
+  e.respondWith(
+    fetch(e.request).then((res) => { const kopie = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, kopie)); return res; })
+      .catch(() => caches.match(e.request, { ignoreSearch: true }))
+  );
+});

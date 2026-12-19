@@ -1,0 +1,19 @@
+{
+  "name": "LehrerApp",
+  "short_name": "LehrerApp",
+  "description": "Unterricht planen, Lehrplan im Blick – mit OneNote und KI",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fafbfc",
+  "theme_color": "#2f5d8a",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

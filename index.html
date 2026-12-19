@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LehrerApp</title>
+  <meta name="theme-color" content="#2f5d8a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">LehrerApp <span class="ver">v0.1</span></div>
+    <div id="account" class="account"></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="klassen" class="active">Klassen</button>
+    <button data-tab="lehrplan">Lehrplan</button>
+    <button data-tab="einstellungen">Einstellungen</button>
+  </nav>
+
+  <main id="view"></main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="lehrplan.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

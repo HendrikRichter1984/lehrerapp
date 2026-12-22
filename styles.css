@@ -93,3 +93,27 @@ textarea { min-height: 140px; }
 details summary { cursor: pointer; }
 .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: dreh .8s linear infinite; vertical-align: -2px; }
 @keyframes dreh { to { transform: rotate(360deg); } }
+/* v0.2: feiner Lehrplan-Abgleich */
+.kennzahlen { display: flex; gap: 8px; margin: 10px 0 4px; }
+.kennzahlen div { flex: 1; background: var(--grau-hell); border-radius: 8px; padding: 8px; text-align: center; }
+.kennzahlen b { display: block; font-size: 18px; }
+.kennzahlen span { font-size: 12px; color: var(--grau); }
+details.spd { border-top: 1px solid var(--rand); padding: 6px 0; }
+details.spd:first-child { border-top: 0; }
+details.spd > summary { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+details.spd > summary::-webkit-details-marker { display: none; }
+details.spd > summary .titel { font-weight: 500; flex: 1 1 60%; }
+details.spd > summary .stunden { font-size: 13px; color: var(--grau); }
+.spinhalt { padding: 6px 0 4px 20px; }
+.bereich { font-size: 13px; font-weight: 600; color: var(--blau); margin: 10px 0 2px; }
+.punkt { display: flex; gap: 6px; font-size: 14px; padding: 2px 0; }
+.haken { color: var(--gruen); font-weight: 700; min-width: 22px; }
+.haken.nein { color: var(--grau); font-weight: 400; }
+.mini { display: inline-block; font-size: 11px; color: var(--grau); border: 1px solid var(--rand); border-radius: 4px; padding: 0 4px; margin-right: 4px; white-space: nowrap; }
+.balkenzeile { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-top: 8px; }
+.fortschritt .b { background: var(--blau); }
+.spv { border-top: 1px solid rgba(0,0,0,.08); padding: 8px 0; }
+.spv:first-child { border-top: 0; }
+.spv .titel { font-weight: 500; }
+label.chk { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--text); margin: 4px 0; }
+label.chk input { width: auto; margin-top: 3px; }

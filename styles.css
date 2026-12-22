@@ -117,3 +117,26 @@ details.spd > summary .stunden { font-size: 13px; color: var(--grau); }
 .spv .titel { font-weight: 500; }
 label.chk { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--text); margin: 4px 0; }
 label.chk input { width: auto; margin-top: 3px; }
+/* v0.3: Schüler, Noten, Mitarbeit */
+.ktabs { display: flex; gap: 4px; margin: 4px 0 12px; overflow-x: auto; }
+.ktabs button { flex: 1; padding: 8px 6px; font-size: 14px; white-space: nowrap; }
+.ktabs button.aktiv { background: var(--blau); border-color: var(--blau); color: #fff; }
+@media (prefers-color-scheme: dark) { .ktabs button.aktiv { color: #0f1418; } }
+.tabellenrahmen { overflow-x: auto; background: var(--karte); border: 1px solid var(--rand); border-radius: 10px; margin-bottom: 8px; }
+table.notentab { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+.notentab th, .notentab td { border-bottom: 1px solid var(--rand); padding: 6px; text-align: center; white-space: nowrap; }
+.notentab th { font-size: 12px; font-weight: 600; cursor: pointer; vertical-align: bottom; }
+.notentab th span { font-weight: 400; color: var(--grau); }
+.notentab .name { text-align: left; position: sticky; left: 0; background: var(--karte); z-index: 1; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.notentab input.ni { width: 52px; padding: 5px; text-align: center; }
+input.fehler { border-color: var(--rot); background: rgba(179,38,30,.08); }
+table.mini-tab { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+.mini-tab td { padding: 4px 6px 4px 0; border-bottom: 1px solid var(--rand); }
+.mini-tab td:last-child { text-align: right; }
+.mzeile { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 0; border-top: 1px solid var(--rand); }
+.mzeile:first-child { border-top: 0; }
+.mname { flex: 1; min-width: 0; font-size: 15px; }
+.mknoepfe { display: flex; gap: 4px; }
+.mknoepfe button { min-width: 40px; padding: 8px 6px; font-size: 15px; }
+.mknoepfe .mp { color: var(--gruen); font-weight: 700; }
+.mknoepfe .mm { color: var(--rot); font-weight: 700; }

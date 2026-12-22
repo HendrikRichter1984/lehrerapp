@@ -1,6 +1,6 @@
 // Service Worker: App offline verfügbar machen (nur eigene Dateien, keine Microsoft-/KI-Daten)
-const CACHE = "lehrerapp-v0.2.0";
-const DATEIEN = ["./", "./index.html", "./styles.css", "./app.js", "./lehrplan.js", "./lehrplan-daten.json", "./manifest.json", "./icons/icon.svg"];
+const CACHE = "lehrerapp-v0.3.0";
+const DATEIEN = ["./", "./index.html", "./styles.css", "./app.js", "./schueler.js", "./lehrplan.js", "./lehrplan-daten.json", "./manifest.json", "./icons/icon.svg"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(DATEIEN))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));

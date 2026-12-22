@@ -1,7 +1,7 @@
-// LehrerApp v0.1 – Klassen, OneNote-Anbindung, KI-Zuordnung zum Lehrplan
+// LehrerApp v0.2 – Klassen, OneNote-Anbindung, KI-Zuordnung zum Lehrplan
 "use strict";
 
-const APP_VERSION = "0.1.0";
+const APP_VERSION = "0.2.0";
 const DATEI_ONEDRIVE = "lehrerapp-daten.json";
 const SCOPES = "openid profile offline_access User.Read Notes.ReadWrite Files.ReadWrite.AppFolder";
 const GRAPH = "https://graph.microsoft.com/v1.0";
@@ -169,6 +169,13 @@ async function seitenText(seitenId) {
 }
 
 // ---------- KI (Claude-API) ----------
+function katalogText(sps) {
+  return sps.map((s) =>
+    `## ${s.id}: ${s.titel}\nLeitziel: ${s.leitsatz || "-"}\nKompetenzen:\n` +
+    s.kompetenzen.map((k) => `- ${k.id} [${k.bereich}] ${k.text}`).join("\n") +
+    `\nGrundlegende Wissensbestände:\n` + s.wissen.map((w) => `- ${w.id} ${w.text}`).join("\n")
+  ).join("\n\n");
+}
 async function kiZuordnen(klasse, titel, text) {
   if (!settings.apiKey) throw new Error("Kein KI-Schlüssel eingetragen (Einstellungen).");
   const lp = LEHRPLAENE[klasse.zweig];
@@ -176,53 +183,106 @@ async function kiZuordnen(klasse, titel, text) {
   const sps = lp.baender[band];
   const system =
     "Du bist ein erfahrener Fachdidaktiker für Ethikunterricht in Sachsen-Anhalt. " +
-    "Du ordnest Stundenentwürfe den Kompetenzschwerpunkten des Fachlehrplans zu. " +
+    "Du gleichst Stundenentwürfe genau mit dem Fachlehrplan ab: Kompetenzschwerpunkte, einzelne Kompetenzen und grundlegende Wissensbestände. " +
+    "Du ordnest nur zu, was die Stunde tatsächlich leistet (Schülertätigkeit bzw. ausdrücklich behandelte Inhalte), nicht was nur thematisch verwandt ist. " +
     "Antworte ausschließlich mit gültigem JSON, ohne weiteren Text.";
   const user =
     `Lehrplan: ${lp.name} (Stand ${lp.stand}), Schuljahrgang(e) ${band}, Klasse ${klasse.name}.\n\n` +
-    `Kompetenzschwerpunkte:\n${sps.map((s) => `- ${s.id}: ${s.titel} (${s.fokus})`).join("\n")}\n\n` +
-    `Kompetenzbereiche:\n${lp.kompetenzbereiche.map((k) => "- " + k).join("\n")}\n\n` +
-    `Stundenentwurf "${titel}":\n"""\n${text.slice(0, 15000)}\n"""\n\n` +
-    `Gib zurück:\n{"thema": "kurzes Stundenthema", "schwerpunkte": [{"id": "<id aus der Liste>", "status": "behandelt" | "angerissen", "begruendung": "ein Satz"}], ` +
-    `"kompetenzbereiche": ["<Name aus der Liste>"], "hinweis": "optional: Auffälligkeit, z. B. Thema passt zu keinem Schwerpunkt"}\n` +
-    `Nimm nur Schwerpunkte auf, die die Stunde tatsächlich bearbeitet. "behandelt" = zentraler Gegenstand, "angerissen" = nur am Rand.`;
+    `Kompetenzbereiche: ${lp.kompetenzbereiche.join(", ")}\n\n` +
+    `KATALOG\n${katalogText(sps)}\n\n` +
+    `STUNDENENTWURF "${titel}":\n"""\n${text.slice(0, 15000)}\n"""\n\n` +
+    `Gib zurück:\n{\n` +
+    ` "thema": "kurzes Stundenthema",\n` +
+    ` "schwerpunkte": [{"id": "<Schwerpunkt-ID>", "status": "behandelt" | "angerissen", "anteil": <Prozent der Stundenzeit, Summe 100>, "begruendung": "ein Satz"}],\n` +
+    ` "kompetenzen": ["<Kompetenz-ID>", ...],\n` +
+    ` "wissen": ["<Wissens-ID>", ...],\n` +
+    ` "kompetenzbereiche": ["<Name aus der Liste>", ...],\n` +
+    ` "hinweis": "optional: Auffälligkeit, z. B. Stunde passt zu keinem Schwerpunkt oder lehrt etwas aus einem anderen Schuljahrgang"\n}\n` +
+    `Regeln: "behandelt" = zentraler Gegenstand, "angerissen" = nur am Rand. Eine Kompetenz zählt nur, wenn die Schülerinnen und Schüler sie in der Stunde selbst ausüben. ` +
+    `Ein Wissensbestand zählt nur, wenn er inhaltlich erarbeitet wird. Nutze ausschließlich IDs aus dem Katalog.`;
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "content-type": "application/json", "x-api-key": settings.apiKey,
       "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"
     },
-    body: JSON.stringify({ model: settings.model, max_tokens: 1500, system, messages: [{ role: "user", content: user }] })
+    body: JSON.stringify({ model: settings.model, max_tokens: 2500, system, messages: [{ role: "user", content: user }] })
   });
   const j = await res.json();
   if (!res.ok) throw new Error(j.error?.message || "KI-Anfrage fehlgeschlagen");
   const txt = (j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
   const json = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
-  const gueltig = new Set(sps.map((s) => s.id));
-  json.schwerpunkte = (json.schwerpunkte || []).filter((s) => gueltig.has(s.id));
-  return json;
+  return bereinigeVorschlag(json, sps, lp);
+}
+// prüft IDs gegen den Katalog und normalisiert die Zeitanteile
+function bereinigeVorschlag(v, sps, lp) {
+  const spIds = new Set(sps.map((s) => s.id));
+  const kIds = new Set(sps.flatMap((s) => s.kompetenzen.map((k) => k.id)));
+  const wIds = new Set(sps.flatMap((s) => s.wissen.map((w) => w.id)));
+  v.schwerpunkte = (v.schwerpunkte || []).filter((s) => spIds.has(s.id))
+    .map((s) => ({ ...s, status: s.status === "angerissen" ? "angerissen" : "behandelt", anteil: Math.max(0, Number(s.anteil) || 0) }));
+  v.kompetenzen = [...new Set((v.kompetenzen || []).filter((id) => kIds.has(id)))];
+  v.wissen = [...new Set((v.wissen || []).filter((id) => wIds.has(id)))];
+  // Schwerpunkte ergänzen, deren Kompetenzen/Wissen genannt, die selbst aber fehlen
+  [...v.kompetenzen, ...v.wissen].forEach((id) => {
+    const sp = lp.index[id]?.sp;
+    if (sp && !v.schwerpunkte.some((s) => s.id === sp.id)) v.schwerpunkte.push({ id: sp.id, status: "angerissen", anteil: 0, begruendung: "" });
+  });
+  v.schwerpunkte = normalisiereAnteile(v.schwerpunkte);
+  v.kompetenzbereiche = (v.kompetenzbereiche || []).filter((b) => lp.kompetenzbereiche.includes(b));
+  return v;
+}
+function normalisiereAnteile(liste) {
+  if (!liste.length) return liste;
+  const summe = liste.reduce((a, s) => a + (Number(s.anteil) || 0), 0);
+  if (summe <= 0) return liste.map((s) => ({ ...s, anteil: Math.round(100 / liste.length) }));
+  return liste.map((s) => ({ ...s, anteil: Math.round(((Number(s.anteil) || 0) / summe) * 100) }));
 }
 
 // ---------- Auswertung ----------
 function abdeckung(klasse) {
   const lp = LEHRPLAENE[klasse.zweig];
   const band = lp.bandFuer(Number(klasse.jahrgang));
-  const sps = lp.baender[band].map((s) => ({ ...s, status: "offen", stunden: [] }));
+  const sps = lp.baender[band].map((s) => ({ sp: s, id: s.id, titel: s.titel, fokus: s.fokus, status: "offen", stunden: [], zeit: 0, kTreffer: {}, wTreffer: {} }));
   const map = Object.fromEntries(sps.map((s) => [s.id, s]));
+  const bereiche = Object.fromEntries(lp.kompetenzbereiche.map((b) => [b, 0]));
+  let stundenGesamt = 0, anzahl = 0;
   Object.entries(daten.zuordnungen).forEach(([sid, z]) => {
     if (z.klasseId !== klasse.id || !z.bestaetigt) return;
-    (z.schwerpunkte || []).forEach((s) => {
-      const t = map[s.id]; if (!t) return;
+    anzahl++;
+    const dauer = Number(z.dauer) || 1;
+    stundenGesamt += dauer;
+    const anteile = normalisiereAnteile((z.schwerpunkte || []).filter((s) => map[s.id]));
+    anteile.forEach((s) => {
+      const t = map[s.id];
       t.stunden.push({ sid, titel: z.titel, datum: z.datum, status: s.status });
+      t.zeit += dauer * (s.anteil / 100);
       if (s.status === "behandelt") t.status = "behandelt";
       else if (t.status === "offen") t.status = "angerissen";
+    });
+    const genutzteBereiche = new Set();
+    (z.kompetenzen || []).forEach((id) => {
+      const e = lp.index[id]; if (!e || !map[e.sp.id]) return;
+      map[e.sp.id].kTreffer[id] = (map[e.sp.id].kTreffer[id] || 0) + 1;
+      genutzteBereiche.add(e.obj.bereich);
+    });
+    if (!genutzteBereiche.size) (z.kompetenzbereiche || []).forEach((b) => genutzteBereiche.add(b));
+    genutzteBereiche.forEach((b) => { if (b in bereiche) bereiche[b]++; });
+    (z.wissen || []).forEach((id) => {
+      const e = lp.index[id]; if (!e || !map[e.sp.id]) return;
+      map[e.sp.id].wTreffer[id] = (map[e.sp.id].wTreffer[id] || 0) + 1;
     });
   });
   const n = sps.length;
   const b = sps.filter((s) => s.status === "behandelt").length;
   const a = sps.filter((s) => s.status === "angerissen").length;
-  return { lp, band, sps, n, b, a };
+  const kGes = sps.reduce((x, s) => x + s.sp.kompetenzen.length, 0);
+  const kHat = sps.reduce((x, s) => x + Object.keys(s.kTreffer).length, 0);
+  const wGes = sps.reduce((x, s) => x + s.sp.wissen.length, 0);
+  const wHat = sps.reduce((x, s) => x + Object.keys(s.wTreffer).length, 0);
+  return { lp, band, sps, n, b, a, kGes, kHat, wGes, wHat, bereiche, stundenGesamt, anzahl };
 }
+const fmtStd = (x) => (Math.round(x * 10) / 10).toLocaleString("de-DE");
 
 // ---------- Oberfläche ----------
 let aktTab = "klassen";
@@ -336,9 +396,16 @@ async function klassenFormular(el, klasse = null) {
 }
 
 // --- Klassenansicht ---
+function balken(wert, max, klasse = "g") {
+  const p = max > 0 ? Math.round((wert / max) * 100) : 0;
+  return `<div class="fortschritt"><div class="${klasse}" style="width:${p}%"></div></div>`;
+}
 async function renderKlasse(v, k) {
   if (!k) { aktKlasse = null; return render(); }
   const a = abdeckung(k);
+  const jg9 = k.zweig === "sek" && Number(k.jahrgang) === 9;
+  const maxBereich = Math.max(1, ...Object.values(a.bereiche));
+  const maxZeit = Math.max(0.1, ...a.sps.map((s) => s.zeit));
   v.innerHTML = `
     <div class="zeile zwischen">
       <button class="klein" id="btnZurueck">← Klassen</button>
@@ -349,12 +416,23 @@ async function renderKlasse(v, k) {
     <div class="karte">
       <h3 style="margin-top:0">Lehrplan-Abdeckung (Jg. ${esc(a.band)})</h3>
       <div class="fortschritt"><div class="g" style="width:${(a.b / a.n) * 100}%"></div><div class="y" style="width:${(a.a / a.n) * 100}%"></div></div>
-      <div class="hinweis">${a.b} behandelt · ${a.a} angerissen · ${a.n - a.b - a.a} offen</div>
-      <div style="margin-top:8px">${a.sps.map((s) => `
-        <div class="sp"><span class="status ${s.status}"></span><div>
-          <div class="titel">${esc(s.titel)}</div>
-          <div class="stunden">${s.stunden.length ? s.stunden.map((x) => `${esc(datum(x.datum))} ${esc(x.titel)}${x.status === "angerissen" ? " (am Rand)" : ""}`).join(" · ") : esc(s.fokus)}</div>
-        </div></div>`).join("")}</div>
+      <div class="hinweis">Schwerpunkte: ${a.b} behandelt · ${a.a} angerissen · ${a.n - a.b - a.a} offen</div>
+      <div class="kennzahlen">
+        <div><b>${a.kHat}/${a.kGes}</b><span>Kompetenzen</span></div>
+        <div><b>${a.wHat}/${a.wGes}</b><span>Wissensbestände</span></div>
+        <div><b>${fmtStd(a.stundenGesamt)}</b><span>Std. erfasst</span></div>
+      </div>
+      <div style="margin-top:8px">${a.sps.map((s) => spDetails(s, jg9)).join("")}</div>
+    </div>
+    <div class="karte">
+      <h3 style="margin-top:0">Kompetenzbereiche</h3>
+      <div class="hinweis">In wie vielen bestätigten Stunden der Bereich trainiert wurde.</div>
+      ${Object.entries(a.bereiche).map(([b, n]) => `<div class="balkenzeile"><span>${esc(b)}</span><b>${n}</b></div>${balken(n, maxBereich)}`).join("")}
+    </div>
+    <div class="karte">
+      <h3 style="margin-top:0">Zeitanteil je Schwerpunkt</h3>
+      <div class="hinweis">Unterrichtsstunden, anteilig nach Zuordnung.</div>
+      ${a.sps.map((s) => `<div class="balkenzeile"><span>${esc(kurzTitel(s.titel))}</span><b>${fmtStd(s.zeit)} Std.</b></div>${balken(s.zeit, maxZeit, "b")}`).join("")}
     </div>
     <div class="karte">
       <div class="zeile zwischen"><h3 style="margin:0">Stundenentwürfe</h3>
@@ -369,6 +447,26 @@ async function renderKlasse(v, k) {
   $("#btnText").onclick = () => textFormular(k);
   if ($("#btnReload")) $("#btnReload").onclick = () => { ansicht.seiten = null; renderKlasse(v, k); };
   await renderSeiten(k);
+}
+function kurzTitel(t) { return t.length > 60 ? t.slice(0, 57) + "…" : t; }
+function spDetails(s, jg9) {
+  const sp = s.sp;
+  const kHat = Object.keys(s.kTreffer).length, wHat = Object.keys(s.wTreffer).length;
+  const gruppen = {};
+  sp.kompetenzen.forEach((k) => (gruppen[k.bereich] = gruppen[k.bereich] || []).push(k));
+  const pflicht = (x) => (jg9 && x.jg9 ? ` <span class="badge">Pflicht Jg. 9</span>` : "");
+  const haken = (n) => (n ? `<span class="haken">✓${n > 1 ? n : ""}</span>` : `<span class="haken nein">○</span>`);
+  return `<details class="spd"><summary><span class="status ${s.status}"></span><span class="titel">${esc(s.titel)}</span>
+      <span class="stunden">K ${kHat}/${sp.kompetenzen.length} · W ${wHat}/${sp.wissen.length} · ${fmtStd(s.zeit)} Std.</span></summary>
+    <div class="spinhalt">
+      ${sp.leitsatz ? `<div class="hinweis"><i>${esc(sp.leitsatz)}</i></div>` : ""}
+      ${Object.entries(gruppen).map(([b, ks]) => `<div class="bereich">${esc(b)}</div>` +
+        ks.map((k) => `<div class="punkt">${haken(s.kTreffer[k.id])}<span>${esc(k.text)}${pflicht(k)}</span></div>`).join("")).join("")}
+      <div class="bereich">Grundlegende Wissensbestände</div>
+      ${sp.wissen.map((w) => `<div class="punkt">${haken(s.wTreffer[w.id])}<span>${esc(w.text)}${pflicht(w)}</span></div>`).join("")}
+      <div class="bereich">Stunden</div>
+      <div class="hinweis">${s.stunden.length ? s.stunden.map((x) => `${esc(datum(x.datum))} ${esc(x.titel)}${x.status === "angerissen" ? " (am Rand)" : ""}`).join(" · ") : "noch keine"}</div>
+    </div></details>`;
 }
 function textFormular(k) {
   const el = $("#textForm");
@@ -406,19 +504,20 @@ async function renderSeiten(k) {
   eintraege.sort((a, b) => (a.createdDateTime || "").localeCompare(b.createdDateTime || ""));
   if (!eintraege.length) { ul.innerHTML = `<li class="leer">Noch keine Stundenentwürfe.</li>`; return; }
   const lp = LEHRPLAENE[k.zweig];
-  const alleSp = Object.values(lp.baender).flat();
-  const spTitel = (id) => alleSp.find((s) => s.id === id)?.titel || id;
+  const spTitel = (id) => lp.index[id]?.obj.titel || id;
   ul.innerHTML = eintraege.map((s) => {
     const z = daten.zuordnungen[s.id];
     let info = `<span class="badge">nicht zugeordnet</span>`;
-    if (z?.bestaetigt) info = z.schwerpunkte.length
-      ? z.schwerpunkte.map((x) => `<div class="hinweis"><span class="status ${x.status}"></span>${esc(spTitel(x.id))}</div>`).join("")
+    if (z?.bestaetigt) info = (z.schwerpunkte || []).length
+      ? z.schwerpunkte.map((x) => `<div class="hinweis"><span class="status ${x.status}"></span>${esc(kurzTitel(spTitel(x.id)))}${x.anteil != null ? ` · ${x.anteil} %` : ""}</div>`).join("") +
+        `<div class="hinweis">${(z.kompetenzen || []).length} Kompetenzen · ${(z.wissen || []).length} Wissensbestände · ${fmtStd(Number(z.dauer) || 1)} Std.</div>`
       : `<span class="badge">ohne Lehrplanbezug</span>`;
     else if (z?.vorschlag) info = `<span class="badge">Vorschlag wartet auf Bestätigung</span>`;
     return `<li data-sid="${esc(s.id)}">
       <div class="zeile zwischen"><div><strong>${esc(s.title || "(ohne Titel)")}</strong>
         <span class="hinweis">${esc(datum(s.createdDateTime))}${s.manuell ? " · eingefügt" : ""}</span></div>
-        <button class="klein" data-ki="${esc(s.id)}">${z?.bestaetigt ? "Neu prüfen" : "KI-Zuordnung"}</button></div>
+        <div class="zeile">${z?.bestaetigt ? `<button class="klein" data-bearb="${esc(s.id)}">Bearbeiten</button>` : ""}
+        <button class="klein" data-ki="${esc(s.id)}">${z?.bestaetigt ? "Neu prüfen" : "KI-Zuordnung"}</button></div></div>
       <div class="info">${info}</div>
       <div class="vs"></div>
     </li>`;
@@ -426,6 +525,12 @@ async function renderSeiten(k) {
   ul.querySelectorAll("[data-ki]").forEach((b) => (b.onclick = () => {
     const s = eintraege.find((x) => x.id === b.dataset.ki);
     zuordnen(k, s, b.closest("li"));
+  }));
+  ul.querySelectorAll("[data-bearb]").forEach((b) => (b.onclick = () => {
+    const s = eintraege.find((x) => x.id === b.dataset.bearb);
+    const z = daten.zuordnungen[s.id];
+    z.vorschlag = { thema: z.thema, schwerpunkte: z.schwerpunkte || [], kompetenzen: z.kompetenzen || [], wissen: z.wissen || [], kompetenzbereiche: z.kompetenzbereiche || [], dauer: z.dauer, manuell: true };
+    zeigeVorschlag(k, s, b.closest("li"));
   }));
   // offene Vorschläge anzeigen
   eintraege.forEach((s) => { const z = daten.zuordnungen[s.id]; if (z?.vorschlag && !z.bestaetigt) zeigeVorschlag(k, s, ul.querySelector(`li[data-sid="${CSS.escape(s.id)}"]`)); });
@@ -437,7 +542,8 @@ async function zuordnen(k, s, li) {
     if (!text || text.length < 20) throw new Error("Die Seite enthält kaum Text.");
     const v = await kiZuordnen(k, s.title, text);
     const alt = daten.zuordnungen[s.id] || {};
-    daten.zuordnungen[s.id] = { ...alt, klasseId: k.id, titel: s.title, datum: s.createdDateTime, quelle: s.manuell ? "manuell" : "onenote", vorschlag: v, bestaetigt: false, schwerpunkte: alt.schwerpunkte || [] };
+    v.dauer = alt.dauer || 1;
+    daten.zuordnungen[s.id] = { ...alt, klasseId: k.id, titel: s.title, datum: s.createdDateTime, quelle: s.manuell ? "manuell" : "onenote", vorschlag: v };
     speichern();
     zeigeVorschlag(k, s, li);
   } catch (e) { toast("Fehler: " + e.message, 6000); }
@@ -449,23 +555,46 @@ function zeigeVorschlag(k, s, li) {
   const lp = LEHRPLAENE[k.zweig]; const band = lp.bandFuer(Number(k.jahrgang));
   const sps = lp.baender[band];
   const gewaehlt = Object.fromEntries((v.schwerpunkte || []).map((x) => [x.id, x]));
+  const kSet = new Set(v.kompetenzen || []), wSet = new Set(v.wissen || []);
+  const dauer = Number(v.dauer) || 1;
   $(".vs", li).innerHTML = `<div class="vorschlag">
-    <div><strong>KI-Vorschlag:</strong> ${esc(v.thema || "")}</div>
+    <div><strong>${v.manuell ? "Zuordnung bearbeiten" : "KI-Vorschlag"}:</strong> ${esc(v.thema || "")}</div>
     ${v.hinweis ? `<div class="hinweis">${esc(v.hinweis)}</div>` : ""}
-    ${(v.kompetenzbereiche || []).length ? `<div class="hinweis">Kompetenzbereiche: ${esc(v.kompetenzbereiche.join(", "))}</div>` : ""}
+    <div class="zeile" style="margin-top:6px"><span class="hinweis">Dauer:</span>
+      <select data-dauer style="width:auto;padding:4px">${[1, 2, 3].map((d) => `<option value="${d}" ${d === dauer ? "selected" : ""}>${d === 1 ? "1 Stunde" : d + " Stunden"}</option>`).join("")}</select></div>
     <div style="margin-top:6px">${sps.map((sp) => {
       const g = gewaehlt[sp.id];
-      return `<div class="sp"><select data-sp="${sp.id}" style="width:auto;padding:4px">
-          <option value="">–</option>
-          <option value="behandelt" ${g?.status === "behandelt" ? "selected" : ""}>behandelt</option>
-          <option value="angerissen" ${g?.status === "angerissen" ? "selected" : ""}>angerissen</option></select>
-        <div><div class="titel">${esc(sp.titel)}</div>${g ? `<div class="stunden">${esc(g.begruendung || "")}</div>` : ""}</div></div>`;
+      const nK = sp.kompetenzen.filter((x) => kSet.has(x.id)).length, nW = sp.wissen.filter((x) => wSet.has(x.id)).length;
+      return `<div class="spv" data-spblock="${sp.id}">
+        <div class="zeile">
+          <select data-sp="${sp.id}" style="width:auto;padding:4px">
+            <option value="">–</option>
+            <option value="behandelt" ${g?.status === "behandelt" ? "selected" : ""}>behandelt</option>
+            <option value="angerissen" ${g?.status === "angerissen" ? "selected" : ""}>angerissen</option></select>
+          <input data-anteil="${sp.id}" type="number" min="0" max="100" step="5" value="${g ? g.anteil : 0}" style="width:70px;padding:4px"> %
+        </div>
+        <div class="titel" style="margin-top:4px">${esc(sp.titel)}</div>
+        ${g?.begruendung ? `<div class="stunden">${esc(g.begruendung)}</div>` : ""}
+        <details ${g ? "open" : ""}><summary class="hinweis">Kompetenzen (${nK}/${sp.kompetenzen.length}) · Wissen (${nW}/${sp.wissen.length})</summary>
+          ${sp.kompetenzen.map((x) => `<label class="chk"><input type="checkbox" data-k="${x.id}" ${kSet.has(x.id) ? "checked" : ""}><span><span class="mini">${esc(x.bereich)}</span> ${esc(x.text)}</span></label>`).join("")}
+          <div class="bereich">Wissensbestände</div>
+          ${sp.wissen.map((x) => `<label class="chk"><input type="checkbox" data-w="${x.id}" ${wSet.has(x.id) ? "checked" : ""}><span>${esc(x.text)}</span></label>`).join("")}
+        </details>
+      </div>`;
     }).join("")}</div>
     <div class="zeile" style="margin-top:8px"><button class="primary klein" data-ok>Bestätigen</button><button class="klein" data-verwerfen>Verwerfen</button></div>
   </div>`;
   $("[data-ok]", li).onclick = () => {
-    z.schwerpunkte = [...li.querySelectorAll("[data-sp]")].filter((x) => x.value).map((x) => ({ id: x.dataset.sp, status: x.value }));
-    z.kompetenzbereiche = v.kompetenzbereiche || [];
+    const kIds = [...li.querySelectorAll("[data-k]:checked")].map((x) => x.dataset.k);
+    const wIds = [...li.querySelectorAll("[data-w]:checked")].map((x) => x.dataset.w);
+    let liste = [...li.querySelectorAll("[data-sp]")].map((x) => ({ id: x.dataset.sp, status: x.value, anteil: Number(li.querySelector(`[data-anteil="${x.dataset.sp}"]`).value) || 0 }));
+    // angehakte Kompetenzen/Wissen machen den Schwerpunkt mindestens "angerissen"
+    [...kIds, ...wIds].forEach((id) => { const sp = lp.index[id]?.sp; const e = liste.find((x) => x.id === sp?.id); if (e && !e.status) e.status = "angerissen"; });
+    liste = normalisiereAnteile(liste.filter((x) => x.status));
+    z.schwerpunkte = liste; z.kompetenzen = kIds; z.wissen = wIds;
+    z.kompetenzbereiche = [...new Set(kIds.map((id) => lp.index[id]?.obj.bereich).filter(Boolean))];
+    if (!z.kompetenzbereiche.length) z.kompetenzbereiche = v.kompetenzbereiche || [];
+    z.dauer = Number($("[data-dauer]", li).value) || 1;
     z.thema = v.thema; z.bestaetigt = true; delete z.vorschlag;
     speichern(); toast("Zuordnung gespeichert"); render();
   };
@@ -480,13 +609,19 @@ function renderLehrplan(v) {
     <h2>Lehrplan Ethik</h2>
     <div class="zeile"><button class="${zweig === "sek" ? "primary" : ""}" data-z="sek">Sekundarschule</button>
     <button class="${zweig === "gym" ? "primary" : ""}" data-z="gym">Gymnasium</button></div>
-    <p class="hinweis">${esc(lp.name)}, Stand ${esc(lp.stand)}. Quelle: ${esc(lp.quelle)}. Die Kurzbeschreibungen sind Zusammenfassungen, nicht der Lehrplantext.</p>
+    <p class="hinweis">${esc(lp.name)}, Stand ${esc(lp.stand)}. Quelle: ${esc(lp.quelle)}.</p>
     <div class="karte"><strong>Kompetenzbereiche</strong><div class="hinweis">${lp.kompetenzbereiche.map(esc).join(" · ")}</div></div>
     ${Object.entries(lp.baender).map(([band, sps]) => `<div class="karte"><h3 style="margin-top:0">Schuljahrgang ${esc(band)}</h3>
-      ${sps.map((s) => `<div class="sp"><div><div class="titel">${esc(s.titel)}</div><div class="stunden">${esc(s.fokus)}</div></div></div>`).join("")}</div>`).join("")}`;
+      ${sps.map((sp) => `<details class="spd"><summary><span class="titel">${esc(sp.titel)}</span>
+          <span class="stunden">${sp.kompetenzen.length} Kompetenzen · ${sp.wissen.length} Wissensbestände</span></summary>
+        <div class="spinhalt">
+          ${sp.leitsatz ? `<div class="hinweis"><i>${esc(sp.leitsatz)}</i></div>` : ""}
+          ${sp.kompetenzen.map((k) => `<div class="punkt"><span class="mini">${esc(k.bereich)}</span><span>${esc(k.text)}${k.jg9 ? ' <span class="badge">Pflicht Jg. 9</span>' : ""}</span></div>`).join("")}
+          <div class="bereich">Grundlegende Wissensbestände</div>
+          ${sp.wissen.map((w) => `<div class="punkt"><span>• ${esc(w.text)}${w.jg9 ? ' <span class="badge">Pflicht Jg. 9</span>' : ""}</span></div>`).join("")}
+        </div></details>`).join("")}</div>`).join("")}`;
   v.querySelectorAll("[data-z]").forEach((b) => (b.onclick = () => { ansicht.lpZweig = b.dataset.z; render(); }));
 }
-
 // --- Einstellungen ---
 function renderEinstellungen(v) {
   v.innerHTML = `
@@ -539,6 +674,8 @@ document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => zeig
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
 (async () => {
   await redirectVerarbeiten();
+  try { await ladeLehrplaene(); }
+  catch (e) { $("#view").innerHTML = `<div class="karte leer">${esc(e.message)}</div>`; return; }
   render();
   if (await getToken()) { await ausOneDriveLaden(); render(); }
 })();

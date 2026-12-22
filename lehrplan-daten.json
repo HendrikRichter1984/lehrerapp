@@ -1,0 +1,2717 @@
+{
+ "sek": {
+  "name": "Ethikunterricht Sekundarschule",
+  "stand": "01.08.2019",
+  "quelle": "Fachlehrplan Ethikunterricht Sekundarschule, Ministerium für Bildung Sachsen-Anhalt / LISA, Lizenz CC BY-SA 3.0",
+  "kompetenzbereiche": [
+   "Differenzierendes Wahrnehmen",
+   "Verstehen und Deuten",
+   "Untersuchen und Zergliedern",
+   "Denken in Gegensätzen",
+   "Kreatives Denken"
+  ],
+  "schwerpunkte": [
+   {
+    "band": "5/6",
+    "bereich": "Glück",
+    "titel": "Glück: Die Vielfalt und Individualität von Glücksvorstellungen",
+    "leitsatz": "sich mit der Vielfalt und Individualität von Glücksvorstellungen auseinandersetzen",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "von Alltagserfahrungen ausgehend die individuellen Aspekte von Glück und Unglück beschreiben",
+      "id": "sek56-glueck-k1"
+     },
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "die inhaltliche Vielfalt von Glücksvorstellungen als bedeutsam für das eigene Leben wahrnehmen",
+      "id": "sek56-glueck-k2"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "anhand ausgewählter Texte Antworten auf die Frage nach dem Glück formulieren und den eigenen Standpunkt überprüfen",
+      "id": "sek56-glueck-k3"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "in unserem Sprechen vom Glück und Unglück verschiedene Bedeutungen unterscheiden und den Unterschied zwischen zugefallenem und „erarbeitetem“ Glück bestimmen",
+      "id": "sek56-glueck-k4"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "im Widerstreit verschiedener Glücksvorstellungen begründet Stellung beziehen",
+      "id": "sek56-glueck-k5"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "eigene Glücksvorstellungen in Form von Bildern, Geschichten und Spielen ausdrücken und zur Diskussion stellen",
+      "id": "sek56-glueck-k6"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek56-glueck-w1",
+      "text": "„Glück“ und verwandte Worte in unserer Sprache"
+     },
+     {
+      "id": "sek56-glueck-w2",
+      "text": "Arten von Bedürfnissen"
+     },
+     {
+      "id": "sek56-glueck-w3",
+      "text": "Utopien"
+     }
+    ],
+    "id": "sek56-glueck"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Freiheit",
+    "titel": "Freiheit: Freiheit und Vernunft",
+    "leitsatz": "Freiheit und Vernunft als Voraussetzungen eigenverantwortlichen und begründeten Handelns reflektieren",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "den Menschen als ein Wesen der bewussten Entscheidung beschreiben und die Notwendigkeit von Entscheidungen für das eigene Leben reflektieren",
+      "id": "sek56-freiheit-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "den Menschen im Unterschied zu anderen Lebewesen als ein moralisches Wesen verstehen, das Gut und Böse unterscheiden kann",
+      "id": "sek56-freiheit-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "die Vernunft als Vermögen des Menschen bestimmen, sich an Gründen zu orientieren",
+      "id": "sek56-freiheit-k3"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "eigene Bedürfnisse und Abhängigkeiten in ein Verhältnis setzen zu wachsenden Gestaltungsspielräumen im eigenen Leben",
+      "id": "sek56-freiheit-k4"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "Einschränkungen von Freiheit hinterfragen und Freiräume sinnvoll gestalten",
+      "id": "sek56-freiheit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek56-freiheit-w1",
+      "text": "Freiheit (Willentlichkeit und Zurechenbarkeit) im Unterschied zu Schicksal, Notwendigkeit, Zufall"
+     },
+     {
+      "id": "sek56-freiheit-w2",
+      "text": "Freiheit und Vernunft als Voraussetzungen für moralisches Handeln (Mensch-Tier-Vergleich)"
+     },
+     {
+      "id": "sek56-freiheit-w3",
+      "text": "Möglichkeiten und Grenzen von persönlichen Freiheiten"
+     },
+     {
+      "id": "sek56-freiheit-w4",
+      "text": "Arten von Bedürfnissen"
+     }
+    ],
+    "id": "sek56-freiheit"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Verantwortung",
+    "titel": "Verantwortung: Formen und Motive von Verantwortungsübernahme",
+    "leitsatz": "Formen und Motive von Verantwortungsübernahme in verschiedenen Lebensbereichen wahrnehmen und eigenes Handeln entsprechend einschätzen",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "Art und Umfang der Verantwortung schildern und vergleichen, die Personen in ihren Lebensbereichen tragen",
+      "id": "sek56-verantwortung-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "anhand von Beispielen Motive für verantwortliches Handeln benennen und Folgen erkennen",
+      "id": "sek56-verantwortung-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "den Begriff der Verantwortung klären und den Umfang und die Vielschichtigkeit des Begriffes in digitaler Form visualisieren",
+      "id": "sek56-verantwortung-k3"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "sich in eigenen Lebensbereichen in verantwortungsbewusstes und verantwortungsloses Handeln hineindenken und die jeweiligen Folgen abschätzen",
+      "id": "sek56-verantwortung-k4"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "in einem exemplarischen Handlungsfeld alternative Formen verantwortlichen Handelns entwerfen",
+      "id": "sek56-verantwortung-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek56-verantwortung-w1",
+      "text": "Goldene Regel"
+     },
+     {
+      "id": "sek56-verantwortung-w2",
+      "text": "Regeln, Normen und Werte"
+     },
+     {
+      "id": "sek56-verantwortung-w3",
+      "text": "Prinzipien verantwortlichen Handelns (z. B. Wohlwollen, Gerechtigkeit, Nützlichkeit)"
+     },
+     {
+      "id": "sek56-verantwortung-w4",
+      "text": "digitale Visualisierungen (z. B. Mindmap, Cluster, Präsentation)"
+     },
+     {
+      "id": "sek56-verantwortung-w5",
+      "text": "Verantwortung als mehrstellige Relation"
+     },
+     {
+      "id": "sek56-verantwortung-w6",
+      "text": "Verantwortung für Vergangenes und Zukünftiges"
+     }
+    ],
+    "id": "sek56-verantwortung"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Gerechtigkeit",
+    "titel": "Gerechtigkeit: Maßstäbe gerechter Verteilung",
+    "leitsatz": "Maßstäbe gerechter Verteilung in ihrem persönlichen Umfeld reflektieren und in ihrem Urteilen und Handeln berücksichtigen",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "Felder (z. B. Familie/Schule), in denen Güter und Lasten verteilt oder geteilt werden, unter dem Aspekt gerechter Verteilung beschreiben",
+      "id": "sek56-gerechtigkeit-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "Gerechtigkeitssymbole erkennen, befragen, verstehen und erstellen",
+      "id": "sek56-gerechtigkeit-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "unter der Berücksichtigung von Besonderheiten in den Lebenssituationen der Menschen die Verteilung von Gütern unter Gerechtigkeitsmaßstäben analysieren",
+      "id": "sek56-gerechtigkeit-k3"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "mögliche Handlungen in ausgewählten Konfliktsituationen unter dem Aspekt von „gerecht und ungerecht“ bewerten und auf ihre Tauglichkeit hin überprüfen",
+      "id": "sek56-gerechtigkeit-k4"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "Ideen zur Aufdeckung und Behebung ungerechter Verhältnisse im persönlichen Umfeld formulieren",
+      "id": "sek56-gerechtigkeit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek56-gerechtigkeit-w1",
+      "text": "Darstellungen von Gerechtigkeit: (z. B. Justitia)"
+     },
+     {
+      "id": "sek56-gerechtigkeit-w2",
+      "text": "Maßstäbe von Verteilungsgerechtigkeit: Gleichheit, Gleichberechtigung, Leistung, Vertrag/Versprechen, Bedürfnis, Macht/Autorität"
+     }
+    ],
+    "id": "sek56-gerechtigkeit"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Glaube",
+    "titel": "Glaube: Die Bedeutung von Religiosität im Leben von Menschen",
+    "leitsatz": "die Bedeutung von Religiosität im Leben von Menschen erkennen und eigene Lebens- und Weltdeutungen mit religiösen Antworten ins Gespräch bringen",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "Erscheinungsformen des Religiösen in ihrem Lebensumfeld beschreiben und in ihrer Pluralität in einem kollaborativen digitalen Dokument erfassen",
+      "id": "sek56-glaube-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "anhand von Zeugnissen religiöser Menschen die Bedeutsamkeit von Religiosität für die Lebensgestaltung von Menschen aufzeigen",
+      "id": "sek56-glaube-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "religiöse von nicht-religiösen (säkularen) Antworten auf Lebensfragen unterscheiden",
+      "id": "sek56-glaube-k3"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "Gottes- und Menschenbilder in den monotheistischen Weltreligionen untersuchen und vergleichen",
+      "id": "sek56-glaube-k4"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "religiöse sowie nicht-religiöse Antworten auf Lebensfragen vergleichen, den eigenen Standpunkt bestimmen und Regeln eines toleranten Miteinanders beachten",
+      "id": "sek56-glaube-k5"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "eigene Antworten auf existenzielle Fragen mit sprachlichen und nichtsprachlichen Mitteln präsentieren und austauschen",
+      "id": "sek56-glaube-k6"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek56-glaube-w1",
+      "text": "Unterscheidung von Religion (Kultur) und Religiosität (Subjekt)"
+     },
+     {
+      "id": "sek56-glaube-w2",
+      "text": "Grundzüge von Judentum, Christentum und Islam (z. B. Gottesbilder, Gläubige, Rituale, Symbole)"
+     }
+    ],
+    "id": "sek56-glaube"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Lebensgestaltung",
+    "titel": "Lebensgestaltung: Der Wert von sozialen Beziehungen",
+    "leitsatz": "den Wert von sozialen Beziehungen erkennen und bei der eigenen Lebensgestaltung berücksichtigen",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "die eigene Identität in der Vielfalt ihrer sozialen Bezüge beschreiben",
+      "id": "sek56-lebensgestaltung-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "den Menschen als soziales Wesen verstehen und den Wert von sozialen Beziehungen aufzeigen",
+      "id": "sek56-lebensgestaltung-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "verschiedene Formen freundschaftlicher und familiärer Bindungen unterscheiden und den eigenen Beitrag zum Gelingen von Beziehungen bestimmen",
+      "id": "sek56-lebensgestaltung-k3"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "Risikopotentiale der persönlichen Kommunikation in sozialen Netzwerken identifizieren und mögliche Vermeidungsstrategien untersuchen und einschätzen",
+      "id": "sek56-lebensgestaltung-k4"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "das Wechselspiel von Zuwendung und Abgrenzung in sozialen Beziehungen reflektieren und bei der eigenen Lebensgestaltung berücksichtigen",
+      "id": "sek56-lebensgestaltung-k5"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "Chancen und Risiken der Freigabe von privaten Informationen bei der Onlinekommunikation anhand von Beispielen abwägen",
+      "id": "sek56-lebensgestaltung-k6"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "Vorschläge entwerfen, wie ein freundschaftliches Miteinander gestaltet werden kann",
+      "id": "sek56-lebensgestaltung-k7"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek56-lebensgestaltung-w1",
+      "text": "soziale Rollen"
+     },
+     {
+      "id": "sek56-lebensgestaltung-w2",
+      "text": "Familienformen"
+     },
+     {
+      "id": "sek56-lebensgestaltung-w3",
+      "text": "Gefahren bei der Onlinekommunikation (z. B. Cybermobbing, Cybergrooming, Sexting)"
+     },
+     {
+      "id": "sek56-lebensgestaltung-w4",
+      "text": "Arten der Freundschaft (z. B. Aristoteles)"
+     },
+     {
+      "id": "sek56-lebensgestaltung-w5",
+      "text": "Netiquette, ethische Prinzipien der Kommunikation (z. B. Sachlichkeit, Meinungsfreiheit, Perspektivenvielfalt)"
+     },
+     {
+      "id": "sek56-lebensgestaltung-w6",
+      "text": "Toleranz und Anerkennung"
+     }
+    ],
+    "id": "sek56-lebensgestaltung"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Natur – Mensch – Technik",
+    "titel": "Natur – Mensch – Technik: Das Verhältnis Mensch – Natur",
+    "leitsatz": "aus Alltagserfahrungen heraus das Verhältnis von Mensch und Natur bestimmen, die Notwendigkeit eines verantwortungsvollen Umgangs mit der Natur begründen und die erworbenen Kenntnisse in einem digitalen Produkt präsentieren",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "aus den eigenen Alltagserfahrungen heraus erkennen, welche unterschiedlichen Bedeutungen die Natur für Menschen hat, und sich als Teil der Natur sehen",
+      "id": "sek56-nmt-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "die Sonderstellung des Menschen als Natur- und Vernunftwesen beschreiben und Gründe für einen verantwortungsvollen Umgang mit der Natur formulieren",
+      "id": "sek56-nmt-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "den eigenen Naturbegriff klären, und den Wert der Natur für den Menschen bestimmen",
+      "id": "sek56-nmt-k3"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "verantwortungsvolles und verantwortungsloses Handeln im Blick auf die Natur anhand von Beispielen diskutieren und kritisch bewerten",
+      "id": "sek56-nmt-k4"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "Beispiele eines bewahrenden Umgangs mit der Natur präsentieren und das eigene Handeln unter ökologischen Gesichtspunkten reflektieren",
+      "id": "sek56-nmt-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek56-nmt-w1",
+      "text": "Ökologische Verantwortung"
+     },
+     {
+      "id": "sek56-nmt-w2",
+      "text": "Ziele und Grenzen von Naturschutz"
+     }
+    ],
+    "id": "sek56-nmt"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Glück",
+    "titel": "Glück: Glücksversprechungen",
+    "leitsatz": "Glücksversprechungen überprüfen und sich kritisch positionieren",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "sich selbst als Adressaten vielfältiger Glücksversprechungen wahrnehmen",
+      "id": "sek78-glueck-k1"
+     },
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "den Einfluss dieser Versprechungen auf das eigene Denken und Handeln aufdecken",
+      "id": "sek78-glueck-k2"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "mit Hilfe von Erfahrungsberichten und Erhebungen mögliche Gefahren einer Außensteuerung des eigenen Lebens abschätzen",
+      "id": "sek78-glueck-k3"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "in der Auseinandersetzung mit Glücksangeboten das Verhältnis von Fremdbestimmung und Selbstbestimmung im eigenen Leben bestimmen",
+      "id": "sek78-glueck-k4"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "sich über den Stellenwert von Konsum und Verzicht in einem gelingenden Leben verständigen",
+      "id": "sek78-glueck-k5"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "Alternativen zu einem konsumbestimmten Verhalten entwerfen",
+      "id": "sek78-glueck-k6"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek78-glueck-w1",
+      "text": "offene und versteckte Glücksversprechungen (z. B. Werbung, „Heilslehren“, materieller Besitz, virtuelle Welten (soziale Netzwerke, Videospiele)"
+     },
+     {
+      "id": "sek78-glueck-w2",
+      "text": "Sucht und Sehnsucht"
+     },
+     {
+      "id": "sek78-glueck-w3",
+      "text": "materielle, ideelle und soziale Bedürfnisse"
+     },
+     {
+      "id": "sek78-glueck-w4",
+      "text": "Willensfreiheit"
+     }
+    ],
+    "id": "sek78-glueck"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Freiheit",
+    "titel": "Freiheit: Eigene Freiheit und die Freiheit anderer",
+    "leitsatz": "Freiheit als Entfaltung der eigenen Persönlichkeit begreifen und die Begrenzung der eigenen Freiheit durch die Freiheiten anderer berücksichtigen",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "Erfahrungen von gelungener und verweigerter Freiheit im eigenen Leben reflektieren",
+      "id": "sek78-freiheit-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "den Zusammenhang von eigener Freiheit und Achtung der Freiheit anderer aufdecken",
+      "id": "sek78-freiheit-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "negative und positive Freiheit unterscheiden, um Freiheit als Herausforderung bewusster und verantwortlicher Lebensgestaltung anzunehmen",
+      "id": "sek78-freiheit-k3"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "in ausgewählten Konflikten von eigener Freiheit und Freiheit der anderen vermitteln",
+      "id": "sek78-freiheit-k4"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "in Gedankenexperimenten die Selbstaufhebung einer unbegrenzten Freiheit aufdecken",
+      "id": "sek78-freiheit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek78-freiheit-w1",
+      "text": "negative und positive Freiheit"
+     },
+     {
+      "id": "sek78-freiheit-w2",
+      "text": "Toleranz und Anerkennung"
+     },
+     {
+      "id": "sek78-freiheit-w3",
+      "text": "Freiheit und Willkür/Anarchie"
+     },
+     {
+      "id": "sek78-freiheit-w4",
+      "text": "Formen von Gewalt"
+     },
+     {
+      "id": "sek78-freiheit-w5",
+      "text": "Konflikte und Konfliktlösungen"
+     }
+    ],
+    "id": "sek78-freiheit"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Verantwortung",
+    "titel": "Verantwortung: Eigenverantwortung in gesellschaftlichen Zusammenhängen",
+    "leitsatz": "die zunehmende Eigenverantwortung in gesellschaftlichen Zusammenhängen reflektieren",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "im Prozess des Erwachsenwerdens die zunehmende Verantwortung für andere und die erhöhte Eigenverantwortlichkeit im Handeln wahrnehmen sowie sich mit moralischen Bewertungsmaßstäben auseinandersetzen",
+      "id": "sek78-verantwortung-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "den Zusammenhang von verantwortlichem Handeln und einem guten Leben in einer Gemeinschaft erfassen und begründen",
+      "id": "sek78-verantwortung-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "den Unterschied und den Zusammenhang von moralischer und rechtlicher Verantwortung klären und an Beispielen deutlich machen",
+      "id": "sek78-verantwortung-k3"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "mögliche Konflikte zwischen zunehmendem Freiheitsbedürfnis, steigender Eigenverantwortlichkeit und moralischen Maßstäben erkennen und bewerten",
+      "id": "sek78-verantwortung-k4"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "Ideen und Hypothesen zum verantwortlichen Zusammenleben von Menschen unterschiedlicher Gesellschaftsgruppen und Kulturen entwickeln",
+      "id": "sek78-verantwortung-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek78-verantwortung-w1",
+      "text": "Grundsätze gegenseitiger Achtung (Umgangsformen, Kommunikationsregeln, Toleranz und Respekt)"
+     },
+     {
+      "id": "sek78-verantwortung-w2",
+      "text": "moralische und rechtliche Verantwortung"
+     },
+     {
+      "id": "sek78-verantwortung-w3",
+      "text": "Egoismus und Altruismus als Antriebe des Handelns"
+     }
+    ],
+    "id": "sek78-verantwortung"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Gerechtigkeit",
+    "titel": "Gerechtigkeit: Verschiedene Begriffe von Gerechtigkeit",
+    "leitsatz": "verschiedene Begriffe von Gerechtigkeit differenzieren und auf unterschiedliche Lebensbereiche anwenden",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "Verhältnis von Leistung, Bewertung und Entlohnung für sich und andere nach Kriterien von Gerechtigkeit beschreiben und differenzieren",
+      "id": "sek78-gerechtigkeit-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "Darstellungen auf Aussagen zu Gerechtigkeit hin untersuchen und diese in ein Verhältnis zum eigenen Verständnis setzen",
+      "id": "sek78-gerechtigkeit-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "Ungerechtigkeiten zwischen den Geschlechtern auf ihre möglichen Ursachen hin untersuchen, ihre Folgen benennen und den Begriff der Geschlechtergerechtigkeit näher bestimmen",
+      "id": "sek78-gerechtigkeit-k3"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "anhand von Beispielen den Zusammenhang von Gleichbehandlung und Gerechtigkeit problematisieren und bei der Begründung eigener Entscheidungen berücksichtigen",
+      "id": "sek78-gerechtigkeit-k4"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "Ideen und Hypothesen entwickeln und präsentieren, wie eine Institution aussehen könnte, die für Gerechtigkeit sorgt",
+      "id": "sek78-gerechtigkeit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek78-gerechtigkeit-w1",
+      "text": "ausgleichende und austeilende Gerechtigkeit"
+     },
+     {
+      "id": "sek78-gerechtigkeit-w2",
+      "text": "Geschlechtergerechtigkeit"
+     }
+    ],
+    "id": "sek78-gerechtigkeit"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Glaube",
+    "titel": "Glaube: Religionen und ihre Deutungen menschlicher Existenz",
+    "leitsatz": "Religionen als kulturell prägend wahrnehmen und ihre Deutungen menschlicher Existenz als Sinnangebote bewerten",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "direkte und indirekte Einflüsse der Religionen auf unsere Kultur identifizieren und in ihrer Bedeutsamkeit einschätzen",
+      "id": "sek78-glaube-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "religiöse Selbst- und Weltdeutungen als Sinnangebote für die Auseinandersetzung mit eigenen existenziellen Fragen prüfen",
+      "id": "sek78-glaube-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "verschiedene Bedeutungen des Wortes „glauben“ unterscheiden",
+      "id": "sek78-glaube-k3"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "den religiösen Glauben in ein Verhältnis zum Wissen setzen",
+      "id": "sek78-glaube-k4"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "konkurrierende religiöse Deutungen des gelingenden Lebens in exemplarischen Lebensbereichen diskutieren",
+      "id": "sek78-glaube-k5"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "ihren eigenen Vorstellungen vom Sinn des menschlichen Lebens symbolhaft Ausdruck verleihen",
+      "id": "sek78-glaube-k6"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek78-glaube-w1",
+      "text": "religiöse Motive in Literatur, Kunst und Musik"
+     },
+     {
+      "id": "sek78-glaube-w2",
+      "text": "religiöse Mythen als Ausdruck menschlicher Selbst- und Weltdeutung"
+     },
+     {
+      "id": "sek78-glaube-w3",
+      "text": "exemplarische Menschenbilder und Jenseitsvorstellungen aus monotheistischen und asiatischen Weltreligionen"
+     },
+     {
+      "id": "sek78-glaube-w4",
+      "text": "„glauben“ als „für wahr halten“ (Hypothese) und „vertrauen“ (Gewissheit)"
+     }
+    ],
+    "id": "sek78-glaube"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Lebensgestaltung",
+    "titel": "Lebensgestaltung: Liebe und Sexualität",
+    "leitsatz": "die Bedeutung von Liebe und Sexualität für ihre Lebensgestaltung erfassen und Voraussetzungen für einen verantwortungsvollen Umgang mit Sexualität klären",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "Erscheinungsformen des Sexuellen in Sprache und Medien problematisieren und Gefährdungen durch Fehlerscheinungen von Sexualität erkennen",
+      "id": "sek78-lebensgestaltung-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "Sexualität als Wesensmerkmal des Menschen verstehen und sich mit verschiedenen Deutungen von Liebe und ihres möglichen Ausdrucks in körperlicher Intimität auseinandersetzen",
+      "id": "sek78-lebensgestaltung-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "Liebe und Sexualität unter moralischen Aspekten erörtern, Ansprüche an verantwortete Sexualität formulieren und die eigenen Vorstellungen reflektieren",
+      "id": "sek78-lebensgestaltung-k3"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "Liebe, Sexualität und Partnerschaft im Spannungsfeld von sozialer Erwartungshaltung und Selbstbestimmung erörtern und dabei auch Gefahren in sozialen Netzwerken diskutieren",
+      "id": "sek78-lebensgestaltung-k4"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "Texte verfassen, in denen das Verhältnis von Liebe und Sexualität zum Ausdruck kommt",
+      "id": "sek78-lebensgestaltung-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek78-lebensgestaltung-w1",
+      "text": "mediale Erscheinungsformen von Sexualität (z. B. in Werbung, Filmen, Videospielen, sozialen Netzwerken)"
+     },
+     {
+      "id": "sek78-lebensgestaltung-w2",
+      "text": "sexualisierte Gewalt"
+     },
+     {
+      "id": "sek78-lebensgestaltung-w3",
+      "text": "Rechte und Gesetze zur sexuellen Selbstbestimmung"
+     },
+     {
+      "id": "sek78-lebensgestaltung-w4",
+      "text": "sexuelle Orientierung"
+     },
+     {
+      "id": "sek78-lebensgestaltung-w5",
+      "text": "Idee der Liebe als Wunsch und Erfahrung"
+     },
+     {
+      "id": "sek78-lebensgestaltung-w6",
+      "text": "Formen der Liebe: Sexus, Eros, Agape; Selbstliebe, Nächstenliebe, Feindesliebe"
+     },
+     {
+      "id": "sek78-lebensgestaltung-w7",
+      "text": "digitale Lebenswelten als Gefahrenpotential für die sexuelle Selbstbestimmung"
+     },
+     {
+      "id": "sek78-lebensgestaltung-w8",
+      "text": "emotionale und rationale Aspekte von Liebe"
+     }
+    ],
+    "id": "sek78-lebensgestaltung"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Natur – Mensch – Technik",
+    "titel": "Natur – Mensch – Technik: Chancen und Grenzen von Medien",
+    "leitsatz": "die Wechselbeziehung von Mensch und Technik am Beispiel von Medien begreifen und mögliche Grenzen reflektieren",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "die Bedeutsamkeit von Medien für die eigene Lebensführung anhand eines Medientagebuchs einschätzen",
+      "id": "sek78-nmt-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "den Einfluss von Medien auf die gesellschaftliche Entwicklung anhand konkreter Beispiele problematisieren",
+      "id": "sek78-nmt-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "die Möglichkeiten und Gefahren der Mediennutzung aufzeigen und Beispiele für den Missbrauch kritisch reflektieren",
+      "id": "sek78-nmt-k3"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "Unterschiede zwischen Medienwirklichkeit und Lebenswirklichkeit im Blick auf die eigene Identität erörtern",
+      "id": "sek78-nmt-k4"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "Ich-Wahrnehmung und -Darstellung in der Realität und in virtuellen Welten gegenüberstellen",
+      "id": "sek78-nmt-k5"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "einen Regelkatalog für ein jugendgerechtes Medienangebot entwerfen und diesen anhand eines praktischen Beispiels in Form eines Blogs, Vlogs oder Wikis methodisch umsetzen",
+      "id": "sek78-nmt-k6"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek78-nmt-w1",
+      "text": "Medienwirkung (z. B. Gewalt, Rollenklischees, Konsumverhalten)"
+     },
+     {
+      "id": "sek78-nmt-w2",
+      "text": "Persönlichkeitsrechte und Datenschutz (z. B. in sozialen Netzwerken)"
+     },
+     {
+      "id": "sek78-nmt-w3",
+      "text": "Jugendschutzgesetz (Abschnitte 3 und 4)"
+     },
+     {
+      "id": "sek78-nmt-w4",
+      "text": "physische und psychische Auswirkungen übermäßigen Medienkonsums"
+     },
+     {
+      "id": "sek78-nmt-w5",
+      "text": "Medien und Macht"
+     }
+    ],
+    "id": "sek78-nmt"
+   },
+   {
+    "band": "9/10",
+    "bereich": "Glück",
+    "titel": "Glück: Der Zusammenhang von Glück und Moral",
+    "leitsatz": "den Zusammenhang von Glück und Moral bestimmen und bei der eigenen Lebensgestaltung berücksichtigen",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "Konflikte zwischen individuellem Glücksstreben und moralischen Erfordernissen wahrnehmen",
+      "id": "sek910-glueck-k1"
+     },
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "die Bestimmungen des Guten in populären Glücksvorstellungen beschreiben",
+      "id": "sek910-glueck-k2"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "Texte/Filme zum Verhältnis von Moral und Glück interpretieren und den eigenen Standpunkt überprüfen",
+      "id": "sek910-glueck-k3"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "innere und äußere Faktoren von Glück im Hinblick auf die eigene Lebensgestaltung analysieren",
+      "id": "sek910-glueck-k4",
+      "jg9": true
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "moralisches oder unmoralisches Glücksstreben an unterschiedlichen Beispielen erörtern und bewerten",
+      "id": "sek910-glueck-k5"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "Konsequenzen eines schrankenlosen Hedonismus für das menschliche Zusammenleben darstellen",
+      "id": "sek910-glueck-k6",
+      "jg9": true
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek910-glueck-w1",
+      "text": "grundlegende philosophische Aussagen zum Glück (z. B. Glück als erfüllter Augenblick, Glück als selbstbestimmtes Leben, Glück als Wunscherfüllung)"
+     },
+     {
+      "id": "sek910-glueck-w2",
+      "text": "Grundgedanken zum Verhältnis von Glück und Moral (z. B. Eudämonismus, Hedonismus, Utilitarismus, Pflichtethik)"
+     }
+    ],
+    "id": "sek910-glueck"
+   },
+   {
+    "band": "9/10",
+    "bereich": "Freiheit",
+    "titel": "Freiheit: Individuelle Freiheit als Grundlage und Erfordernis der Menschenwürde",
+    "leitsatz": "Freiheit als Grundlage und Erfordernis der Menschenwürde verteidigen",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "Strukturen der Fremdbestimmung und Unfreiheit in der Gesellschaft aufdecken und als mögliche Hindernisse eines gelingenden Lebens thematisieren",
+      "id": "sek910-freiheit-k1",
+      "jg9": true
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "menschliche Freiheit als Selbstbestimmung verstehen, die die Anerkennung der Menschenwürde voraussetzt",
+      "id": "sek910-freiheit-k2",
+      "jg9": true
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "den Begriff der Menschenwürde analysieren und bei der Bearbeitung von aktuellen ethischen Konflikten verwenden",
+      "id": "sek910-freiheit-k3"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "Menschenrechte als Ausdruck der Menschenwürde verstehen und gegen Menschenrechtsverletzungen Stellung beziehen",
+      "id": "sek910-freiheit-k4"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "eine Dystopie über die Einschränkung persönlicher Freiheiten durch Algorithmisierung entwerfen",
+      "id": "sek910-freiheit-k5",
+      "jg9": true
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek910-freiheit-w1",
+      "text": "Menschenwürde, Menschenrechte"
+     },
+     {
+      "id": "sek910-freiheit-w2",
+      "text": "Freiheit als Wechselseitigkeit (z. B. Goldene Regel, Kategorischer Imperativ)"
+     },
+     {
+      "id": "sek910-freiheit-w3",
+      "text": "Freiheiten in der Demokratie (z. B. Meinungsfreiheit, Versammlungsfreiheit)"
+     },
+     {
+      "id": "sek910-freiheit-w4",
+      "text": "Big Data und Algorithmisierung (Kategorisierung von Individuen durch Wirtschaft und Staat)"
+     }
+    ],
+    "id": "sek910-freiheit"
+   },
+   {
+    "band": "9/10",
+    "bereich": "Verantwortung",
+    "titel": "Verantwortung: Individuelle Verantwortung in sozialen Zusammenhängen",
+    "leitsatz": "individuelle Verantwortung in sozialen Zusammenhängen erkennen und sich entsprechend bewusst verhalten",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "Reichweite und Grenzen von Verantwortung in der globalisierten Welt bestimmen",
+      "id": "sek910-verantwortung-k1",
+      "jg9": true
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "verantwortliches Handeln als Handeln nach moralischen Grundsätzen verstehen, verschiedene ethische Modelle unterscheiden und in einer Übersicht digital zusammenfassen",
+      "id": "sek910-verantwortung-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "das Gewissen als eine Instanz verantwortlichen Handelns erkennen und in seiner Bedeutung für moralische Entscheidungen reflektieren",
+      "id": "sek910-verantwortung-k3",
+      "jg9": true
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "ethische Grundpositionen in gesellschaftlichen Konflikten ermitteln und Verantwortung als ethische Perspektive bei der Konfliktbearbeitung berücksichtigen",
+      "id": "sek910-verantwortung-k4"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "Folgen individueller Konsumentscheidungen in einer globalisierten Welt abschätzen und Spielräume verantwortlichen Handelns darstellen",
+      "id": "sek910-verantwortung-k5",
+      "jg9": true
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek910-verantwortung-w1",
+      "text": "Grundgedanken ausgewählter ethischer Modelle (z. B. Pflichtethik, Utilitarismus, Tugendethik, Verantwortungsethik)"
+     },
+     {
+      "id": "sek910-verantwortung-w2",
+      "text": "ausgewählte Deutungen des Gewissens (z. B. Kant, Freud)"
+     },
+     {
+      "id": "sek910-verantwortung-w3",
+      "text": "Grundzüge der Verantwortungsethik (z. B. Weber, Jonas)"
+     }
+    ],
+    "id": "sek910-verantwortung"
+   },
+   {
+    "band": "9/10",
+    "bereich": "Gerechtigkeit",
+    "titel": "Gerechtigkeit: Gesellschaftliche Probleme unter dem Aspekt von Gerechtigkeit",
+    "leitsatz": "gesellschaftliche Probleme unter dem Aspekt von Gerechtigkeit analysieren und Lösungsansätze entwerfen",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "Gerechtigkeitsprobleme auf dem Arbeitsmarkt aus verschiedenen Sichtweisen beschreiben und Handlungsspielräume in Ausbildung, Erwerbstätigkeit und Arbeitslosigkeit erkennen",
+      "id": "sek910-gerechtigkeit-k1",
+      "jg9": true
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "ausgewählte Gesetzestexte auf ihren Gerechtigkeitsgehalt hin interpretieren und den eigenen Standpunkt überprüfen",
+      "id": "sek910-gerechtigkeit-k2",
+      "jg9": true
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "Benachteiligungen in der Gesellschaft benennen, Ursachen erfassen und Beiträge aus Modellen der ausgleichenden, verteilenden und der sozialen Gerechtigkeit im Staat zur Überwindung von Benachteiligungen ableiten",
+      "id": "sek910-gerechtigkeit-k3"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "zwischen unterschiedlichen Rechtsgütern wie etwa dem Persönlichkeitsrecht und dem gesellschaftlichen Informationsbedürfnis abwägen und begründete Entscheidungen treffen",
+      "id": "sek910-gerechtigkeit-k4",
+      "jg9": true
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "unverzichtbare Merkmale gerechter Gesellschaften finden und diskutieren",
+      "id": "sek910-gerechtigkeit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek910-gerechtigkeit-w1",
+      "text": "Ansätze sozialer Gerechtigkeit, (z. B. „Soziale Marktwirtschaft“)"
+     },
+     {
+      "id": "sek910-gerechtigkeit-w2",
+      "text": "Gerechtigkeit als Fairness (Rawls)"
+     },
+     {
+      "id": "sek910-gerechtigkeit-w3",
+      "text": "Merkmale gerechter Gesellschaften: (z. B. Menschenrechte (Grundrechte), Persönlichkeitsrecht, Freiheitsrechte, politische Mitwirkungsrechte, Sozialrechte, Gewaltenteilung)"
+     }
+    ],
+    "id": "sek910-gerechtigkeit"
+   },
+   {
+    "band": "9/10",
+    "bereich": "Glaube",
+    "titel": "Glaube: Sinnstiftung durch Religionen, Fehlformen von Religionen und quasi-religiöse Fremdbestimmung",
+    "leitsatz": "Religionen als sinnstiftend und handlungsleitend erfassen sowie Fehlformen von Religion und quasi-religiöse Fremdbestimmung problematisieren",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "autoritäre und fundamentalistische Formen religiöser und nichtreligiöser Sinnangebote in analogen und digitalen Lebenswelten erkennen",
+      "id": "sek910-glaube-k1",
+      "jg9": true
+     },
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "die Vielfalt quasi-religiöser Versprechungen einer Konsum- und Erlebnisgesellschaft entlarven",
+      "id": "sek910-glaube-k2",
+      "jg9": true
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "Funktionen der Religion benennen und Bereiche der Lebenswelt, wie Sport oder Mode, auf ihre Rolle als Ersatzreligionen untersuchen",
+      "id": "sek910-glaube-k3"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "an exemplarischen Themen die ethischen Vorstellungen der Religionen erklären",
+      "id": "sek910-glaube-k4",
+      "jg9": true
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "die Bedeutung der Religion für die Moral diskutieren",
+      "id": "sek910-glaube-k5"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "Heilsversprechen verschiedener Anbieter auf dem religiösen Markt aufgreifen und in kritischer Absicht mit eigenen Vorstellungen von einem erfüllten Leben konfrontieren",
+      "id": "sek910-glaube-k6",
+      "jg9": true
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek910-glaube-w1",
+      "text": "Funktionen der Religion"
+     },
+     {
+      "id": "sek910-glaube-w2",
+      "text": "Glaube und Aberglaube (z. B. Sekten, Esoterik, Okkultismus, Satanismus; Fundamentalismus, Extremismus, Terrorismus)"
+     },
+     {
+      "id": "sek910-glaube-w3",
+      "text": "zentrale ethische Aussagen der Weltreligionen"
+     },
+     {
+      "id": "sek910-glaube-w4",
+      "text": "religiöse und säkulare Ethik"
+     }
+    ],
+    "id": "sek910-glaube"
+   },
+   {
+    "band": "9/10",
+    "bereich": "Lebensgestaltung",
+    "titel": "Lebensgestaltung: Die Endlichkeit des Lebens",
+    "leitsatz": "die Endlichkeit des Lebens reflektieren und als Herausforderung für eine bewusste Lebensgestaltung annehmen",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "den Zusammenhang zwischen der Endlichkeit des Lebens und Sinnfragen erschließen und die Sinnstiftung digitaler Medien problematisieren",
+      "id": "sek910-lebensgestaltung-k1"
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "verschiedene religiöse und nichtreligiöse Deutungen von Leben und Tod vergleichen",
+      "id": "sek910-lebensgestaltung-k2"
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "sich mit den verschiedenen Formen des Umgangs mit Sterben und Tod auseinandersetzen",
+      "id": "sek910-lebensgestaltung-k3",
+      "jg9": true
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "den Tod und die Sterblichkeit als Aufforderung zu einer bewussten Lebensgestaltung begreifen",
+      "id": "sek910-lebensgestaltung-k4",
+      "jg9": true
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "in angemessener Form eigener Trauer Ausdruck verleihen und fremder Trauer begegnen",
+      "id": "sek910-lebensgestaltung-k5",
+      "jg9": true
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek910-lebensgestaltung-w1",
+      "text": "Sinn des Lebens in einer digitalisierten Informationsgesellschaft"
+     },
+     {
+      "id": "sek910-lebensgestaltung-w2",
+      "text": "Tod als Ende oder Übergang (Auferstehung, Wiedergeburt)"
+     },
+     {
+      "id": "sek910-lebensgestaltung-w3",
+      "text": "biologischer und sozialer Tod, digitales Vermächtnis"
+     },
+     {
+      "id": "sek910-lebensgestaltung-w4",
+      "text": "Sterbephasen, Sterbebegleitung und -hilfe"
+     },
+     {
+      "id": "sek910-lebensgestaltung-w5",
+      "text": "Erfahrungen von Verlust und Trauer, Trauerphasen"
+     }
+    ],
+    "id": "sek910-lebensgestaltung"
+   },
+   {
+    "band": "9/10",
+    "bereich": "Natur – Mensch – Technik",
+    "titel": "Natur – Mensch – Technik: Veränderungen der menschlichen Natur am Beispiel medizinischer Entwicklungen",
+    "leitsatz": "Veränderungen der menschlichen Natur durch den Menschen am Beispiel medizinischer Entwicklungen reflektieren",
+    "kompetenzen": [
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "ausgewählte Problemfelder der modernen Medizinethik einführend beschreiben",
+      "id": "sek910-nmt-k1",
+      "jg9": true
+     },
+     {
+      "bereich": "Differenzierendes Wahrnehmen",
+      "text": "Positionen zu einem medizinethischen Problem über das Internet recherchieren und differenziert und verständlich darstellen",
+      "id": "sek910-nmt-k2",
+      "jg9": true
+     },
+     {
+      "bereich": "Verstehen und Deuten",
+      "text": "anhand eines konkreten Problems mit Hilfe ausgewählter Argumente der bioethischen Diskussion eine begründete Entscheidung treffen",
+      "id": "sek910-nmt-k3",
+      "jg9": true
+     },
+     {
+      "bereich": "Untersuchen und Zergliedern",
+      "text": "den Einfluss der medizintechnischen Möglichkeiten auf die Entwicklung von Menschenbildern beurteilen",
+      "id": "sek910-nmt-k4"
+     },
+     {
+      "bereich": "Denken in Gegensätzen",
+      "text": "Sterbehilfe und Lebenserhaltung unter den Aspekten Lebensqualität, Recht auf Leben und Selbstbestimmung diskutieren",
+      "id": "sek910-nmt-k5"
+     },
+     {
+      "bereich": "Kreatives Denken",
+      "text": "Szenarien mit Hilfe selbst gewählter digitaler Werkzeuge entwerfen, wie sich die Entwicklung medizinischer Technologien auf das persönliche und gesellschaftliche Leben auswirken könnte",
+      "id": "sek910-nmt-k6"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "sek910-nmt-w1",
+      "text": "Positionen der Medizinethik: (z. B. zu Schwangerschaftsabbruch, Organtransplantation, Patientenverfügung)"
+     },
+     {
+      "id": "sek910-nmt-w2",
+      "text": "künstlicher Mensch, (z. B. Klonen, Schönheitsoperationen, künstliche Befruchtung)"
+     },
+     {
+      "id": "sek910-nmt-w3",
+      "text": "rechtliche Grundlagen und moralische Aspekte der Sterbehilfe/Lebenserhaltung"
+     },
+     {
+      "id": "sek910-nmt-w4",
+      "text": "digitaler Patient (z. B. Healthtracker, digitale Gesundheitsassistenten, institutionelle Datenverarbeitung)"
+     }
+    ],
+    "id": "sek910-nmt"
+   }
+  ]
+ },
+ "gym": {
+  "name": "Ethikunterricht Gymnasium",
+  "stand": "01.08.2022",
+  "quelle": "Fachlehrplan Ethikunterricht Gymnasium, Ministerium für Bildung Sachsen-Anhalt / LISA, Lizenz CC BY-SA 3.0",
+  "kompetenzbereiche": [
+   "Phänomenologische Kompetenz",
+   "Hermeneutische Kompetenz",
+   "Analytische Kompetenz",
+   "Dialektische Kompetenz",
+   "Spekulative Kompetenz"
+  ],
+  "schwerpunkte": [
+   {
+    "band": "5/6",
+    "bereich": "Ethik und Menschenbild",
+    "titel": "Ethik und Menschenbild: Moralische Gefühle und seelische Bedürfnisse darlegen",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "an Geschichten die Gefühle von Menschen nachvollziehen und eigene als stark erlebte Gefühle beschreiben",
+      "id": "gym56-menschenbild-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "aus der Struktur seelischer Grundbedürfnisse heraus die Kennzeichen eines gelingenden Lebens ermitteln",
+      "id": "gym56-menschenbild-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "die Bedeutungsunterschiede zwischen Bedürfnis, Interesse und bloßem Wunsch erklären",
+      "id": "gym56-menschenbild-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "abwägen, was Menschen stärker bewegen sollte: die Empörung über Ungerechtigkeit oder das Mitleid mit den Unglücklichen",
+      "id": "gym56-menschenbild-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "vergleichend überlegen, welche menschlichen Gefühle und Bedürfnisse man bei Tieren nicht feststellen kann",
+      "id": "gym56-menschenbild-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym56-menschenbild-w1",
+      "text": "A. Maslows Pyramide der menschlichen Grundbedürfnisse"
+     },
+     {
+      "id": "gym56-menschenbild-w2",
+      "text": "Empörung und Mitgefühl als moralische Grundgefühle (z. B. Aristoteles, D. Hume)"
+     },
+     {
+      "id": "gym56-menschenbild-w3",
+      "text": "Selbstbestimmung und Selbstwirksamkeit als Elemente von Selbstverwirklichung"
+     }
+    ],
+    "id": "gym56-menschenbild"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Freiheit und Abhängigkeit",
+    "titel": "Freiheit und Abhängigkeit: Zwischenmenschliche Konflikte auswerten",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die Dynamik der Konfliktentwicklung anhand von Chatverläufen skizzieren",
+      "id": "gym56-freiheit-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "den Sinn der unterschiedlichen Konfliktstrategien und ihre langfristigen Erfolgsaussichten erschließen",
+      "id": "gym56-freiheit-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "untersuchen, was zu einem guten Kompromiss dazugehört und wie man erfolgreich Kompromisse schließen kann",
+      "id": "gym56-freiheit-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "beurteilen, ob es für die Konfliktbewältigung tatsächlich sinnvoll ist, wenn der Klügere nachgibt",
+      "id": "gym56-freiheit-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "überprüfen, was eigentlich die guten Seiten von Konflikten sind bzw. was Konflikte wertvoll macht und inwiefern sie das Leben bereichern",
+      "id": "gym56-freiheit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym56-freiheit-w1",
+      "text": "Stufen der Konflikteskalation (z. B. Verhärtung, Polemik, Taten statt Worte)"
+     },
+     {
+      "id": "gym56-freiheit-w2",
+      "text": "Konfliktstrategien (z. B. Anpassung, Vermeidung, Vernichtung, Kompromiss, Konsens)"
+     },
+     {
+      "id": "gym56-freiheit-w3",
+      "text": "Schritte in einem kooperativen Konfliktgespräch"
+     }
+    ],
+    "id": "gym56-freiheit"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Wahrheit und Erkenntnis",
+    "titel": "Wahrheit und Erkenntnis: Ursprünge des Philosophierens charakterisieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die eigentümlichen Erfahrungen des Staunens und Zweifelns, aus denen philosophische Fragen entstehen, sprachlich präzise beschreiben",
+      "id": "gym56-wahrheit-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Mythen der Antike und Welterklärungssätze der Vorsokratiker als Antwortversuche auf große Fragen des Lebens interpretieren",
+      "id": "gym56-wahrheit-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "am Beispiel des Sokrates die Eigenart des Philosophierens als Prüfung vermeintlichen Wissens untersuchen",
+      "id": "gym56-wahrheit-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "die Herausforderung des sokratischen Nichtwissens in Fragen der Lebensführung diskutieren",
+      "id": "gym56-wahrheit-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "ausgehend von einem antiken Mythos zu einer Frage der richtigen Lebensführung Stellung nehmen",
+      "id": "gym56-wahrheit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym56-wahrheit-w1",
+      "text": "Philosophieren als Streben nach Wahrheit"
+     },
+     {
+      "id": "gym56-wahrheit-w2",
+      "text": "Mythos und Logos als Weisen der Weltdeutung"
+     },
+     {
+      "id": "gym56-wahrheit-w3",
+      "text": "Selbstprüfung und Selbsterkenntnis bei Sokrates"
+     }
+    ],
+    "id": "gym56-wahrheit"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Moralphilosophie",
+    "titel": "Moralphilosophie: Werte und Tugenden beurteilen",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "den Unterschied zwischen moralischen und nichtmoralischen Werturteilen über Handeln und Charakter beschreiben",
+      "id": "gym56-moralphil-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "gelingendes Leben und Verallgemeinerbarkeit als Horizonte moralischer Urteile charakterisieren",
+      "id": "gym56-moralphil-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "Tugendbegriffe der antiken und christlichen Tradition untersuchen",
+      "id": "gym56-moralphil-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "Beiträge in der Online-Kommunikation, z. B. bei Games und Gruppenchats, mithilfe der Goldenen Regel beurteilen",
+      "id": "gym56-moralphil-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "diskutieren, ob für alle und alles gut gesorgt ist, wenn jeder sich um sein eigenes Glück bemüht",
+      "id": "gym56-moralphil-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym56-moralphil-w1",
+      "text": "Kardinaltugenden, theologische Tugenden"
+     },
+     {
+      "id": "gym56-moralphil-w2",
+      "text": "Aristoteles’ Lehre von der Tugend als Mitte"
+     },
+     {
+      "id": "gym56-moralphil-w3",
+      "text": "Goldene Regel"
+     }
+    ],
+    "id": "gym56-moralphil"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Recht und Gerechtigkeit",
+    "titel": "Recht und Gerechtigkeit: Verteilungsmaßstäbe problematisieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "in Verteilungssituationen die unterschiedlichen Vorstellungen von Gerechtigkeit problematisieren",
+      "id": "gym56-recht-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Bevorzugungen und Benachteiligungen als Verstoß gegen das Grundrecht auf Gleichbehandlung und Gleichberechtigung darlegen",
+      "id": "gym56-recht-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "Schutzrechte im Netz als wertvolle Entwicklungsbedingungen für Kinder und Heranwachsende untersuchen",
+      "id": "gym56-recht-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "über Kinderarmut als gesellschaftliches und globales Problem diskutieren",
+      "id": "gym56-recht-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "Vorschläge für die Umsetzung einer für Kinder gerechten Gesellschaft in den Lebensbereichen Familie und Schule entwickeln",
+      "id": "gym56-recht-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym56-recht-w1",
+      "text": "austeilende und ausgleichende Gerechtigkeit bei Aristoteles"
+     },
+     {
+      "id": "gym56-recht-w2",
+      "text": "Gleichheitssatz und Diskriminierungsverbot (Art. 3 GG)"
+     },
+     {
+      "id": "gym56-recht-w3",
+      "text": "Kinderrechte als Schutz- und Förderrechte"
+     }
+    ],
+    "id": "gym56-recht"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Angewandte Ethik",
+    "titel": "Angewandte Ethik: Verantwortung für die Umwelt erläutern",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "Eingriffe des Menschen in die Landökosysteme an Beispielen problematisieren",
+      "id": "gym56-angewandt-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Albert Schweitzers Idee der Ehrfurcht vor dem Leben interpretieren",
+      "id": "gym56-angewandt-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "den Begriff der Verantwortung des Menschen gegenüber der Natur als Um- und Mitwelt untersuchen",
+      "id": "gym56-angewandt-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "strittige Fragen zur Verantwortung und Rücksichtnahme gegenüber der Natur diskutieren",
+      "id": "gym56-angewandt-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "ein fantasievolles Projekt zum Klimaschutz entwerfen",
+      "id": "gym56-angewandt-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym56-angewandt-w1",
+      "text": "Ehrfurcht vor dem Leben bei A. Schweitzer"
+     },
+     {
+      "id": "gym56-angewandt-w2",
+      "text": "Mensch-Natur-Verhältnis (z. B. Verwandtschaft, Konkurrenz, Herrschaft)"
+     },
+     {
+      "id": "gym56-angewandt-w3",
+      "text": "Verantwortung als Relationsbegriff (z. B. „sich für etwas vor jemandem verantworten“)"
+     }
+    ],
+    "id": "gym56-angewandt"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Glück und Lebenssinn",
+    "titel": "Glück und Lebenssinn: Glücksvorstellungen untersuchen",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die Vielfalt an bildlichen und symbolischen Darstellungen eines glücklichen Lebens beschreiben",
+      "id": "gym56-glueck-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "die Sehnsucht nach Vollendung im menschlichen Streben nach Glück erläutern",
+      "id": "gym56-glueck-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "die in Redewendungen und Sprichwörtern enthaltenen Glücksvorstellungen untersuchen",
+      "id": "gym56-glueck-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "zu konkurrierenden Vorstellungen von einem gelingenden Leben Stellung nehmen",
+      "id": "gym56-glueck-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "eigene Geschichten über das Glück im Unglück oder das Unglück im Glück entwerfen",
+      "id": "gym56-glueck-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym56-glueck-w1",
+      "text": "Glück als günstiger Zufall und als gelingendes Leben"
+     },
+     {
+      "id": "gym56-glueck-w2",
+      "text": "drei Lebensformen bei Aristoteles (Lust, Leistung, Lernen)"
+     },
+     {
+      "id": "gym56-glueck-w3",
+      "text": "Glücksvorstellungen (z. B. Genügsamkeit und Genuss, Anerkennung und Freundschaft, Unabhängigkeit und Weisheit)"
+     }
+    ],
+    "id": "gym56-glueck"
+   },
+   {
+    "band": "5/6",
+    "bereich": "Religion und Weltanschauung",
+    "titel": "Religion und Weltanschauung: Religiöse Sinnangebote charakterisieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "charakteristische Erscheinungsformen von Judentum, Christentum und Islam beschreiben",
+      "id": "gym56-religion-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "zentrale Vorstellungen vom gelingenden Leben in Judentum, Christentum und Islam vergleichen",
+      "id": "gym56-religion-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "den Unterschied zwischen Religion und Religiosität als Ebenen des Religiösen erläutern",
+      "id": "gym56-religion-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "an einem Beispiel den Stellenwert religiöser Traditionen im alltäglichen Zusammenleben diskutieren",
+      "id": "gym56-religion-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "Ideen für ein tolerantes Miteinander von Menschen unterschiedlicher religiöser Orientierungen entwerfen",
+      "id": "gym56-religion-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym56-religion-w1",
+      "text": "ausgewählte Phänomene von Judentum, Christentum und Islam (z. B. Gebäude, Schriften, Symbole, Rituale und Feste; Zehn Gebote, Bergpredigt, Fünf Säulen)"
+     },
+     {
+      "id": "gym56-religion-w2",
+      "text": "Religiosität als Möglichkeit des Menschen und Religionen als Sinndeutungssysteme"
+     },
+     {
+      "id": "gym56-religion-w3",
+      "text": "umstrittene religiöse Traditionen (z. B. Sonntagsruhe)"
+     }
+    ],
+    "id": "gym56-religion"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Ethik und Menschenbild",
+    "titel": "Ethik und Menschenbild: Herkunft und Bestimmung des Menschen reflektieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die Sonderstellung des Menschen als Vernunftwesen beschreiben",
+      "id": "gym78-menschenbild-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "christliche Bestimmungen des Menschen aus den Schöpfungsgeschichten der Genesis erschließen",
+      "id": "gym78-menschenbild-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "das humanistische Idealbild vom Menschen untersuchen",
+      "id": "gym78-menschenbild-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "über den Klimaschutz als Zukunftsaufgabe und über die dazu erforderlichen menschlichen Fähigkeiten diskutieren",
+      "id": "gym78-menschenbild-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "die Transformation der Städte beispielhaft als Zukunftsaufgabe der Menschheit darstellen",
+      "id": "gym78-menschenbild-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym78-menschenbild-w1",
+      "text": "der Mensch als animal rationale und zoon politikon bei Aristoteles"
+     },
+     {
+      "id": "gym78-menschenbild-w2",
+      "text": "die Schöpfungsgeschichten des Alten Testaments"
+     },
+     {
+      "id": "gym78-menschenbild-w3",
+      "text": "Philanthropie und Kultiviertheit (z. B. bei Pico della Mirandola, W. v. Humboldt)"
+     }
+    ],
+    "id": "gym78-menschenbild"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Freiheit und Abhängigkeit",
+    "titel": "Freiheit und Abhängigkeit: Soziale Beziehungen untersuchen",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "das Spannungsfeld von Vereinnahmung und Autonomiestreben im Familienleben genau beschreiben",
+      "id": "gym78-freiheit-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "am Modell der Freundschaft die Motive für freiwillige Gemeinschaften darstellen",
+      "id": "gym78-freiheit-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "Formen von Toleranz, die das Zusammenleben in einer pluralistischen Gesellschaft leichter machen, herausarbeiten",
+      "id": "gym78-freiheit-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "die Frage nach der Qualität von Freundschaften in sozialen Netzwerken erörtern",
+      "id": "gym78-freiheit-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "Maßnahmen entwerfen, die zu verantwortungsbewusstem Handeln in Fällen von Cybermobbing motivieren können",
+      "id": "gym78-freiheit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym78-freiheit-w1",
+      "text": "Autonomie (Selbstbestimmung) und Autarkie (Selbstmächtigkeit)"
+     },
+     {
+      "id": "gym78-freiheit-w2",
+      "text": "Arten der Freundschaft bei Aristoteles"
+     },
+     {
+      "id": "gym78-freiheit-w3",
+      "text": "Toleranz in passivem und aktivem Sinne (Duldung und Respekt, Anerkennung und Wertschätzung)"
+     }
+    ],
+    "id": "gym78-freiheit"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Wahrheit und Erkenntnis",
+    "titel": "Wahrheit und Erkenntnis: Moralische Urteile problematisieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "am Beispiel einer moralischen Kontroverse die Anfechtbarkeit von Argumenten und ihren Prämissen beschreiben",
+      "id": "gym78-wahrheit-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Quellen des Wissens darlegen und klassische Methoden des Wissenserwerbs gegenüberstellen",
+      "id": "gym78-wahrheit-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "den naturalistischen und den moralistischen Fehlschluss untersuchen",
+      "id": "gym78-wahrheit-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "sich mit dem Geltungsanspruch moralischer Aussagen sprachlich differenziert auseinandersetzen",
+      "id": "gym78-wahrheit-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "philosophische Gedankenexperimente zur radikalen Skepsis diskutieren",
+      "id": "gym78-wahrheit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym78-wahrheit-w1",
+      "text": "Erfahrung und Nachdenken, unmittelbare Einsicht und Autorität als Quellen des Wissens"
+     },
+     {
+      "id": "gym78-wahrheit-w2",
+      "text": "Induktion und Deduktion, Beobachtung und Experiment"
+     },
+     {
+      "id": "gym78-wahrheit-w3",
+      "text": "Deskriptive und normative Aussagen, praktischer Syllogismus"
+     }
+    ],
+    "id": "gym78-wahrheit"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Moralphilosophie",
+    "titel": "Moralphilosophie: Pflicht und Nutzen erörtern",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "unterschiedliche Motive moralischen Handelns in Alltagssituationen identifizieren",
+      "id": "gym78-moralphil-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Pflichtbewusstsein und Glücksstreben als zentrale Ansätze ethischer Theoriebildung erläutern",
+      "id": "gym78-moralphil-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "deontologische und teleologische Muster der Begründung und Rechtfertigung von Handlungen untersuchen",
+      "id": "gym78-moralphil-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "Pflicht und Nutzen bei der Preisgabe persönlicher Daten im Internet abwägen",
+      "id": "gym78-moralphil-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "prinzipielle und praktikable Auswege aus moralischen Dilemmasituationen entwickeln",
+      "id": "gym78-moralphil-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym78-moralphil-w1",
+      "text": "Egoismus und Altruismus, Pflicht und Nutzen"
+     },
+     {
+      "id": "gym78-moralphil-w2",
+      "text": "Deontologie und Teleologie"
+     },
+     {
+      "id": "gym78-moralphil-w3",
+      "text": "moralisches Dilemma"
+     }
+    ],
+    "id": "gym78-moralphil"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Recht und Gerechtigkeit",
+    "titel": "Recht und Gerechtigkeit: Strafgerechtigkeit diskutieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die Unvorhersehbarkeit der Auswirkungen von Strafe problematisieren",
+      "id": "gym78-recht-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "die wesentlichen Funktionen von Gesetzgebung und Rechtsprechung für das gesellschaftliche Zusammenleben darstellen",
+      "id": "gym78-recht-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "die drei wesentlichen Strafzwecke begründen und argumentativ aus dem Schuldprinzip herleiten",
+      "id": "gym78-recht-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "über die gegensätzlichen Forderungen nach Vergeltung und Vergebung und deren Sinn für die eigene Lebensführung diskutieren",
+      "id": "gym78-recht-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "über die kontrafaktische Möglichkeit einer strafrechtlichen Gleichbehandlung von Kindern, Jugendlichen und Erwachsenen reflektieren",
+      "id": "gym78-recht-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym78-recht-w1",
+      "text": "Funktionen des Rechts"
+     },
+     {
+      "id": "gym78-recht-w2",
+      "text": "Verhältnismäßigkeit von Schuld und Strafe"
+     },
+     {
+      "id": "gym78-recht-w3",
+      "text": "Resozialisierung, Abschreckung und Vergeltung als Strafzwecke"
+     }
+    ],
+    "id": "gym78-recht"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Angewandte Ethik",
+    "titel": "Angewandte Ethik: Verantwortung in der Gesellschaft erörtern",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die erweiterte Verantwortung für sich selbst und für andere am Beispiel der digitalen Mediennutzung differenziert beschreiben",
+      "id": "gym78-angewandt-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "die moralische Perspektive von Verantwortungszuweisung und Verantwortungsübernahme charakterisieren",
+      "id": "gym78-angewandt-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "individuelle Selbstverantwortung und gesellschaftliche Mitverantwortung hinsichtlich der Rechenschaftspflicht vergleichen",
+      "id": "gym78-angewandt-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "Fragen nach der ökologischen und politischen Mitverantwortung für den Hunger in der Welt erörtern",
+      "id": "gym78-angewandt-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "Maßnahmen, die zu nachhaltigem Konsum in einem Lebensbereich motivieren können, entwerfen",
+      "id": "gym78-angewandt-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym78-angewandt-w1",
+      "text": "moralische und rechtliche Verantwortung"
+     },
+     {
+      "id": "gym78-angewandt-w2",
+      "text": "retrospektive und prospektive Verantwortung"
+     },
+     {
+      "id": "gym78-angewandt-w3",
+      "text": "Verantwortung als sokratisches Rechenschaftgeben"
+     }
+    ],
+    "id": "gym78-angewandt"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Glück und Lebenssinn",
+    "titel": "Glück und Lebenssinn: Das Streben nach Lust beurteilen",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die Lust an der Selbstdarstellung in virtuellen Räumen und als Anreiz in der Warenwelt problematisieren",
+      "id": "gym78-glueck-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Epikurs Vorstellung vom Lustprinzip als natürliche Anlage im Menschen erläutern",
+      "id": "gym78-glueck-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "die Verbindung von Lustgewinn und Verzicht analysieren",
+      "id": "gym78-glueck-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "John Stuart Mills These „besser ein unzufriedener Mensch als ein zufriedenes Schwein“ erörtern",
+      "id": "gym78-glueck-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "eine eigene Version von Epikurs Ideal der Seelenruhe für das Leben in der Konsumgesellschaft entwerfen",
+      "id": "gym78-glueck-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym78-glueck-w1",
+      "text": "Epikurs Hedonismus: Brief an Menoikeus"
+     },
+     {
+      "id": "gym78-glueck-w2",
+      "text": "Lust als Begierde, Erwartung und Erfüllung; Lust und Mäßigung"
+     },
+     {
+      "id": "gym78-glueck-w3",
+      "text": "Lust und Moral bei J. S. Mill"
+     }
+    ],
+    "id": "gym78-glueck"
+   },
+   {
+    "band": "7/8",
+    "bereich": "Religion und Weltanschauung",
+    "titel": "Religion und Weltanschauung: Erlösungsvorstellungen der Weltreligionen charakterisieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die Vielfalt von Erlösungsvorstellungen in den Weltreligionen differenziert beschreiben",
+      "id": "gym78-religion-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "religiöses Sprechen und Handeln in ihrer symbolischen Eigenart darstellen",
+      "id": "gym78-religion-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "Glauben im religiösen Sinne als eine spezifische Erkenntnisweise einordnen",
+      "id": "gym78-religion-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "Jenseitsdeutungen und deren Konsequenzen für das Leben im „Diesseits“ diskutieren",
+      "id": "gym78-religion-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "eigene Vorstellungen vom Sinn des Lebens in Bildern gestalten",
+      "id": "gym78-religion-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym78-religion-w1",
+      "text": "Kreislauf des Lebens und Nirwana, Jüngstes Gericht und ewiges Leben"
+     },
+     {
+      "id": "gym78-religion-w2",
+      "text": "religiöse Sprache als symbolische Sprache, Kult und Meditation als Symbolhandlungen"
+     },
+     {
+      "id": "gym78-religion-w3",
+      "text": "Glauben als Für-wahr-halten (Hypothese) und als Vertrauen (Gewissheit)"
+     }
+    ],
+    "id": "gym78-religion"
+   },
+   {
+    "band": "9",
+    "bereich": "Freiheit und Abhängigkeit",
+    "titel": "Freiheit und Abhängigkeit: Gewissensmodelle interpretieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "Erscheinungsformen von Gewissensregungen sprachlich differenziert beschreiben",
+      "id": "gym9-freiheit-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "traditionelle philosophische Auffassungen über das Gewissen darlegen",
+      "id": "gym9-freiheit-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "aus Freuds Modell der Seele als eines psychischen Apparats den Wirkmechanismus des autoritären Gewissens herausarbeiten",
+      "id": "gym9-freiheit-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "die These vom autonomen Gewissen als innere Stimme des wahren Selbst erörtern",
+      "id": "gym9-freiheit-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "über die Folgen diskutieren, wenn Menschen kompromisslos nach ihren persönlichen Überzeugungen leben würden",
+      "id": "gym9-freiheit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym9-freiheit-w1",
+      "text": "das Gewissen als Daimonion und als innerer Gerichtshof"
+     },
+     {
+      "id": "gym9-freiheit-w2",
+      "text": "das Über-Ich als autoritäres Gewissen bei S. Freud"
+     },
+     {
+      "id": "gym9-freiheit-w3",
+      "text": "das humanistische Gewissen bei E. Fromm"
+     }
+    ],
+    "id": "gym9-freiheit"
+   },
+   {
+    "band": "9",
+    "bereich": "Moralphilosophie",
+    "titel": "Moralphilosophie: Praktische Diskurse analysieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "in einer aktuellen moralischen Debatte das Bemühen um Artikulation, Durchsetzung und Ausgleich von Interessen beschreiben",
+      "id": "gym9-moralphil-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Anliegen, Voraussetzungen und Prinzipien eines praktischen Diskurses erläutern",
+      "id": "gym9-moralphil-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "die Kontroverse um Geschlechtergleichstellung hinsichtlich ihrer strategischen und praktischen Diskursanteile analysieren",
+      "id": "gym9-moralphil-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "Einwände gegen eine Diskurstheorie der Moral prüfen",
+      "id": "gym9-moralphil-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "einen sokratischen Dialog zur Meinungsbildung im Internet und beim Umgang mit Fake News inszenieren",
+      "id": "gym9-moralphil-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym9-moralphil-w1",
+      "text": "strategische und praktische Diskurse"
+     },
+     {
+      "id": "gym9-moralphil-w2",
+      "text": "Diskurstheorie der Moral"
+     },
+     {
+      "id": "gym9-moralphil-w3",
+      "text": "sokratischer Dialog"
+     }
+    ],
+    "id": "gym9-moralphil"
+   },
+   {
+    "band": "9",
+    "bereich": "Angewandte Ethik",
+    "titel": "Angewandte Ethik: Liebe als Ideal und als Forderung diskutieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "das Ideal der romantischen Liebe in sozialen Netzwerken, Werbung und Film problematisieren",
+      "id": "gym9-angewandt-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Mythen zum Wesen der Liebe und zum Geschlechterverhältnis interpretieren",
+      "id": "gym9-angewandt-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "das Verhältnis von Selbstliebe und Liebe analysieren",
+      "id": "gym9-angewandt-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "sich mit der Forderung nach Nächstenliebe als moralischer Pflicht auseinandersetzen",
+      "id": "gym9-angewandt-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "eigene Vorstellungen geglückter Liebesbeziehungen in Bildern oder Texten gestalten",
+      "id": "gym9-angewandt-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym9-angewandt-w1",
+      "text": "Mythos vom Eros bei Platon, Paradieserzählung (Genesis 2f.)"
+     },
+     {
+      "id": "gym9-angewandt-w2",
+      "text": "Selbstliebe als Bedingung von Liebe bei E. Fromm"
+     },
+     {
+      "id": "gym9-angewandt-w3",
+      "text": "Nächstenliebe als Pflicht (z. B. christliches Ethos, I. Kant)"
+     }
+    ],
+    "id": "gym9-angewandt"
+   },
+   {
+    "band": "9",
+    "bereich": "Religion und Weltanschauung",
+    "titel": "Religion und Weltanschauung: Religiöse Ethik problematisieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die Auswirkungen religiös-weltanschaulicher Differenzen in politischen Konflikten beschreiben",
+      "id": "gym9-religion-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Entstehung und Eigenart des religiösen Fundamentalismus erklären",
+      "id": "gym9-religion-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "fundamentalistische Propaganda im Internet im Vergleich zu Kernaussagen der Weltreligionen zu Frieden und Krieg untersuchen",
+      "id": "gym9-religion-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "tradierte religiöse Moralvorstellungen im Dialog mit einer autonomen und universalen Ethik problematisieren",
+      "id": "gym9-religion-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "aus dem Ethos der Religionen Ideen für ein friedliches Miteinander in einer globalisierten Welt entwickeln",
+      "id": "gym9-religion-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym9-religion-w1",
+      "text": "religiöser Fundamentalismus (Verbalinspiration, Fanatismus)"
+     },
+     {
+      "id": "gym9-religion-w2",
+      "text": "Bergpredigt"
+     },
+     {
+      "id": "gym9-religion-w3",
+      "text": "Ethos der Weltreligionen"
+     }
+    ],
+    "id": "gym9-religion"
+   },
+   {
+    "band": "10",
+    "bereich": "Ethik und Menschenbild",
+    "titel": "Ethik und Menschenbild: Die Würde des Menschen erläutern",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die in Utopien zum Vorschein kommenden Merkmale eines menschenwürdigen Lebens benennen",
+      "id": "gym10-menschenbild-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Menschenrechte als Ausdruck von Menschenwürde und Selbstzweckhaftigkeit des Menschen erläutern",
+      "id": "gym10-menschenbild-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "die Stellung der Menschenwürde im Grundgesetz und deren historische Wurzeln erklären",
+      "id": "gym10-menschenbild-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "aktuelle Beispiele von Verletzungen der Menschenwürde mithilfe des Instrumentalisierungsverbots erörtern und beurteilen",
+      "id": "gym10-menschenbild-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "mögliche Vorzüge einer Abstufung und Veräußerbarkeit der Menschenwürde entwickeln",
+      "id": "gym10-menschenbild-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym10-menschenbild-w1",
+      "text": "Th. Morus: Utopia"
+     },
+     {
+      "id": "gym10-menschenbild-w2",
+      "text": "Kategorischer Imperativ (Menschheitsformel)"
+     },
+     {
+      "id": "gym10-menschenbild-w3",
+      "text": "der Begriff Menschenwürde (Humanität und Dignität, Objektformel zu Art. 1 GG)"
+     }
+    ],
+    "id": "gym10-menschenbild"
+   },
+   {
+    "band": "10",
+    "bereich": "Wahrheit und Erkenntnis",
+    "titel": "Wahrheit und Erkenntnis: Wirklichkeitsauffassungen problematisieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "Selektion, Manipulation und Inszenierung in der medialen Weltdarstellung als problematisch beschreiben",
+      "id": "gym10-wahrheit-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Platons Ideenlehre als Kritik an alltäglichen Wirklichkeitsauffassungen interpretieren",
+      "id": "gym10-wahrheit-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "das geisteswissenschaftliche Verstehen in seiner Eigenart und Differenz zu naturwissenschaftlichem Erklären analysieren und fachsprachlich angemessen darstellen",
+      "id": "gym10-wahrheit-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "sich mit der Position des radikalen Konstruktivismus auseinandersetzen",
+      "id": "gym10-wahrheit-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "Vorschläge für einen kritischen Umgang mit Medien diskutieren",
+      "id": "gym10-wahrheit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym10-wahrheit-w1",
+      "text": "Platons Höhlengleichnis"
+     },
+     {
+      "id": "gym10-wahrheit-w2",
+      "text": "hermeneutische Differenz, hermeneutischer Zirkel"
+     },
+     {
+      "id": "gym10-wahrheit-w3",
+      "text": "Konstruktivismus"
+     }
+    ],
+    "id": "gym10-wahrheit"
+   },
+   {
+    "band": "10",
+    "bereich": "Recht und Gerechtigkeit",
+    "titel": "Recht und Gerechtigkeit: Den Fairness-Gedanken darstellen",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die Aspekte der Zusicherung und Angemessenheit als kritische Merkmale einer fairen Gegenleistung beschreiben",
+      "id": "gym10-recht-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "den Sinn von besonderer schulischer Unterstützung als Mittel zur Sicherung fairer Chancen erläutern",
+      "id": "gym10-recht-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "am Beispiel des Grundrechts auf Asyl das historische Anliegen und die Realisierbarkeit von Menschenrechten untersuchen",
+      "id": "gym10-recht-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "die Forderung nach Generationengerechtigkeit bei den Maßnahmen zum Klimaschutz erörtern",
+      "id": "gym10-recht-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "den Fairness-Gedanken auf den Umgang mit sich selbst, auf Leistungsansprüche und Selbstbewertung übertragen",
+      "id": "gym10-recht-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym10-recht-w1",
+      "text": "Fairness als Verlässlichkeit und Angemessenheit im sozialen Miteinander"
+     },
+     {
+      "id": "gym10-recht-w2",
+      "text": "Fairness als Chancengleichheit im Wettbewerb"
+     },
+     {
+      "id": "gym10-recht-w3",
+      "text": "Universalität und Unteilbarkeit der Menschenrechte"
+     }
+    ],
+    "id": "gym10-recht"
+   },
+   {
+    "band": "10",
+    "bereich": "Glück und Lebenssinn",
+    "titel": "Glück und Lebenssinn: Kontingenzerfahrungen reflektieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die Frage nach Glück und Sinn angesichts von Sterblichkeit und Tod problematisieren",
+      "id": "gym10-glueck-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Glücksbegriffe der philosophischen Tradition als unterschiedliche Antworten auf die Erfahrung der Kontingenz interpretieren",
+      "id": "gym10-glueck-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "die Struktur der Bedürfnisse und Fähigkeiten des Menschen untersuchen",
+      "id": "gym10-glueck-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "in Auseinandersetzung mit oberflächlichen Glücksversprechungen zur Tragfähigkeit eigener Werte und Lebensziele Stellung nehmen",
+      "id": "gym10-glueck-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "Dystopien als Gegenentwürfe eines gelingenden Lebens reflektieren",
+      "id": "gym10-glueck-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym10-glueck-w1",
+      "text": "Glücksbegriffe in Eudämonismus, Hedonismus, Stoa und Utilitarismus"
+     },
+     {
+      "id": "gym10-glueck-w2",
+      "text": "menschliche Bedürfnisse und Fähigkeiten (z. B. A. Maslow, M. Nussbaum)"
+     },
+     {
+      "id": "gym10-glueck-w3",
+      "text": "Utopie und Dystopie"
+     }
+    ],
+    "id": "gym10-glueck"
+   },
+   {
+    "band": "11/12",
+    "bereich": "Freiheit und Abhängigkeit",
+    "titel": "Freiheit und Abhängigkeit: Das Determinismusproblem erörtern",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "am Erlebnisvorgang unwillkürlicher Entscheidungen die Willensfreiheit problematisieren",
+      "id": "gym1112-freiheit-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "die Beschränkung des persönlichen Handlungs- und Entwicklungsspielraums durch charakterliche Prägung erschließen",
+      "id": "gym1112-freiheit-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "die grundsätzliche Vereinbarkeit von Naturkausalität und Willensfreiheit untersuchen",
+      "id": "gym1112-freiheit-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "die ethische Bedeutung und die Tragfähigkeit des Konzepts von Freiheit als Selbstbestimmung erörtern",
+      "id": "gym1112-freiheit-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "Strategien für ein möglichst selbstbestimmtes Leben trotz umfassender sozialer und medialer Beeinflussung entwerfen",
+      "id": "gym1112-freiheit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym1112-freiheit-w1",
+      "text": "der Charakter als Argument gegen die Willensfreiheit bei A. Schopenhauer"
+     },
+     {
+      "id": "gym1112-freiheit-w2",
+      "text": "Determinismus, Indeterminismus, Kompatibilismus"
+     },
+     {
+      "id": "gym1112-freiheit-w3",
+      "text": "der gute Wille als praktische Vernunft, Selbstgesetzgebung bei I. Kant"
+     }
+    ],
+    "id": "gym1112-freiheit"
+   },
+   {
+    "band": "11/12",
+    "bereich": "Ethik und Menschenbild",
+    "titel": "Ethik und Menschenbild: Die moralische Natur des Menschen problematisieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die Ambivalenz der moralischen Natur des Menschen an Beispielen von Bosheit, Gleichgültigkeit und Hilfsbereitschaft erläutern",
+      "id": "gym1112-menschenbild-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "die anthropologische These von der Weltoffenheit des Menschen interpretieren",
+      "id": "gym1112-menschenbild-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "Moral als Kompensationsmechanismus für die mangelnde Instinktausstattung des Menschen analysieren",
+      "id": "gym1112-menschenbild-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "die Auswirkungen von Entfremdung und Instrumentalisierung des Menschen in der Wirtschaft und im Arbeitsleben diskutieren",
+      "id": "gym1112-menschenbild-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "die Beeinflussung des Moralverhaltens durch digitale Anreiz- und Überwachungssysteme skizzieren",
+      "id": "gym1112-menschenbild-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym1112-menschenbild-w1",
+      "text": "Antagonismus der ungeselligen Geselligkeit (I. Kant)"
+     },
+     {
+      "id": "gym1112-menschenbild-w2",
+      "text": "Weltoffenheit und exzentrische Positionalität (H. Plessner)"
+     },
+     {
+      "id": "gym1112-menschenbild-w3",
+      "text": "Emanzipation und Entfremdung (K. Marx)"
+     }
+    ],
+    "id": "gym1112-menschenbild"
+   },
+   {
+    "band": "11/12",
+    "bereich": "Wahrheit und Erkenntnis",
+    "titel": "Wahrheit und Erkenntnis: Methodisch philosophieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "anhand der Beschreibung von Alltagsepisoden das Verhältnis von Begriff und Erfahrung problematisieren",
+      "id": "gym1112-wahrheit-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "die kopernikanische Wende in der Erkenntnistheorie bei Immanuel Kant skizzieren",
+      "id": "gym1112-wahrheit-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "am Beispiel einer moralischen Kontroverse untersuchen, inwieweit philosophische Probleme auch sprachliche Probleme sind",
+      "id": "gym1112-wahrheit-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "sich im Medium des Dialogs mit der sophistischen Bestreitung von Wahrheitsansprüchen in der Ethik auseinandersetzen",
+      "id": "gym1112-wahrheit-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "intuitiv-kreative Antworten auf metaphysische (Grenz-)Fragen präsentieren",
+      "id": "gym1112-wahrheit-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym1112-wahrheit-w1",
+      "text": "Empirismus, Rationalismus, kritische Erkenntnistheorie"
+     },
+     {
+      "id": "gym1112-wahrheit-w2",
+      "text": "Intension und Extension von Begriffen, Sprache als Handlung (z. B. J. L. Austin, J. Searle)"
+     },
+     {
+      "id": "gym1112-wahrheit-w3",
+      "text": "dialektischer Dreischritt von These, Antithese und Synthese"
+     }
+    ],
+    "id": "gym1112-wahrheit"
+   },
+   {
+    "band": "11/12",
+    "bereich": "Moralphilosophie",
+    "titel": "Moralphilosophie: Ethische Theorien prüfen",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "am Beispiel einer moralischen Kontroverse die Unsicherheit und Brüchigkeit ethischer Argumente aufzeigen",
+      "id": "gym1112-moralphil-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "klassische Positionen und Prinzipien der normativen Ethik als Deutungsmuster der Moral darstellen",
+      "id": "gym1112-moralphil-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "guter Wille und Gemeinwohl als konkurrierende Leitgedanken moralischer Theoriebildung untersuchen",
+      "id": "gym1112-moralphil-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "in Auseinandersetzung mit relativistischer und nihilistischer Moralkritik über Anspruch und Autorität der Moral diskutieren",
+      "id": "gym1112-moralphil-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "Gedankenexperimente zur Illustration und Kritik ethischer Theorien präsentieren",
+      "id": "gym1112-moralphil-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym1112-moralphil-w1",
+      "text": "deskriptiver und normativer Relativismus, Homo-Mensura-Satz"
+     },
+     {
+      "id": "gym1112-moralphil-w2",
+      "text": "deontologische und teleologische Positionen der Ethik"
+     },
+     {
+      "id": "gym1112-moralphil-w3",
+      "text": "Moralkritik bei F. Nietzsche"
+     }
+    ],
+    "id": "gym1112-moralphil"
+   },
+   {
+    "band": "11/12",
+    "bereich": "Recht und Gerechtigkeit",
+    "titel": "Recht und Gerechtigkeit: Fragen der Rechtsgeltung prüfen",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die in rechtlichen Bestimmungen wirksamen Abstufungen innerhalb der gesetzlich geschützten Privatsphäre beschreiben",
+      "id": "gym1112-recht-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "die naturrechtliche Begründung und Einschränkung des Rechts auf Widerstand in ihrer Problematik erläutern",
+      "id": "gym1112-recht-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "Kants Argumente für den unbedingten Rechtsgehorsam analysieren und mit dem Widerstandsrecht (Art. 20 GG) vergleichen",
+      "id": "gym1112-recht-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "die Vereinbarkeit von Pluralismus und Grundkonsens in John Rawls’ Theorie der Gerechtigkeit beurteilen",
+      "id": "gym1112-recht-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "eine Gesetzesberatung über selbstbestimmtes Sterben hinter dem Schleier des Nichtwissens durchführen",
+      "id": "gym1112-recht-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym1112-recht-w1",
+      "text": "G. Radbruch: Gesetzliches Unrecht und übergesetzliches Recht"
+     },
+     {
+      "id": "gym1112-recht-w2",
+      "text": "Naturrecht, Vernunftrecht, Rechtspositivismus"
+     },
+     {
+      "id": "gym1112-recht-w3",
+      "text": "Freiheitsgrundsatz und Prinzip der Chancengleichheit bei J. Rawls"
+     }
+    ],
+    "id": "gym1112-recht"
+   },
+   {
+    "band": "11/12",
+    "bereich": "Angewandte Ethik",
+    "titel": "Angewandte Ethik: Neue Verantwortungsfragen diskutieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die Einschätzbarkeit von Risiken technischer Innovationen und der modernen Infrastruktur problematisieren",
+      "id": "gym1112-angewandt-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "Verantwortungsethik als Antwort der Gegenwart auf den erweiterten technischen Fortschritt interpretieren",
+      "id": "gym1112-angewandt-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "die Konkurrenz von Zweckrationalität und Verantwortung angesichts der normativen Kraft des Faktischen untersuchen",
+      "id": "gym1112-angewandt-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "ökologische Konsequenzen des Wachstumsdenkens und Möglichkeiten für eine Postwachstumsgesellschaft erörtern",
+      "id": "gym1112-angewandt-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "Ideen für verantwortungsvolles globales Wirtschaften und nachhaltigen Konsum entwickeln",
+      "id": "gym1112-angewandt-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym1112-angewandt-w1",
+      "text": "Technikfolgenabschätzung und Risikobewertung"
+     },
+     {
+      "id": "gym1112-angewandt-w2",
+      "text": "Heuristik der Furcht bei H. Jonas"
+     },
+     {
+      "id": "gym1112-angewandt-w3",
+      "text": "Grenzen des Wachstums"
+     }
+    ],
+    "id": "gym1112-angewandt"
+   },
+   {
+    "band": "11/12",
+    "bereich": "Glück und Lebenssinn",
+    "titel": "Glück und Lebenssinn: Anleitungen zu einem geglückten Leben reflektieren",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "den gesellschaftlichen Leistungsdruck und die Verheißungen digitaler Gesundheitsassistenten problematisieren",
+      "id": "gym1112-glueck-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "die Lebenshaltung der Stoiker gegenüber dem Unvermeidlichen und dem Veränderbaren erläutern",
+      "id": "gym1112-glueck-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "J.-P. Sartres Bestimmung einer umfassenden Verantwortung des Menschen für sich selbst untersuchen",
+      "id": "gym1112-glueck-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "sich mit Montaignes Ausspruch „Philosophieren heißt sterben lernen“ auseinandersetzen",
+      "id": "gym1112-glueck-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "scheinbar vernünftige Lebensregeln in ironischer Verfremdung gestalten",
+      "id": "gym1112-glueck-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym1112-glueck-w1",
+      "text": "Die Lehre der Stoa (Ataraxie, Apathie, Askese)"
+     },
+     {
+      "id": "gym1112-glueck-w2",
+      "text": "Existenz und Essenz bei J.-P. Sartre"
+     },
+     {
+      "id": "gym1112-glueck-w3",
+      "text": "M. de Montaigne: Essais"
+     }
+    ],
+    "id": "gym1112-glueck"
+   },
+   {
+    "band": "11/12",
+    "bereich": "Religion und Weltanschauung",
+    "titel": "Religion und Weltanschauung: Religion aus philosophischer Sicht untersuchen",
+    "leitsatz": "",
+    "kompetenzen": [
+     {
+      "bereich": "Phänomenologische Kompetenz",
+      "text": "die Eigenart einer philosophischen Auseinandersetzung mit dem Phänomen des Religiösen bestimmen",
+      "id": "gym1112-religion-k1"
+     },
+     {
+      "bereich": "Hermeneutische Kompetenz",
+      "text": "individuelle und gesellschaftliche Funktionen von Religion charakterisieren",
+      "id": "gym1112-religion-k2"
+     },
+     {
+      "bereich": "Analytische Kompetenz",
+      "text": "Dimensionen des Religiösen ermitteln und Religionsdefinitionen prüfen",
+      "id": "gym1112-religion-k3"
+     },
+     {
+      "bereich": "Dialektische Kompetenz",
+      "text": "die Berechtigung klassischer Religionskritik am Beispiel der Theodizee diskutieren",
+      "id": "gym1112-religion-k4"
+     },
+     {
+      "bereich": "Spekulative Kompetenz",
+      "text": "Vorschläge zur Verwirklichung von Religionsfreiheit in einer pluralen Gesellschaft reflektieren",
+      "id": "gym1112-religion-k5"
+     }
+    ],
+    "wissen": [
+     {
+      "id": "gym1112-religion-w1",
+      "text": "Gottesbegriff und Gottesbeweise, Theodizee und Religionskritik"
+     },
+     {
+      "id": "gym1112-religion-w2",
+      "text": "Dimensionen und Funktionen von Religion"
+     },
+     {
+      "id": "gym1112-religion-w3",
+      "text": "Religionsfreiheit in Art. 4 GG"
+     }
+    ],
+    "id": "gym1112-religion"
+   }
+  ]
+ }
+}

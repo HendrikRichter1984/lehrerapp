@@ -210,25 +210,34 @@ table.plantab { border-collapse: collapse; width: 100%; font-size: 13px; }
 .heim .sym { width: 22px; height: 22px; }
 @media (max-width: 520px) { .account span { display: none; } }
 .sym { width: 34px; height: 34px; }
-.kacheln { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 4px; }
-@media (min-width: 720px) { .kacheln { grid-template-columns: repeat(4, 1fr); } }
-.kachel { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px;
-  aspect-ratio: 1 / 0.82; padding: 16px; border-radius: 16px; border: 1px solid var(--rand); background: var(--karte); text-align: left; }
-.kachel .sym { color: #4a6a8a; }
+.kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+@media (min-width: 720px) { .kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.kachel, .kkachel, .naechste { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; overflow: hidden; -webkit-appearance: none; appearance: none; }
+.kachel { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+  height: 124px; padding: 14px; border-radius: 16px; border: 1px solid var(--rand); background: var(--karte); text-align: left; }
+.kachel .sym { color: #4a6a8a; flex: none; }
 @media (prefers-color-scheme: dark) { .kachel .sym { color: #9fb6cc; } }
-.kachel:active, .kkachel:active, .naechste:active { transform: scale(.98); }
-.ktname { font-size: 17px; font-weight: 600; display: block; }
-.ktinfo { font-size: 13px; color: var(--grau); display: block; }
-.kachel span { line-height: 1.25; }
-.kleinkacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 16px; }
-.kkachel { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; border-radius: 12px; border: 1px solid var(--rand); background: var(--karte); text-align: left; border-left: 4px solid #d4a72c; }
+.kachel:active, .kkachel:active, .naechste:active { opacity: .8; }
+.kachel > span { display: block; width: 100%; }
+.ktname { font-size: 16px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ktinfo { font-size: 13px; color: var(--grau); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kachel .ktname + .ktinfo { margin-top: -10px; }
+.sym { width: 30px; height: 30px; }
+.kleinkacheln { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+@media (min-width: 720px) { .kleinkacheln { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.kkachel { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; height: 64px; padding: 8px 10px;
+  border-radius: 12px; border: 1px solid var(--rand); border-left: 4px solid #d4a72c; background: var(--karte); text-align: left; }
 .kkachel.gym { border-left-color: #4a7ab0; }
-.kkachel b { font-size: 17px; }
+.kkachel b, .kkachel span { display: block; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kkachel b { font-size: 16px; }
 .kkachel span { font-size: 12px; color: var(--grau); }
-.naechste { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 12px;
+.naechste { display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left; padding: 14px 16px; margin-bottom: 12px !important;
   border-radius: 16px; border: 0; background: #2f3a45; color: #fff; }
 .naechste .ktinfo { color: rgba(255,255,255,.75); }
-.nzeile { display: flex; justify-content: space-between; gap: 8px; font-size: 18px; }
+.nzeile { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 17px; }
+.nzeile b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nzeile span { flex: none; font-size: 15px; }
+.naechste > .ktinfo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .segment.breit { display: flex; margin-bottom: 12px; }
 .segment.breit button { flex: 1; padding: 10px; }
 details.lpband { background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; margin-bottom: 10px; }

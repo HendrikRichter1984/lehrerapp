@@ -1,7 +1,7 @@
 // LehrerApp v0.5 – schlichteres Design: Startseite mit Kacheln, Lehrplan einklappbar
 "use strict";
 
-const APP_VERSION_V5 = "0.5.0";
+const APP_VERSION_V5 = "0.5.1";
 
 // Schlichte Linien-Symbole (24er Raster)
 const SYMBOL = {
@@ -45,7 +45,7 @@ function renderStart(v) {
   const frei = typeof freiGrund === "function" ? freiGrund(dISO(heute)) : null;
   const n = naechsteStunde();
   const kalInfo = frei ? frei : heuteStunden ? `Heute ${heuteStunden} Std.` : "Heute frei";
-  const kachel = (tab, titel, info) => `<button class="kachel" data-ziel="${tab}">${symbol(tab)}<span class="ktname">${titel}</span>${info ? `<span class="ktinfo">${esc(info)}</span>` : ""}</button>`;
+  const kachel = (tab, titel, info) => `<button class="kachel" data-ziel="${tab}">${symbol(tab)}<span class="ktname">${titel}</span><span class="ktinfo">${info ? esc(info) : "&nbsp;"}</span></button>`;
   v.innerHTML = `
     ${n ? `<button class="naechste" id="stNaechste">
       <span class="ktinfo">${n.heute ? "Nächste Stunde" : TAGE_LANG[wochentag(n.d) - 1]}</span>

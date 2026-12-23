@@ -2,7 +2,7 @@
 // Der Unterrichtskalender liegt nur in der App (Gerät + eigenes OneDrive).
 "use strict";
 
-const APP_VERSION_V4 = "0.4.0";
+const APP_VERSION_V4 = "0.4.1";
 
 // ---------- Ferien Sachsen-Anhalt (Quelle: Ferienregelung des Bildungsministeriums Sachsen-Anhalt) ----------
 // Jeweils erster und letzter Ferientag (einschließlich).

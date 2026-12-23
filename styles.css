@@ -200,3 +200,43 @@ table.plantab { border-collapse: collapse; width: 100%; font-size: 13px; }
 .zweispaltig { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 @media (max-width: 480px) { .zweispaltig { grid-template-columns: 1fr; } }
 .kszeile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; border: 0; background: none; padding: 2px 0; }
+/* v0.5: schlichtes Design, Startseite mit Kacheln */
+.tabs { display: none; }
+.topbar { background: #2f3a45; color: #fff; position: sticky; top: 0; z-index: 6; min-height: 52px; box-sizing: border-box; padding: 8px 12px; }
+@media (prefers-color-scheme: dark) { .topbar { background: #232b33; color: #fff; } }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 18px; min-width: 0; }
+.brandname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.heim { background: rgba(255,255,255,.14); border: 0; color: inherit; width: 38px; height: 38px; padding: 0; border-radius: 10px; display: grid; place-items: center; flex: none; }
+.heim .sym { width: 22px; height: 22px; }
+@media (max-width: 520px) { .account span { display: none; } }
+.sym { width: 34px; height: 34px; }
+.kacheln { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 4px; }
+@media (min-width: 720px) { .kacheln { grid-template-columns: repeat(4, 1fr); } }
+.kachel { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px;
+  aspect-ratio: 1 / 0.82; padding: 16px; border-radius: 16px; border: 1px solid var(--rand); background: var(--karte); text-align: left; }
+.kachel .sym { color: #4a6a8a; }
+@media (prefers-color-scheme: dark) { .kachel .sym { color: #9fb6cc; } }
+.kachel:active, .kkachel:active, .naechste:active { transform: scale(.98); }
+.ktname { font-size: 17px; font-weight: 600; display: block; }
+.ktinfo { font-size: 13px; color: var(--grau); display: block; }
+.kachel span { line-height: 1.25; }
+.kleinkacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 16px; }
+.kkachel { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; border-radius: 12px; border: 1px solid var(--rand); background: var(--karte); text-align: left; border-left: 4px solid #d4a72c; }
+.kkachel.gym { border-left-color: #4a7ab0; }
+.kkachel b { font-size: 17px; }
+.kkachel span { font-size: 12px; color: var(--grau); }
+.naechste { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 12px;
+  border-radius: 16px; border: 0; background: #2f3a45; color: #fff; }
+.naechste .ktinfo { color: rgba(255,255,255,.75); }
+.nzeile { display: flex; justify-content: space-between; gap: 8px; font-size: 18px; }
+.segment.breit { display: flex; margin-bottom: 12px; }
+.segment.breit button { flex: 1; padding: 10px; }
+details.lpband { background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; margin-bottom: 10px; }
+details.lpband > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 16px; }
+details.lpband > summary::-webkit-details-marker { display: none; }
+details.lpband > summary::after { content: "›"; font-size: 22px; color: var(--grau); transition: transform .15s; margin-left: 4px; }
+details.lpband[open] > summary::after { transform: rotate(90deg); }
+details.lpband > summary .hinweis { margin-left: auto; }
+.lpbtitel { font-weight: 600; }
+.lpbinhalt { padding: 0 12px 12px; }
+.hinweis.klein { font-size: 12px; }

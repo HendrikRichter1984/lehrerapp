@@ -3,7 +3,7 @@
 
 const APP_VERSION = "0.2.0";
 const DATEI_ONEDRIVE = "lehrerapp-daten.json";
-const SCOPES = "openid profile offline_access User.Read Notes.ReadWrite Files.ReadWrite.AppFolder";
+const SCOPES = "openid profile offline_access User.Read Notes.ReadWrite Files.ReadWrite.AppFolder Calendars.Read";
 const GRAPH = "https://graph.microsoft.com/v1.0";
 
 // ---------- Hilfsfunktionen ----------

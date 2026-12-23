@@ -1,0 +1,796 @@
+// LehrerApp v0.4 – Kalender: Outlook-Standardkalender (nur lesen) + Unterrichtskalender mit Stundenplan (A/B-Woche)
+// Der Unterrichtskalender liegt nur in der App (Gerät + eigenes OneDrive).
+"use strict";
+
+const APP_VERSION_V4 = "0.4.0";
+
+// ---------- Ferien Sachsen-Anhalt (Quelle: Ferienregelung des Bildungsministeriums Sachsen-Anhalt) ----------
+// Jeweils erster und letzter Ferientag (einschließlich).
+const FERIEN_ST = [
+  ["2025-10-13", "2025-10-25", "Herbstferien"],
+  ["2025-12-22", "2026-01-05", "Weihnachtsferien"],
+  ["2026-01-31", "2026-02-06", "Winterferien"],
+  ["2026-03-30", "2026-04-04", "Osterferien"],
+  ["2026-05-26", "2026-05-29", "Pfingstferien"],
+  ["2026-07-04", "2026-08-14", "Sommerferien"],
+  ["2026-10-19", "2026-10-30", "Herbstferien"],
+  ["2026-12-21", "2027-01-02", "Weihnachtsferien"],
+  ["2027-02-01", "2027-02-06", "Winterferien"],
+  ["2027-03-22", "2027-03-27", "Osterferien"],
+  ["2027-05-15", "2027-05-22", "Pfingstferien"],
+  ["2027-07-10", "2027-08-20", "Sommerferien"],
+  ["2027-10-18", "2027-10-23", "Herbstferien"],
+  ["2027-12-20", "2027-12-31", "Weihnachtsferien"],
+  ["2028-02-07", "2028-02-12", "Winterferien"],
+  ["2028-04-10", "2028-04-22", "Osterferien"],
+  ["2028-06-03", "2028-06-10", "Pfingstferien"],
+  ["2028-07-22", "2028-09-01", "Sommerferien"]
+];
+// Erster und letzter Unterrichtstag je Schuljahr (Vorschlag beim Einrichten)
+const SCHULJAHRE_ST = {
+  "2025/26": ["2025-08-11", "2026-07-03"],
+  "2026/27": ["2026-08-17", "2027-07-09"],
+  "2027/28": ["2027-08-23", "2028-07-21"]
+};
+const STANDARD_ZEITEN = [
+  { nr: 1, von: "07:30", bis: "08:15" }, { nr: 2, von: "08:20", bis: "09:05" },
+  { nr: 3, von: "09:25", bis: "10:10" }, { nr: 4, von: "10:15", bis: "11:00" },
+  { nr: 5, von: "11:20", bis: "12:05" }, { nr: 6, von: "12:10", bis: "12:55" },
+  { nr: 7, von: "13:30", bis: "14:15" }, { nr: 8, von: "14:20", bis: "15:05" },
+  { nr: 9, von: "15:10", bis: "15:55" }
+];
+const TAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+const TAGE_LANG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
+// ---------- Datumshilfen (alles in lokaler Zeit) ----------
+const pad2 = (n) => String(n).padStart(2, "0");
+const dISO = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const ausISO = (s) => { const [y, m, t] = s.split("-").map(Number); return new Date(y, m - 1, t); };
+const plusTage = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const montagVon = (d) => plusTage(d, -((d.getDay() + 6) % 7));
+const wochentag = (d) => ((d.getDay() + 6) % 7) + 1; // 1 = Montag … 7 = Sonntag
+const kurzDatum = (d) => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.`;
+const langDatum = (d) => `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+function kalenderwoche(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const tag = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - tag);
+  const j = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t - j) / 86400000 + 1) / 7);
+}
+function ostersonntag(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const monat = Math.floor((h + l - 7 * m + 114) / 31), tag = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, monat - 1, tag);
+}
+const _feiertagCache = {};
+function feiertageST(y) {
+  if (_feiertagCache[y]) return _feiertagCache[y];
+  const o = ostersonntag(y), f = {};
+  const add = (d, n) => (f[dISO(d)] = n);
+  add(new Date(y, 0, 1), "Neujahr"); add(new Date(y, 0, 6), "Heilige Drei Könige");
+  add(plusTage(o, -2), "Karfreitag"); add(plusTage(o, 1), "Ostermontag");
+  add(new Date(y, 4, 1), "Tag der Arbeit"); add(plusTage(o, 39), "Christi Himmelfahrt");
+  add(plusTage(o, 50), "Pfingstmontag"); add(new Date(y, 9, 3), "Tag der Deutschen Einheit");
+  add(new Date(y, 9, 31), "Reformationstag"); add(new Date(y, 11, 25), "1. Weihnachtstag");
+  add(new Date(y, 11, 26), "2. Weihnachtstag");
+  return (_feiertagCache[y] = f);
+}
+// Grund, warum ein Tag unterrichtsfrei ist (Feiertag, Ferien, eigener freier Tag) – sonst null
+function freiGrund(iso) {
+  const ft = feiertageST(Number(iso.slice(0, 4)))[iso];
+  if (ft) return ft;
+  const fe = FERIEN_ST.find(([a, b]) => iso >= a && iso <= b);
+  if (fe) return fe[2];
+  const eigen = (kal().frei || []).find((x) => x.datum === iso);
+  if (eigen) return eigen.titel || "Schulfrei";
+  return null;
+}
+
+// ---------- Datenmodell ----------
+// daten.kalender = { zeiten, plan[], start, ende, startWoche, abFerienZaehlen, wochenWechsel{}, frei[], stunden{}, extra[], outlookKalender[], anzeigen{} }
+function aktuellesSchuljahrST() {
+  const heute = dISO(new Date());
+  const eintraege = Object.entries(SCHULJAHRE_ST);
+  const laufend = eintraege.find(([, [a, b]]) => heute >= a && heute <= b);
+  if (laufend) return laufend;
+  return eintraege.find(([, [a]]) => a > heute) || eintraege[eintraege.length - 1];
+}
+function kal() {
+  if (!daten.kalender) {
+    const [, [start, ende]] = aktuellesSchuljahrST();
+    daten.kalender = {
+      zeiten: STANDARD_ZEITEN.map((z) => ({ ...z })), plan: [], start, ende, startWoche: "A",
+      abFerienZaehlen: false, wochenWechsel: {}, frei: [], stunden: {}, extra: [],
+      outlookKalender: [], anzeigen: { outlook: true, unterricht: true }
+    };
+  }
+  const k = daten.kalender;
+  k.wochenWechsel = k.wochenWechsel || {}; k.frei = k.frei || []; k.stunden = k.stunden || {};
+  k.extra = k.extra || []; k.plan = k.plan || []; k.anzeigen = k.anzeigen || { outlook: true, unterricht: true };
+  k.outlookKalender = k.outlookKalender || [];
+  return k;
+}
+const klasseVon = (id) => daten.klassen.find((k) => k.id === id) || null;
+const zeitVon = (nr) => kal().zeiten.find((z) => Number(z.nr) === Number(nr)) || null;
+
+function istSchulwoche(mon) {
+  for (let i = 0; i < 5; i++) if (!freiGrund(dISO(plusTage(mon, i)))) return true;
+  return false;
+}
+const brauchtAB = () => kal().plan.some((p) => p.woche === "A" || p.woche === "B");
+// A- oder B-Woche für die Woche, die mit dem Montag „mon“ beginnt
+function wochenBuchstabe(mon) {
+  const k = kal();
+  if (!k.start) return null;
+  let m = montagVon(ausISO(k.start));
+  const ziel = dISO(mon);
+  if (ziel < dISO(m)) return null;
+  let b = k.startWoche || "A";
+  for (let i = 0; i < 160; i++) {
+    const iso = dISO(m);
+    if (k.wochenWechsel[iso]) b = k.wochenWechsel[iso];
+    if (iso === ziel) return b;
+    if (k.abFerienZaehlen || istSchulwoche(m)) b = b === "A" ? "B" : "A";
+    m = plusTage(m, 7);
+  }
+  return null;
+}
+
+// Alle Unterrichtsstunden an einem Tag (aus Stundenplan erzeugt + von Hand ergänzt)
+function stundenAm(d) {
+  const k = kal(), iso = dISO(d), wt = wochentag(d), out = [];
+  const imSchuljahr = k.start && iso >= k.start && (!k.ende || iso <= k.ende);
+  if (imSchuljahr && wt <= 5 && !freiGrund(iso)) {
+    const wb = wochenBuchstabe(montagVon(d));
+    k.plan.forEach((p) => {
+      if (Number(p.tag) !== wt) return;
+      if (p.woche !== "AB" && p.woche !== wb) return;
+      const z = zeitVon(p.nr), key = `${iso}_${p.id}`;
+      out.push({ key, datum: iso, nr: p.nr, von: z?.von || "", bis: z?.bis || "", klasseId: p.klasseId || null,
+        bezeichnung: p.bezeichnung || "", raum: p.raum || "", art: "plan", info: k.stunden[key] || {} });
+    });
+  }
+  k.extra.filter((e) => e.datum === iso).forEach((e) => {
+    const key = "x_" + e.id;
+    out.push({ key, datum: iso, nr: e.nr || "", von: e.von || "", bis: e.bis || "", klasseId: e.klasseId || null,
+      bezeichnung: e.bezeichnung || "", raum: e.raum || "", art: e.art || "zusatz", extraId: e.id, info: k.stunden[key] || {} });
+  });
+  return out.sort((a, b) => (a.von || "99").localeCompare(b.von || "99") || String(a.nr).localeCompare(String(b.nr)));
+}
+function stundeFinden(key, datumIso) {
+  return stundenAm(ausISO(datumIso)).find((s) => s.key === key) || null;
+}
+function stundenName(s) {
+  const kl = klasseVon(s.klasseId);
+  return kl ? kl.name : (s.bezeichnung || "Unterricht");
+}
+
+// Stunde mit Lehrplan-Schwerpunkt fließt in die Lehrplan-Auswertung der Klasse ein
+function lehrplanAbgleichen(s) {
+  const zid = "kal-" + s.key, info = kal().stunden[s.key] || {};
+  const onenoteZaehlt = info.onenote && daten.zuordnungen[info.onenote.id]?.bestaetigt;
+  if (!s.klasseId || !info.sp || info.ausfall || onenoteZaehlt) { delete daten.zuordnungen[zid]; return; }
+  daten.zuordnungen[zid] = {
+    klasseId: s.klasseId, titel: info.thema || "Unterrichtsstunde", datum: ausISO(s.datum).toISOString(),
+    quelle: "kalender", schwerpunkte: [{ id: info.sp, status: info.spStatus || "behandelt", anteil: 100 }],
+    kompetenzen: [], wissen: [], kompetenzbereiche: [], dauer: 1, bestaetigt: true
+  };
+}
+
+// ---------- Outlook (nur lesen) ----------
+const _outlookCache = {};
+let outlookFehler = "";
+function outlookEreignis(e) {
+  const s = e.start?.dateTime || "", en = e.end?.dateTime || "";
+  return { titel: e.subject || "(ohne Titel)", ort: e.location?.displayName || "", ganztag: !!e.isAllDay,
+    start: s.slice(0, 16), ende: en.slice(0, 16), abgesagt: !!e.isCancelled };
+}
+async function outlookTermine(von, bis) {
+  const k = kal();
+  if (!k.anzeigen.outlook) return [];
+  if (!(await getToken())) { outlookFehler = "anmelden"; return null; }
+  const schl = dISO(von) + "|" + dISO(bis) + "|" + k.outlookKalender.join(",");
+  const c = _outlookCache[schl];
+  if (c && Date.now() - c.t < 5 * 60 * 1000) return c.ev;
+  const opts = { headers: { Prefer: 'outlook.timezone="Europe/Berlin"' } };
+  const ids = k.outlookKalender.length ? k.outlookKalender : [null];
+  let ev = [];
+  try {
+    for (const id of ids) {
+      const basis = id ? `/me/calendars/${encodeURIComponent(id)}/calendarView` : "/me/calendarView";
+      let url = `${basis}?startDateTime=${von.toISOString()}&endDateTime=${bis.toISOString()}` +
+        `&$select=subject,start,end,isAllDay,location,isCancelled&$orderby=start/dateTime&$top=250`;
+      while (url) {
+        const j = await graph(url, opts);
+        ev = ev.concat((j.value || []).map(outlookEreignis));
+        url = j["@odata.nextLink"] || null;
+      }
+    }
+    outlookFehler = "";
+    _outlookCache[schl] = { t: Date.now(), ev };
+    return ev;
+  } catch (e) {
+    console.warn(e);
+    outlookFehler = e.status === 401 || e.status === 403 ? "berechtigung" : e.message;
+    return null;
+  }
+}
+// Termine eines Tages (mehrtägige Termine erscheinen an jedem Tag)
+function termineAm(ev, d) {
+  if (!ev) return [];
+  const iso = dISO(d);
+  return ev.filter((e) => {
+    if (e.abgesagt) return false;
+    const a = e.start.slice(0, 10), b = e.ende.slice(0, 10);
+    if (e.ganztag) return iso >= a && iso < b;
+    if (a === b) return iso === a;
+    return iso >= a && (iso < b || (iso === b && e.ende.slice(11) > "00:00"));
+  }).map((e) => {
+    const a = e.start.slice(0, 10), b = e.ende.slice(0, 10);
+    const von = e.ganztag ? "" : (iso === a ? e.start.slice(11, 16) : "00:00");
+    const bis = e.ganztag ? "" : (iso === b ? e.ende.slice(11, 16) : "24:00");
+    return { ...e, von, bis, ganztag: e.ganztag || (von === "00:00" && bis === "24:00") };
+  }).sort((x, y) => (x.ganztag ? "" : x.von).localeCompare(y.ganztag ? "" : y.von));
+}
+
+// ---------- Oberfläche ----------
+function kalZustand() {
+  if (!ansicht.kalDatum) ansicht.kalDatum = dISO(new Date());
+  if (!ansicht.kalModus) ansicht.kalModus = "woche";
+  return ansicht;
+}
+function bereichFuer(modus, d) {
+  if (modus === "tag") return [d, plusTage(d, 1)];
+  if (modus === "woche") { const m = montagVon(d); return [m, plusTage(m, 7)]; }
+  const erster = new Date(d.getFullYear(), d.getMonth(), 1);
+  const a = montagVon(erster), letzter = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  return [a, plusTage(montagVon(letzter), 7)];
+}
+let _kalRenderNr = 0;
+async function renderKalender(v) {
+  const z = kalZustand(), k = kal();
+  const seite = z.kalSeite;
+  if (seite === "plan") return renderStundenplan(v);
+  if (seite && seite.stunde) return renderStundeDetail(v, seite.stunde, seite.datum);
+  if (seite === "neu") return renderExtraFormular(v);
+
+  const d = ausISO(z.kalDatum), modus = z.kalModus;
+  const [von, bis] = bereichFuer(modus, d);
+  let titel;
+  if (modus === "tag") titel = `${TAGE_LANG[wochentag(d) - 1]}, ${langDatum(d)}`;
+  else if (modus === "woche") titel = `KW ${kalenderwoche(von)} · ${kurzDatum(von)}–${kurzDatum(plusTage(von, 6))}${von.getFullYear()}`;
+  else titel = `${MONATE[d.getMonth()]} ${d.getFullYear()}`;
+  const wb = modus !== "monat" && brauchtAB() ? wochenBuchstabe(montagVon(d)) : null;
+  const ohnePlan = !k.plan.length;
+
+  v.innerHTML = `
+    <div class="zeile zwischen">
+      <h2 style="margin:0">Kalender</h2>
+      <div class="zeile"><button class="klein" id="kNeu">+ Stunde</button><button class="klein" id="kPlan">Stundenplan</button></div>
+    </div>
+    ${ohnePlan ? `<div class="karte hinweisbox">Lege zuerst deinen <b>Stundenplan</b> an. Daraus erzeugt die App alle Unterrichtsstunden des Schuljahres – ohne Ferien und Feiertage.</div>` : ""}
+    <div class="kalleiste">
+      <div class="zeile">
+        <button class="klein" id="kZurueck" aria-label="zurück">‹</button>
+        <button class="klein" id="kHeute">Heute</button>
+        <button class="klein" id="kVor" aria-label="vor">›</button>
+        <strong class="kaltitel">${esc(titel)}</strong>${wb ? `<span class="badge abw">${wb}-Woche</span>` : ""}
+      </div>
+      <div class="zeile">
+        <div class="segment">${[["tag", "Tag"], ["woche", "Woche"], ["monat", "Monat"]].map(([m, t]) => `<button data-modus="${m}" class="${m === modus ? "aktiv" : ""}">${t}</button>`).join("")}</div>
+      </div>
+    </div>
+    <div class="zeile kalfilter">
+      <label class="chk"><input type="checkbox" id="fOutlook" ${k.anzeigen.outlook ? "checked" : ""}> <span class="farbe o"></span>Outlook</label>
+      <label class="chk"><input type="checkbox" id="fUnterricht" ${k.anzeigen.unterricht ? "checked" : ""}> <span class="farbe u"></span>Unterricht</label>
+      <span class="hinweis" id="kStatus"></span>
+    </div>
+    <div id="kInhaltKal"></div>`;
+
+  const nr = ++_kalRenderNr;
+  const schritt = (r) => {
+    const x = ausISO(z.kalDatum);
+    z.kalDatum = dISO(modus === "tag" ? plusTage(x, r) : modus === "woche" ? plusTage(x, 7 * r) : new Date(x.getFullYear(), x.getMonth() + r, 1));
+    renderKalender(v);
+  };
+  $("#kZurueck").onclick = () => schritt(-1);
+  $("#kVor").onclick = () => schritt(1);
+  $("#kHeute").onclick = () => { z.kalDatum = dISO(new Date()); renderKalender(v); };
+  v.querySelectorAll("[data-modus]").forEach((b) => (b.onclick = () => { z.kalModus = b.dataset.modus; renderKalender(v); }));
+  $("#kPlan").onclick = () => { z.kalSeite = "plan"; renderKalender(v); };
+  $("#kNeu").onclick = () => { z.kalSeite = "neu"; renderKalender(v); };
+  $("#fOutlook").onchange = (e) => { k.anzeigen.outlook = e.target.checked; speichern(); renderKalender(v); };
+  $("#fUnterricht").onchange = (e) => { k.anzeigen.unterricht = e.target.checked; speichern(); renderKalender(v); };
+
+  const inhalt = $("#kInhaltKal");
+  const zeichne = (ev) => {
+    if (nr !== _kalRenderNr) return;
+    if (modus === "monat") inhalt.innerHTML = monatHtml(d, von, bis, ev);
+    else inhalt.innerHTML = tageHtml(von, modus === "tag" ? 1 : 7, ev, modus === "tag");
+    bindeKalInhalt(v, inhalt);
+  };
+  zeichne(k.anzeigen.outlook ? undefined : []);
+  if (k.anzeigen.outlook) {
+    $("#kStatus").innerHTML = `<span class="spinner"></span> Outlook …`;
+    const ev = await outlookTermine(von, bis);
+    if (nr !== _kalRenderNr) return;
+    const st = $("#kStatus");
+    if (ev === null) {
+      st.innerHTML = outlookFehler === "anmelden"
+        ? "Für Outlook-Termine oben mit Microsoft anmelden."
+        : outlookFehler === "berechtigung"
+          ? `Kein Zugriff auf den Kalender. Bitte einmal abmelden und neu anmelden, damit Microsoft die Kalender-Berechtigung abfragt.`
+          : "Outlook-Fehler: " + esc(outlookFehler);
+      zeichne([]);
+    } else { st.textContent = ""; zeichne(ev); }
+  }
+}
+
+function stundeHtml(s) {
+  const i = s.info, kl = klasseVon(s.klasseId);
+  const symbole = [i.ha ? "📝" : "", i.onenote ? "📓" : "", i.sp ? "🎯" : ""].join("");
+  const art = s.art === "vertretung" ? ` <span class="badge">Vertretung</span>` : s.art === "zusatz" ? ` <span class="badge">Zusatz</span>` : "";
+  return `<button class="kev u ${i.ausfall ? "ausfall" : ""}" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
+    <span class="kzeit">${s.nr ? esc(s.nr) + ". · " : ""}${esc(s.von)}${s.bis ? "–" + esc(s.bis) : ""}</span>
+    <span class="ktitel">${esc(stundenName(s))}${kl ? ` <span class="badge ${kl.zweig}">${kl.zweig === "sek" ? "Sek" : "Gym"}</span>` : ""}${s.raum ? ` <span class="hinweis">${esc(s.raum)}</span>` : ""}${art}${i.ausfall ? ` <span class="badge rot">Ausfall</span>` : ""}</span>
+    <span class="kthema">${i.thema ? esc(i.thema) : `<i>noch kein Inhalt</i>`} ${symbole}</span>
+  </button>`;
+}
+function terminHtml(e) {
+  return `<div class="kev o"><span class="kzeit">${e.ganztag ? "ganztägig" : esc(e.von) + "–" + esc(e.bis)}</span>
+    <span class="ktitel">${esc(e.titel)}</span>${e.ort ? `<span class="hinweis">${esc(e.ort)}</span>` : ""}</div>`;
+}
+function tageHtml(von, anzahl, ev, gross) {
+  const k = kal(), heute = dISO(new Date());
+  let tage = [];
+  for (let i = 0; i < anzahl; i++) tage.push(plusTage(von, i));
+  if (anzahl === 7) tage = tage.filter((d) => wochentag(d) <= 5 || termineAm(ev, d).length || (k.anzeigen.unterricht && stundenAm(d).length));
+  const spalten = tage.map((d) => {
+    const iso = dISO(d), frei = freiGrund(iso);
+    const st = k.anzeigen.unterricht ? stundenAm(d) : [];
+    const te = termineAm(ev, d);
+    const eintraege = [
+      ...te.filter((e) => e.ganztag).map((e) => ({ s: "", h: terminHtml(e) })),
+      ...te.filter((e) => !e.ganztag).map((e) => ({ s: e.von, h: terminHtml(e) })),
+      ...st.map((s) => ({ s: s.von || "99", h: stundeHtml(s) }))
+    ].sort((a, b) => a.s.localeCompare(b.s)).map((x) => x.h).join("");
+    return `<div class="ktag ${iso === heute ? "heute" : ""} ${frei ? "frei" : ""}">
+      <div class="ktagkopf"><b>${TAGE[wochentag(d) - 1]} ${kurzDatum(d)}</b>${frei ? `<span class="kfrei">${esc(frei)}</span>` : ""}</div>
+      ${eintraege || `<div class="hinweis kleer">${ev === undefined ? "" : "–"}</div>`}
+    </div>`;
+  }).join("");
+  return `<div class="kwoche ${gross ? "eins" : ""}">${spalten}</div>`;
+}
+function monatHtml(d, von, bis, ev) {
+  const k = kal(), heute = dISO(new Date()), monat = d.getMonth();
+  let zellen = TAGE.map((t) => `<div class="kmkopf">${t}</div>`).join("");
+  for (let x = von; x < bis; x = plusTage(x, 1)) {
+    const iso = dISO(x), frei = freiGrund(iso);
+    const st = k.anzeigen.unterricht ? stundenAm(x).filter((s) => !s.info.ausfall) : [];
+    const te = termineAm(ev, x);
+    const offen = st.filter((s) => !s.info.thema).length;
+    zellen += `<button class="kmtag ${x.getMonth() !== monat ? "anders" : ""} ${iso === heute ? "heute" : ""} ${frei ? "frei" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
+      <span class="kmnr">${x.getDate()}</span>
+      ${st.length ? `<span class="kmp u">${st.length} Std.${offen ? ` <i>(${offen} offen)</i>` : ""}</span>` : ""}
+      ${te.length ? `<span class="kmp o">${te.length} Termin${te.length > 1 ? "e" : ""}</span>` : ""}
+      ${frei && !st.length && !te.length && wochentag(x) <= 5 ? `<span class="kmp f">${esc(frei)}</span>` : ""}
+    </button>`;
+  }
+  return `<div class="kmonat">${zellen}</div>`;
+}
+function bindeKalInhalt(v, el) {
+  el.querySelectorAll("[data-stunde]").forEach((b) => (b.onclick = () => {
+    ansicht.kalSeite = { stunde: b.dataset.stunde, datum: b.dataset.datum }; renderKalender(v); scrollTo(0, 0);
+  }));
+  el.querySelectorAll("[data-tag]").forEach((b) => (b.onclick = () => {
+    ansicht.kalDatum = b.dataset.tag; ansicht.kalModus = "tag"; renderKalender(v);
+  }));
+}
+function zurueckZumKalender(v) {
+  const r = ansicht.kalRueck; ansicht.kalSeite = null; ansicht.kalRueck = null;
+  if (r) { aktTab = "klassen"; aktKlasse = r; ansicht.klasseTab = "stunden"; document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === "klassen")); return render(); }
+  renderKalender(v);
+}
+
+// --- Einzelne Stunde bearbeiten ---
+async function renderStundeDetail(v, key, datumIso) {
+  const s = stundeFinden(key, datumIso), k = kal();
+  if (!s) { toast("Die Stunde gibt es nicht mehr (Stundenplan geändert?)."); ansicht.kalSeite = null; return renderKalender(v); }
+  const i = s.info, kl = klasseVon(s.klasseId), d = ausISO(s.datum);
+  let spOptionen = "";
+  if (kl) {
+    const lp = LEHRPLAENE[kl.zweig], band = lp.bandFuer(Number(kl.jahrgang));
+    spOptionen = lp.baender[band].map((sp) => `<option value="${esc(sp.id)}" ${i.sp === sp.id ? "selected" : ""}>${esc(sp.titel)}</option>`).join("");
+  }
+  v.innerHTML = `
+    <div class="zeile zwischen"><button class="klein" id="dZurueck">← ${ansicht.kalRueck ? "Klasse" : "Kalender"}</button></div>
+    <h2>${esc(stundenName(s))}${kl ? ` <span class="badge ${kl.zweig}">${kl.zweig === "sek" ? "Sek" : "Gym"}</span>` : ""}</h2>
+    <div class="hinweis">${TAGE_LANG[wochentag(d) - 1]}, ${langDatum(d)} · ${s.nr ? esc(s.nr) + ". Stunde · " : ""}${esc(s.von)}${s.bis ? "–" + esc(s.bis) : ""}${s.raum ? " · Raum " + esc(s.raum) : ""}</div>
+    <div class="karte" style="margin-top:12px">
+      <label>Thema der Stunde</label><input id="dThema" value="${esc(i.thema || "")}" placeholder="z. B. Was ist Glück?">
+      <label>Notizen / Ablauf</label><textarea id="dNotiz" style="min-height:110px">${esc(i.notizen || "")}</textarea>
+      <label>Hausaufgaben</label><input id="dHa" value="${esc(i.ha || "")}">
+      <label>Material</label><input id="dMat" value="${esc(i.material || "")}" placeholder="z. B. AB Glücksbegriffe, Beamer">
+    </div>
+    ${kl ? `<div class="karte">
+      <h3 style="margin-top:0">OneNote-Entwurf</h3>
+      <div id="dOneNote">${i.onenote ? `<div class="zeile"><span>📓 ${esc(i.onenote.title)}</span>${i.onenote.url ? `<a href="${esc(i.onenote.url)}" target="_blank" rel="noopener">öffnen</a>` : ""}</div>` : `<div class="hinweis">Kein Entwurf verknüpft.</div>`}</div>
+      <div class="zeile" style="margin-top:8px"><button class="klein" id="dOnLaden">${i.onenote ? "Anderen Entwurf wählen" : "Entwurf auswählen"}</button>${i.onenote ? `<button class="klein gefahr" id="dOnWeg">Verknüpfung lösen</button>` : ""}</div>
+      <div id="dOnAuswahl"></div>
+    </div>
+    <div class="karte">
+      <h3 style="margin-top:0">Lehrplan</h3>
+      <label>Kompetenzschwerpunkt</label>
+      <select id="dSp"><option value="">– keiner –</option>${spOptionen}</select>
+      <label>Stand</label>
+      <select id="dSpSt"><option value="behandelt" ${i.spStatus !== "angerissen" ? "selected" : ""}>behandelt</option><option value="angerissen" ${i.spStatus === "angerissen" ? "selected" : ""}>angerissen</option></select>
+      <div class="hinweis" style="margin-top:6px" id="dSpHinweis">Die Stunde zählt dann in der Lehrplan-Auswertung der Klasse mit.</div>
+    </div>` : ""}
+    <div class="karte">
+      ${s.art === "plan"
+        ? `<label class="chk"><input type="checkbox" id="dAusfall" ${i.ausfall ? "checked" : ""}> Stunde fällt aus</label>`
+        : `<div class="zeile zwischen"><span class="hinweis">Von Hand eingetragene Stunde</span><button class="klein gefahr" id="dLoeschen">Stunde löschen</button></div>`}
+    </div>
+    <div class="zeile"><button class="primary" id="dSpeichern">Speichern</button><button id="dAbbr">Abbrechen</button></div>`;
+
+  let onenote = i.onenote || null;
+  const spHinweis = () => {
+    const h = $("#dSpHinweis"); if (!h) return;
+    h.textContent = onenote && daten.zuordnungen[onenote.id]?.bestaetigt
+      ? "Der verknüpfte OneNote-Entwurf ist schon dem Lehrplan zugeordnet – die Stunde zählt über ihn."
+      : "Die Stunde zählt dann in der Lehrplan-Auswertung der Klasse mit.";
+  };
+  spHinweis();
+  $("#dZurueck").onclick = $("#dAbbr").onclick = () => zurueckZumKalender(v);
+  if ($("#dOnWeg")) $("#dOnWeg").onclick = () => { onenote = null; $("#dOneNote").innerHTML = `<div class="hinweis">Verknüpfung wird beim Speichern gelöst.</div>`; spHinweis(); };
+  if ($("#dOnLaden")) $("#dOnLaden").onclick = async () => {
+    const box = $("#dOnAuswahl");
+    if (!kl.onenoteSection) { box.innerHTML = `<div class="hinweis">Für diese Klasse ist noch kein OneNote-Abschnitt verknüpft (Klasse → Bearbeiten).</div>`; return; }
+    if (!(await getToken())) { box.innerHTML = `<div class="hinweis">Bitte oben mit Microsoft anmelden.</div>`; return; }
+    box.innerHTML = `<span class="spinner"></span>`;
+    try {
+      const seiten = (await ladeSeiten(kl.onenoteSection.id)).slice().reverse();
+      box.innerHTML = `<label>Entwurf aus „${esc(kl.onenoteSection.label || "OneNote")}“</label>
+        <select id="dOnSel"><option value="">– auswählen –</option>${seiten.map((p) => `<option value="${esc(p.id)}">${esc(p.title || "(ohne Titel)")} · ${esc(datum(p.createdDateTime))}</option>`).join("")}</select>`;
+      $("#dOnSel").onchange = async (e) => {
+        const p = seiten.find((x) => x.id === e.target.value); if (!p) return;
+        onenote = { id: p.id, title: p.title || "(ohne Titel)" };
+        try { const j = await graph(`/me/onenote/pages/${p.id}?$select=links`); onenote.url = j.links?.oneNoteWebUrl?.href || ""; } catch {}
+        $("#dOneNote").innerHTML = `<div class="zeile"><span>📓 ${esc(onenote.title)}</span>${onenote.url ? `<a href="${esc(onenote.url)}" target="_blank" rel="noopener">öffnen</a>` : ""}</div>`;
+        if (!$("#dThema").value.trim()) $("#dThema").value = onenote.title;
+        spHinweis();
+      };
+    } catch (e) { box.innerHTML = `<div class="hinweis">OneNote-Fehler: ${esc(e.message)}</div>`; }
+  };
+  if ($("#dLoeschen")) $("#dLoeschen").onclick = () => {
+    if (!confirm("Diese Stunde wirklich löschen?")) return;
+    k.extra = k.extra.filter((e) => e.id !== s.extraId);
+    delete k.stunden[s.key]; delete daten.zuordnungen["kal-" + s.key];
+    speichern(); toast("Stunde gelöscht"); zurueckZumKalender(v);
+  };
+  $("#dSpeichern").onclick = () => {
+    const neu = {
+      thema: $("#dThema").value.trim(), notizen: $("#dNotiz").value.trim(), ha: $("#dHa").value.trim(),
+      material: $("#dMat").value.trim(), onenote: kl ? onenote : null,
+      sp: kl ? $("#dSp").value : "", spStatus: kl ? $("#dSpSt").value : "", ausfall: !!$("#dAusfall")?.checked
+    };
+    Object.keys(neu).forEach((x) => { if (neu[x] === "" || neu[x] === null || neu[x] === false) delete neu[x]; });
+    if (!neu.sp) delete neu.spStatus;
+    if (Object.keys(neu).length) k.stunden[s.key] = neu; else delete k.stunden[s.key];
+    lehrplanAbgleichen(s);
+    speichern(); toast("Gespeichert"); zurueckZumKalender(v);
+  };
+}
+
+// --- Zusätzliche Stunde (Vertretung, Zusatz) ---
+function klassenOptionen(gewaehlt) {
+  return daten.klassen.map((kl) => `<option value="${esc(kl.id)}" ${kl.id === gewaehlt ? "selected" : ""}>${esc(kl.name)}</option>`).join("") +
+    `<option value="" ${!gewaehlt ? "selected" : ""}>Sonstiges (Freitext)</option>`;
+}
+function renderExtraFormular(v) {
+  const k = kal();
+  v.innerHTML = `
+    <div class="zeile zwischen"><button class="klein" id="eZurueck">← Kalender</button></div>
+    <h2>Stunde eintragen</h2>
+    <div class="karte">
+      <label>Datum</label><input type="date" id="eDatum" value="${esc(ansicht.kalDatum)}">
+      <label>Stunde</label>
+      <select id="eNr">${k.zeiten.map((z) => `<option value="${z.nr}">${z.nr}. Stunde (${esc(z.von)}–${esc(z.bis)})</option>`).join("")}<option value="">eigene Uhrzeit</option></select>
+      <div id="eZeiten" class="zeile" hidden><input type="time" id="eVon" style="width:auto"> bis <input type="time" id="eBis" style="width:auto"></div>
+      <label>Klasse</label><select id="eKlasse">${klassenOptionen(daten.klassen[0]?.id || "")}</select>
+      <div id="eBezBox" hidden><label>Bezeichnung</label><input id="eBez" placeholder="z. B. Vertretung 7b Deutsch"></div>
+      <label>Raum</label><input id="eRaum">
+      <label>Art</label><select id="eArt"><option value="vertretung">Vertretung</option><option value="zusatz">Zusatzstunde</option></select>
+    </div>
+    <div class="zeile"><button class="primary" id="eSpeichern">Eintragen</button><button id="eAbbr">Abbrechen</button></div>`;
+  const bez = () => ($("#eBezBox").hidden = !!$("#eKlasse").value);
+  bez(); $("#eKlasse").onchange = bez;
+  $("#eNr").onchange = () => ($("#eZeiten").hidden = !!$("#eNr").value);
+  $("#eZurueck").onclick = $("#eAbbr").onclick = () => { ansicht.kalSeite = null; renderKalender(v); };
+  $("#eSpeichern").onclick = () => {
+    const datumIso = $("#eDatum").value; if (!datumIso) return toast("Bitte ein Datum wählen.");
+    const nr = $("#eNr").value, z = nr ? zeitVon(nr) : null;
+    const von = z ? z.von : $("#eVon").value, bis = z ? z.bis : $("#eBis").value;
+    if (!von) return toast("Bitte eine Uhrzeit angeben.");
+    const klasseId = $("#eKlasse").value || null, bezeichnung = $("#eBez").value.trim();
+    if (!klasseId && !bezeichnung) return toast("Bitte eine Klasse wählen oder eine Bezeichnung eingeben.");
+    k.extra.push({ id: uid(), datum: datumIso, nr: nr || "", von, bis, klasseId, bezeichnung: klasseId ? "" : bezeichnung, raum: $("#eRaum").value.trim(), art: $("#eArt").value });
+    speichern(); toast("Stunde eingetragen");
+    ansicht.kalDatum = datumIso; ansicht.kalSeite = null; renderKalender(v);
+  };
+}
+
+// --- Stundenplan einrichten ---
+function renderStundenplan(v) {
+  const k = kal();
+  const w = ansicht.planWoche || "A";
+  const ab = ansicht.planAB ?? brauchtAB();
+  const zellen = (tag, nr) => k.plan.filter((p) => Number(p.tag) === tag && Number(p.nr) === Number(nr) && (!ab || p.woche === "AB" || p.woche === w));
+  const zeilen = k.zeiten.map((z) => `<tr><th><b>${z.nr}.</b><span class="hinweis">${esc(z.von)}</span></th>${[1, 2, 3, 4, 5].map((t) => {
+    const e = zellen(t, z.nr);
+    return `<td><button class="pzelle ${e.length ? "voll" : ""}" data-tag="${t}" data-nr="${z.nr}">${e.length ? e.map((p) => `<span>${esc(klasseVon(p.klasseId)?.name || p.bezeichnung || "?")}${ab && p.woche === "AB" ? " <i>A+B</i>" : ""}${p.raum ? `<small>${esc(p.raum)}</small>` : ""}</span>`).join("") : "+"}</button></td>`;
+  }).join("")}</tr>`).join("");
+  const sj = Object.keys(SCHULJAHRE_ST).map((x) => `<option value="${x}">${x}</option>`).join("");
+  v.innerHTML = `
+    <div class="zeile zwischen"><button class="klein" id="pZurueck">← Kalender</button></div>
+    <h2>Stundenplan</h2>
+    <div class="karte">
+      <h3 style="margin-top:0">Schuljahr</h3>
+      <div class="zeile"><select id="pSj" style="width:auto"><option value="">Vorlage wählen …</option>${sj}</select><span class="hinweis">setzt ersten und letzten Unterrichtstag</span></div>
+      <div class="zweispaltig">
+        <div><label>Erster Unterrichtstag</label><input type="date" id="pStart" value="${esc(k.start || "")}"></div>
+        <div><label>Letzter Unterrichtstag</label><input type="date" id="pEnde" value="${esc(k.ende || "")}"></div>
+      </div>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="pAB" ${ab ? "checked" : ""}> Mein Plan hat A- und B-Wochen</label>
+      <div id="pABBox" ${ab ? "" : "hidden"}>
+        <div class="zweispaltig">
+          <div><label>Die erste Schulwoche ist eine</label><select id="pStartW"><option value="A">A-Woche</option><option value="B">B-Woche</option></select></div>
+          <div><label>Ferienwochen beim Wechsel</label><select id="pFerienZ"><option value="0">nicht mitzählen</option><option value="1">mitzählen</option></select></div>
+        </div>
+        <div class="hinweis" style="margin-top:6px">Stimmt der Wechsel einmal nicht, kannst du ihn unten ab einer bestimmten Woche korrigieren.</div>
+      </div>
+    </div>
+
+    <div class="karte">
+      <div class="zeile zwischen"><h3 style="margin:0">Wochenplan</h3>
+        ${ab ? `<div class="segment"><button data-pw="A" class="${w === "A" ? "aktiv" : ""}">A-Woche</button><button data-pw="B" class="${w === "B" ? "aktiv" : ""}">B-Woche</button></div>` : ""}</div>
+      <div class="hinweis" style="margin:4px 0 8px">Tippe auf ein Feld, um eine Stunde einzutragen oder zu ändern.</div>
+      <div class="tabellenrahmen"><table class="plantab"><thead><tr><th></th>${TAGE.slice(0, 5).map((t) => `<th>${t}</th>`).join("")}</tr></thead><tbody>${zeilen}</tbody></table></div>
+      <div id="pZelle"></div>
+    </div>
+
+    <div class="karte">
+      <details><summary><b>Stundenzeiten</b> <span class="hinweis">(${k.zeiten.length} Stunden)</span></summary>
+        <div id="pZeiten" style="margin-top:8px">${k.zeiten.map((z, i) => `<div class="zeile pzeit"><b>${z.nr}.</b><input type="time" data-zv="${i}" value="${esc(z.von)}"> – <input type="time" data-zb="${i}" value="${esc(z.bis)}"></div>`).join("")}</div>
+        <div class="zeile" style="margin-top:8px"><button class="klein" id="pZPlus">+ Stunde</button><button class="klein" id="pZMinus" ${k.zeiten.length <= 1 ? "disabled" : ""}>– letzte</button></div>
+      </details>
+    </div>
+
+    <div class="karte">
+      <details><summary><b>Schulfreie Tage</b> <span class="hinweis">(bewegliche Ferientage, Projekttage …)</span></summary>
+        <div class="hinweis" style="margin-top:6px">Ferien und Feiertage in Sachsen-Anhalt sind schon hinterlegt.</div>
+        <ul class="liste">${k.frei.slice().sort((a, b) => a.datum.localeCompare(b.datum)).map((f) => `<li class="zeile zwischen"><span>${langDatum(ausISO(f.datum))} · ${esc(f.titel)}</span><button class="klein gefahr" data-freiweg="${esc(f.datum)}">✕</button></li>`).join("") || `<li class="hinweis">Keine eigenen freien Tage.</li>`}</ul>
+        <div class="zeile"><input type="date" id="pFreiD" style="width:auto"><input id="pFreiT" placeholder="Bezeichnung" style="flex:1;min-width:120px"><button class="klein" id="pFreiPlus">Hinzufügen</button></div>
+      </details>
+    </div>
+
+    ${ab ? `<div class="karte">
+      <details><summary><b>A/B-Wechsel korrigieren</b></summary>
+        <div class="hinweis" style="margin-top:6px">Ab der Woche mit diesem Montag gilt:</div>
+        <ul class="liste">${Object.entries(k.wochenWechsel).sort().map(([m, b]) => `<li class="zeile zwischen"><span>ab ${langDatum(ausISO(m))}: ${b}-Woche</span><button class="klein gefahr" data-wwweg="${m}">✕</button></li>`).join("") || `<li class="hinweis">Keine Korrekturen.</li>`}</ul>
+        <div class="zeile"><input type="date" id="pWwD" style="width:auto"><select id="pWwB" style="width:auto"><option>A</option><option>B</option></select><button class="klein" id="pWwPlus">Festlegen</button></div>
+      </details>
+    </div>` : ""}
+
+    <div class="karte">
+      <details id="pOutlookBox"><summary><b>Outlook-Kalender</b> <span class="hinweis">(${k.outlookKalender.length ? k.outlookKalender.length + " ausgewählt" : "Standardkalender"})</span></summary>
+        <div class="hinweis" style="margin-top:6px">Die App liest die Termine nur, sie ändert in Outlook nichts.</div>
+        <div id="pOutlook" style="margin-top:6px"><button class="klein" id="pOutlookLaden">Kalender laden</button></div>
+      </details>
+    </div>`;
+
+  $("#pStartW").value = k.startWoche || "A";
+  $("#pFerienZ").value = k.abFerienZaehlen ? "1" : "0";
+  const neu = () => renderStundenplan(v);
+  $("#pZurueck").onclick = () => { ansicht.kalSeite = null; ansicht.planAB = undefined; renderKalender(v); };
+  $("#pSj").onchange = (e) => { const s = SCHULJAHRE_ST[e.target.value]; if (!s) return; k.start = s[0]; k.ende = s[1]; speichern(); neu(); };
+  $("#pStart").onchange = (e) => { k.start = e.target.value || null; speichern(); };
+  $("#pEnde").onchange = (e) => { k.ende = e.target.value || null; speichern(); };
+  $("#pAB").onchange = (e) => {
+    if (!e.target.checked && brauchtAB()) {
+      if (!confirm("Alle Stunden gelten dann in jeder Woche. Einträge der B-Woche, die es in der A-Woche nicht gibt, werden gelöscht. Fortfahren?")) { e.target.checked = true; return; }
+      k.plan = k.plan.filter((p) => p.woche !== "B").map((p) => ({ ...p, woche: "AB" })); speichern();
+    }
+    ansicht.planAB = e.target.checked; ansicht.planWoche = "A"; neu();
+  };
+  $("#pStartW").onchange = (e) => { k.startWoche = e.target.value; speichern(); };
+  $("#pFerienZ").onchange = (e) => { k.abFerienZaehlen = e.target.value === "1"; speichern(); };
+  v.querySelectorAll("[data-pw]").forEach((b) => (b.onclick = () => { ansicht.planWoche = b.dataset.pw; neu(); }));
+  v.querySelectorAll(".pzelle").forEach((b) => (b.onclick = () => planZelle(v, Number(b.dataset.tag), Number(b.dataset.nr), ab, w)));
+  v.querySelectorAll("[data-zv]").forEach((x) => (x.onchange = () => { k.zeiten[x.dataset.zv].von = x.value; speichern(); }));
+  v.querySelectorAll("[data-zb]").forEach((x) => (x.onchange = () => { k.zeiten[x.dataset.zb].bis = x.value; speichern(); }));
+  $("#pZPlus").onclick = () => {
+    const l = k.zeiten[k.zeiten.length - 1];
+    k.zeiten.push({ nr: (Number(l?.nr) || 0) + 1, von: l?.bis || "08:00", bis: l?.bis || "08:45" }); speichern(); neu();
+  };
+  $("#pZMinus").onclick = () => {
+    const l = k.zeiten[k.zeiten.length - 1];
+    if (k.plan.some((p) => Number(p.nr) === Number(l.nr)) && !confirm(`In der ${l.nr}. Stunde sind Einträge. Trotzdem entfernen?`)) return;
+    k.plan = k.plan.filter((p) => Number(p.nr) !== Number(l.nr)); k.zeiten.pop(); speichern(); neu();
+  };
+  $("#pFreiPlus").onclick = () => {
+    const d = $("#pFreiD").value; if (!d) return toast("Bitte ein Datum wählen.");
+    k.frei = k.frei.filter((f) => f.datum !== d); k.frei.push({ datum: d, titel: $("#pFreiT").value.trim() || "Schulfrei" }); speichern(); neu();
+  };
+  v.querySelectorAll("[data-freiweg]").forEach((b) => (b.onclick = () => { k.frei = k.frei.filter((f) => f.datum !== b.dataset.freiweg); speichern(); neu(); }));
+  if ($("#pWwPlus")) $("#pWwPlus").onclick = () => {
+    const d = $("#pWwD").value; if (!d) return toast("Bitte ein Datum wählen.");
+    k.wochenWechsel[dISO(montagVon(ausISO(d)))] = $("#pWwB").value; speichern(); neu();
+  };
+  v.querySelectorAll("[data-wwweg]").forEach((b) => (b.onclick = () => { delete k.wochenWechsel[b.dataset.wwweg]; speichern(); neu(); }));
+  $("#pOutlookLaden").onclick = async () => {
+    const box = $("#pOutlook");
+    if (!(await getToken())) { box.innerHTML = `<div class="hinweis">Bitte oben mit Microsoft anmelden.</div>`; return; }
+    box.innerHTML = `<span class="spinner"></span>`;
+    try {
+      const j = await graph("/me/calendars?$select=id,name,isDefaultCalendar&$top=50");
+      const liste = j.value || [];
+      box.innerHTML = liste.map((c) => `<label class="chk"><input type="checkbox" data-okal="${esc(c.id)}" ${k.outlookKalender.includes(c.id) || (!k.outlookKalender.length && c.isDefaultCalendar) ? "checked" : ""}> ${esc(c.name)}${c.isDefaultCalendar ? ` <span class="hinweis">(Standard)</span>` : ""}</label>`).join("") || `<div class="hinweis">Keine Kalender gefunden.</div>`;
+      box.querySelectorAll("[data-okal]").forEach((c) => (c.onchange = () => {
+        k.outlookKalender = [...box.querySelectorAll("[data-okal]:checked")].map((x) => x.dataset.okal);
+        Object.keys(_outlookCache).forEach((x) => delete _outlookCache[x]); speichern();
+      }));
+    } catch (e) {
+      box.innerHTML = `<div class="hinweis">${e.status === 401 || e.status === 403 ? "Kein Zugriff auf den Kalender. Bitte einmal abmelden und neu anmelden." : "Fehler: " + esc(e.message)}</div>`;
+    }
+  };
+}
+function planZelle(v, tag, nr, ab, woche) {
+  const k = kal(), box = $("#pZelle");
+  const vorhanden = k.plan.filter((p) => Number(p.tag) === tag && Number(p.nr) === Number(nr) && (!ab || p.woche === "AB" || p.woche === woche));
+  const p = vorhanden[0] || null;
+  const z = zeitVon(nr);
+  box.innerHTML = `<div class="vorschlag" style="margin-top:12px">
+    <b>${TAGE_LANG[tag - 1]}, ${nr}. Stunde</b> <span class="hinweis">${esc(z?.von || "")}–${esc(z?.bis || "")}</span>
+    <label>Klasse</label><select id="zKl">${klassenOptionen(p ? p.klasseId : (daten.klassen[0]?.id || ""))}</select>
+    <div id="zBezBox"><label>Bezeichnung</label><input id="zBez" value="${esc(p?.bezeichnung || "")}" placeholder="z. B. AG, Förderunterricht"></div>
+    <label>Raum</label><input id="zRaum" value="${esc(p?.raum || "")}">
+    ${ab ? `<label>Gilt in</label><select id="zW"><option value="${woche}">nur ${woche}-Woche</option><option value="AB">jeder Woche (A und B)</option></select>` : ""}
+    <div class="zeile" style="margin-top:10px"><button class="primary klein" id="zOk">Übernehmen</button>${p ? `<button class="klein gefahr" id="zWeg">Entfernen</button>` : ""}<button class="klein" id="zAbbr">Abbrechen</button></div>
+  </div>`;
+  if (ab) $("#zW").value = p ? (p.woche === "AB" ? "AB" : woche) : woche;
+  const bez = () => ($("#zBezBox").hidden = !!$("#zKl").value);
+  bez(); $("#zKl").onchange = bez;
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  $("#zAbbr").onclick = () => (box.innerHTML = "");
+  if ($("#zWeg")) $("#zWeg").onclick = () => {
+    if (p.woche === "AB" && ab) {
+      // nur aus dieser Woche entfernen: Eintrag gilt dann nur noch in der anderen Woche
+      if (confirm(`Nur aus der ${woche}-Woche entfernen? (Abbrechen = aus beiden Wochen)`)) p.woche = woche === "A" ? "B" : "A";
+      else k.plan = k.plan.filter((x) => x !== p);
+    } else k.plan = k.plan.filter((x) => x !== p);
+    speichern(); renderStundenplan(v);
+  };
+  $("#zOk").onclick = () => {
+    const klasseId = $("#zKl").value || null, bezeichnung = $("#zBez").value.trim();
+    if (!klasseId && !bezeichnung) return toast("Bitte eine Klasse wählen oder eine Bezeichnung eingeben.");
+    const neuW = ab ? $("#zW").value : "AB";
+    const eintrag = { klasseId, bezeichnung: klasseId ? "" : bezeichnung, raum: $("#zRaum").value.trim(), woche: neuW };
+    if (p) {
+      if (ab && p.woche === "AB" && neuW !== "AB") {
+        // bisher in beiden Wochen: für diese Woche ändern, andere Woche behält den alten Eintrag
+        p.woche = woche === "A" ? "B" : "A";
+        k.plan.push({ id: uid(), tag, nr, ...eintrag });
+      } else Object.assign(p, eintrag);
+    } else k.plan.push({ id: uid(), tag, nr, ...eintrag });
+    // In derselben Zelle darf je Woche nur ein Eintrag stehen
+    if (neuW === "AB") {
+      const behalten = p || k.plan[k.plan.length - 1];
+      k.plan = k.plan.filter((x) => x === behalten || !(Number(x.tag) === tag && Number(x.nr) === Number(nr)));
+    }
+    speichern(); renderStundenplan(v);
+  };
+}
+
+// ---------- Klassen-Reiter „Stunden“ ----------
+function stundenDerKlasse(k, vonD, bisD) {
+  const out = [];
+  for (let d = vonD; d <= bisD; d = plusTage(d, 1)) stundenAm(d).forEach((s) => { if (s.klasseId === k.id) out.push(s); });
+  return out;
+}
+function renderKlassenStunden(el, k) {
+  const kk = kal(), heute = new Date(), heuteIso = dISO(heute);
+  if (!kk.plan.some((p) => p.klasseId === k.id) && !kk.extra.some((e) => e.klasseId === k.id)) {
+    el.innerHTML = `<div class="karte leer">Diese Klasse steht noch nicht im Stundenplan.<br><button class="klein" id="ksPlan" style="margin-top:8px">Stundenplan öffnen</button></div>`;
+    $("#ksPlan").onclick = () => { ansicht.kalSeite = "plan"; zeigeTab("kalender"); };
+    return;
+  }
+  const start = kk.start ? ausISO(kk.start) : plusTage(heute, -120);
+  const alle = stundenDerKlasse(k, start, plusTage(heute, 28));
+  const vergangen = alle.filter((s) => s.datum <= heuteIso).reverse();
+  const kommend = alle.filter((s) => s.datum > heuteIso).slice(0, 5);
+  const gehalten = vergangen.filter((s) => !s.info.ausfall);
+  const ohne = gehalten.filter((s) => !s.info.thema).length;
+  const zeile = (s) => {
+    const d = ausISO(s.datum), i = s.info;
+    return `<li><button class="kszeile" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
+      <span class="hinweis">${TAGE[wochentag(d) - 1]} ${kurzDatum(d)} · ${s.nr ? s.nr + ". Std." : esc(s.von)}</span>
+      <span>${i.ausfall ? `<span class="badge rot">Ausfall</span> ` : ""}${i.thema ? esc(i.thema) : `<i class="hinweis">kein Inhalt eingetragen</i>`}</span>
+      ${i.ha ? `<span class="hinweis">📝 ${esc(i.ha)}</span>` : ""}
+    </button></li>`;
+  };
+  el.innerHTML = `
+    <div class="karte">
+      <h3 style="margin-top:0">Nächste Stunden</h3>
+      <ul class="liste">${kommend.map(zeile).join("") || `<li class="hinweis">In den nächsten vier Wochen keine Stunden.</li>`}</ul>
+    </div>
+    <div class="karte">
+      <h3 style="margin-top:0">Gehaltene Stunden</h3>
+      <div class="hinweis">${gehalten.length} Stunden seit ${langDatum(start)}${ohne ? ` · ${ohne} ohne Inhalt` : ""}</div>
+      <ul class="liste">${vergangen.map(zeile).join("") || `<li class="hinweis">Noch keine Stunden.</li>`}</ul>
+    </div>`;
+  el.querySelectorAll("[data-stunde]").forEach((b) => (b.onclick = () => {
+    ansicht.kalSeite = { stunde: b.dataset.stunde, datum: b.dataset.datum }; ansicht.kalRueck = k.id;
+    aktTab = "kalender"; aktKlasse = null;
+    document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === "kalender"));
+    render(); scrollTo(0, 0);
+  }));
+}
+
+// ---------- Einbindung in die bestehende App ----------
+klassenReiter = function (aktiv) {
+  const r = [["lehrplan", "Lehrplan"], ["stunden", "Stunden"], ["schueler", "Schüler"], ["noten", "Noten"], ["mitarbeit", "Mitarbeit"]];
+  return `<div class="ktabs">${r.map(([id, t]) => `<button data-ktab="${id}" class="${id === aktiv ? "aktiv" : ""}">${t}</button>`).join("")}</div>`;
+};
+const _renderKlasseV3 = renderKlasse;
+renderKlasse = async function (v, k) {
+  const r = await _renderKlasseV3(v, k);
+  if (k && ansicht.klasseTab === "stunden" && $("#kInhalt")) renderKlassenStunden($("#kInhalt"), k);
+  return r;
+};
+// Lehrplan-Einträge aus dem Kalender aktuell halten (Stundenplan geändert, OneNote-Entwurf inzwischen zugeordnet …)
+let _abgleichStand = null;
+function kalenderLehrplanAufraeumen() {
+  if (!daten.kalender || _abgleichStand === daten.geaendert) return;
+  let geaendert = false;
+  Object.keys(daten.zuordnungen).filter((z) => z.startsWith("kal-")).forEach((zid) => {
+    const key = zid.slice(4), datumIso = key.startsWith("x_") ? (kal().extra.find((e) => "x_" + e.id === key)?.datum) : key.slice(0, 10);
+    const s = datumIso ? stundeFinden(key, datumIso) : null;
+    const vorher = JSON.stringify(daten.zuordnungen[zid]);
+    if (!s) delete daten.zuordnungen[zid]; else lehrplanAbgleichen(s);
+    if (JSON.stringify(daten.zuordnungen[zid]) !== vorher) geaendert = true;
+  });
+  if (geaendert) speichern();
+  _abgleichStand = daten.geaendert;
+}
+const _renderV3 = render;
+render = function () {
+  kalenderLehrplanAufraeumen();
+  if (aktTab === "kalender") {
+    renderAccount();
+    // Kalenderdaten gelöschter Klassen aufräumen
+    const k = kal(), ids = new Set(daten.klassen.map((x) => x.id));
+    const vorher = k.plan.length + k.extra.length;
+    k.plan = k.plan.filter((p) => !p.klasseId || ids.has(p.klasseId));
+    k.extra = k.extra.filter((e) => !e.klasseId || ids.has(e.klasseId));
+    if (k.plan.length + k.extra.length !== vorher) speichern();
+    return renderKalender($("#view"));
+  }
+  return _renderV3();
+};
+const _zeigeTabV3 = zeigeTab;
+zeigeTab = function (tab) {
+  if (tab === "kalender" && aktTab !== "kalender" && !ansicht.kalSeite) ansicht.kalDatum = dISO(new Date());
+  if (tab !== "kalender") { ansicht.kalSeite = null; ansicht.kalRueck = null; }
+  return _zeigeTabV3(tab);
+};
+const _renderEinstellungenV3 = renderEinstellungen;
+renderEinstellungen = function (v) {
+  _renderEinstellungenV3(v);
+  v.querySelectorAll(".hinweis").forEach((h) => { if (/^Version /.test(h.textContent)) h.textContent = "Version " + APP_VERSION_V4; });
+  v.insertAdjacentHTML("beforeend", `<div class="karte"><strong>Kalender</strong><div class="hinweis">Deine Outlook-Termine werden nur gelesen und nicht gespeichert. Der Unterrichtskalender liegt auf deinen Geräten und in deinem OneDrive. Ferien und Feiertage: Sachsen-Anhalt, Schuljahre 2025/26 bis 2027/28.</div></div>`);
+};
+document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => zeigeTab(b.dataset.tab)));

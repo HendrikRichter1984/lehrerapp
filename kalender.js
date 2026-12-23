@@ -364,6 +364,7 @@ function tageHtml(von, anzahl, ev, gross) {
   }).join("");
   return `<div class="kwoche ${gross ? "eins" : ""}">${spalten}</div>`;
 }
+const MONAT_MAX = 3; // so viele Termine stehen in der Monatsansicht mit Titel im Tagesfeld
 function monatHtml(d, von, bis, ev) {
   const k = kal(), heute = dISO(new Date()), monat = d.getMonth();
   let zellen = TAGE.map((t) => `<div class="kmkopf">${t}</div>`).join("");
@@ -375,7 +376,8 @@ function monatHtml(d, von, bis, ev) {
     zellen += `<button class="kmtag ${x.getMonth() !== monat ? "anders" : ""} ${iso === heute ? "heute" : ""} ${frei ? "frei" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
       <span class="kmnr">${x.getDate()}</span>
       ${st.length ? `<span class="kmp u">${st.length} Std.${offen ? ` <i>(${offen} offen)</i>` : ""}</span>` : ""}
-      ${te.length ? `<span class="kmp o">${te.length} Termin${te.length > 1 ? "e" : ""}</span>` : ""}
+      ${te.slice(0, MONAT_MAX).map((e) => `<span class="kmt" title="${esc((e.ganztag ? "ganztägig" : e.von + "–" + e.bis) + " · " + e.titel)}">${e.ganztag ? "" : `<i>${esc(e.von)}</i> `}${esc(e.titel)}</span>`).join("")}
+      ${te.length > MONAT_MAX ? `<span class="kmehr">+${te.length - MONAT_MAX}<span> weitere</span></span>` : ""}
       ${frei && !st.length && !te.length && wochentag(x) <= 5 ? `<span class="kmp f">${esc(frei)}</span>` : ""}
     </button>`;
   }

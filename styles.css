@@ -174,7 +174,7 @@ table.mini-tab { width: 100%; border-collapse: collapse; font-size: 14px; margin
 .ktitel { font-weight: 600; }
 .kthema { font-size: 13px; }
 .kthema i { color: var(--grau); }
-.kmonat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.kmonat { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .kmkopf { text-align: center; font-size: 12px; color: var(--grau); padding: 2px 0; }
 .kmtag { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 4px; border-radius: 6px; font-size: 12px; overflow: hidden; }
 .kmtag.anders { opacity: .45; }
@@ -249,3 +249,14 @@ details.lpband > summary .hinweis { margin-left: auto; }
 .lpbtitel { font-weight: 600; }
 .lpbinhalt { padding: 0 12px 12px; }
 .hinweis.klein { font-size: 12px; }
+/* Monatsansicht: Termintitel im Tagesfeld */
+.kmt { display: block; width: 100%; max-width: 100%; font-size: 12px; line-height: 1.35; padding: 1px 5px; border-radius: 4px; margin-top: 2px; text-align: left;
+  background: var(--blau-hell); color: var(--blau); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kmt i { font-style: normal; opacity: .75; font-size: 11px; }
+.kmehr { display: block; font-size: 11px; color: var(--grau); margin-top: 1px; padding-left: 5px; }
+@media (max-width: 600px) {
+  .kmtag { padding: 3px 2px; }
+  .kmt { font-size: 10px; padding: 1px 2px; text-overflow: clip; }
+  .kmt i, .kmehr span { display: none; }
+  .kmehr { padding-left: 2px; }
+}

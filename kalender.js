@@ -756,21 +756,22 @@ function renderKlassenStunden(el, k) {
   const ohne = gehalten.filter((s) => !s.info.thema).length;
   const zeile = (s) => {
     const d = ausISO(s.datum), i = s.info;
-    return `<li><button class="kszeile" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
-      <span class="hinweis">${TAGE[wochentag(d) - 1]} ${kurzDatum(d)} · ${s.nr ? s.nr + ". Std." : esc(s.von)}</span>
-      <span>${i.ausfall ? `<span class="badge rot">Ausfall</span> ` : ""}${i.thema ? esc(i.thema) : `<i class="hinweis">kein Inhalt eingetragen</i>`}</span>
-      ${i.ha ? `<span class="hinweis">📝 ${esc(i.ha)}</span>` : ""}
+    return `<li><button class="kszeile ${i.ausfall ? "ausfall" : ""}" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
+      <span class="ksdatum">${TAGE[wochentag(d) - 1]} ${kurzDatum(d)}</span>
+      <span class="ksthema ${i.thema ? "" : "ohne"}">${i.ausfall ? "Ausfall" : i.thema ? esc(i.thema) : "–"}</span>
+      ${i.ha ? `<span class="ksha" title="${esc(i.ha)}">HA</span>` : ""}
     </button></li>`;
   };
+  const SICHTBAR = 8;
   el.innerHTML = `
-    <div class="karte">
-      <h3 style="margin-top:0">Nächste Stunden</h3>
-      <ul class="liste">${kommend.map(zeile).join("") || `<li class="hinweis">In den nächsten vier Wochen keine Stunden.</li>`}</ul>
+    <div class="ksblock">
+      <div class="ksueber">Als Nächstes</div>
+      <ul class="ksliste">${kommend.slice(0, 3).map(zeile).join("") || `<li class="hinweis ksleer">Keine Stunden in den nächsten vier Wochen.</li>`}</ul>
     </div>
-    <div class="karte">
-      <h3 style="margin-top:0">Gehaltene Stunden</h3>
-      <div class="hinweis">${gehalten.length} Stunden seit ${langDatum(start)}${ohne ? ` · ${ohne} ohne Inhalt` : ""}</div>
-      <ul class="liste">${vergangen.map(zeile).join("") || `<li class="hinweis">Noch keine Stunden.</li>`}</ul>
+    <div class="ksblock">
+      <div class="ksueber">Gehalten <span>${gehalten.length}${ohne ? ` · ${ohne} ohne Inhalt` : ""}</span></div>
+      <ul class="ksliste">${vergangen.slice(0, SICHTBAR).map(zeile).join("") || `<li class="hinweis ksleer">Noch keine Stunden.</li>`}</ul>
+      ${vergangen.length > SICHTBAR ? `<details class="ksmehr"><summary>Alle ${vergangen.length} anzeigen</summary><ul class="ksliste">${vergangen.slice(SICHTBAR).map(zeile).join("")}</ul></details>` : ""}
     </div>`;
   el.querySelectorAll("[data-stunde]").forEach((b) => (b.onclick = () => {
     ansicht.kalSeite = { stunde: b.dataset.stunde, datum: b.dataset.datum }; ansicht.kalRueck = k.id;

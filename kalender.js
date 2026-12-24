@@ -105,8 +105,8 @@ function freiInfo(iso) {
   if (fe) return { typ: "ferien", name: fe[2] };
   return null;
 }
-const KURZ = { Weihnachtsferien: "Weihnachten", Herbstferien: "Herbst", Winterferien: "Winter", Osterferien: "Ostern",
-  Pfingstferien: "Pfingsten", Sommerferien: "Sommer", "1. Weihnachtstag": "Weihnachten", "2. Weihnachtstag": "Weihnachten",
+const KURZ = { Weihnachtsferien: "Weihn.", Herbstferien: "Herbst", Winterferien: "Winter", Osterferien: "Ostern",
+  Pfingstferien: "Pfingsten", Sommerferien: "Sommer", "1. Weihnachtstag": "1. Weihn.", "2. Weihnachtstag": "2. Weihn.",
   "Tag der Deutschen Einheit": "Einheit", "Heilige Drei Könige": "Hl. 3 Kön.", "Christi Himmelfahrt": "Himmelf.",
   "Reformationstag": "Reform.", "Tag der Arbeit": "1. Mai" };
 const kurzName = (n) => KURZ[n] || n;

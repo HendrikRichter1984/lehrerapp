@@ -300,3 +300,4 @@ details.lpband > summary .hinweis { margin-left: auto; }
 .kmonat { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .kmkopf.letzter { position: relative; }
 .wetoggle { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; padding: 0; border-radius: 6px; font-size: 15px; line-height: 1; color: var(--grau); }
+.kmp.f { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; hyphens: auto; overflow-wrap: anywhere; }

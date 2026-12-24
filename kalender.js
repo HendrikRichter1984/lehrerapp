@@ -24,13 +24,30 @@ const FERIEN_ST = [
   ["2028-02-07", "2028-02-12", "Winterferien"],
   ["2028-04-10", "2028-04-22", "Osterferien"],
   ["2028-06-03", "2028-06-10", "Pfingstferien"],
-  ["2028-07-22", "2028-09-01", "Sommerferien"]
+  ["2028-07-22", "2028-09-01", "Sommerferien"],
+  ["2028-10-02", "2028-10-02", "Herbstferien"],
+  ["2028-10-30", "2028-11-03", "Herbstferien"],
+  ["2028-12-21", "2029-01-02", "Weihnachtsferien"],
+  ["2029-02-05", "2029-02-10", "Winterferien"],
+  ["2029-03-26", "2029-03-31", "Osterferien"],
+  ["2029-04-30", "2029-04-30", "Ferientag"],
+  ["2029-05-11", "2029-05-25", "Pfingstferien"],
+  ["2029-07-21", "2029-08-31", "Sommerferien"],
+  ["2029-10-29", "2029-11-02", "Herbstferien"],
+  ["2029-12-21", "2030-01-05", "Weihnachtsferien"],
+  ["2030-02-04", "2030-02-08", "Winterferien"],
+  ["2030-04-08", "2030-04-20", "Osterferien"],
+  ["2030-05-31", "2030-05-31", "Ferientag"],
+  ["2030-06-03", "2030-06-08", "Pfingstferien"],
+  ["2030-07-13", "2030-08-23", "Sommerferien"]
 ];
 // Erster und letzter Unterrichtstag je Schuljahr (Vorschlag beim Einrichten)
 const SCHULJAHRE_ST = {
   "2025/26": ["2025-08-11", "2026-07-03"],
   "2026/27": ["2026-08-17", "2027-07-09"],
-  "2027/28": ["2027-08-23", "2028-07-21"]
+  "2027/28": ["2027-08-23", "2028-07-21"],
+  "2028/29": ["2028-09-04", "2029-07-20"],
+  "2029/30": ["2029-09-03", "2030-07-12"]
 };
 const STANDARD_ZEITEN = [
   { nr: 1, von: "07:30", bis: "08:15" }, { nr: 2, von: "08:20", bis: "09:05" },
@@ -79,15 +96,16 @@ function feiertageST(y) {
   return (_feiertagCache[y] = f);
 }
 // Grund, warum ein Tag unterrichtsfrei ist (Feiertag, Ferien, eigener freier Tag) – sonst null
-function freiGrund(iso) {
+function freiInfo(iso) {
   const ft = feiertageST(Number(iso.slice(0, 4)))[iso];
-  if (ft) return ft;
-  const fe = FERIEN_ST.find(([a, b]) => iso >= a && iso <= b);
-  if (fe) return fe[2];
+  if (ft) return { typ: "feiertag", name: ft };
   const eigen = (kal().frei || []).find((x) => x.datum === iso);
-  if (eigen) return eigen.titel || "Schulfrei";
+  if (eigen) return { typ: "schulfrei", name: eigen.titel || "Schulfrei" };
+  const fe = FERIEN_ST.find(([a, b]) => iso >= a && iso <= b);
+  if (fe) return { typ: "ferien", name: fe[2] };
   return null;
 }
+function freiGrund(iso) { const f = freiInfo(iso); return f ? f.name : null; }
 
 // ---------- Datenmodell ----------
 // daten.kalender = { zeiten, plan[], start, ende, startWoche, abFerienZaehlen, wochenWechsel{}, frei[], stunden{}, extra[], outlookKalender[], anzeigen{} }
@@ -288,6 +306,7 @@ async function renderKalender(v) {
       <label class="chk"><input type="checkbox" id="fUnterricht" ${k.anzeigen.unterricht ? "checked" : ""}> <span class="farbe u"></span>Unterricht</label>
       <span class="hinweis" id="kStatus"></span>
     </div>
+    <div class="zeile legende"><span><i class="lg f-ferien"></i>Ferien</span><span><i class="lg f-feiertag"></i>Feiertag</span><span><i class="lg f-schulfrei"></i>schulfrei</span></div>
     <div id="kInhaltKal"></div>`;
 
   const nr = ++_kalRenderNr;
@@ -349,7 +368,8 @@ function tageHtml(von, anzahl, ev, gross) {
   for (let i = 0; i < anzahl; i++) tage.push(plusTage(von, i));
   if (anzahl === 7) tage = tage.filter((d) => wochentag(d) <= 5 || termineAm(ev, d).length || (k.anzeigen.unterricht && stundenAm(d).length));
   const spalten = tage.map((d) => {
-    const iso = dISO(d), frei = freiGrund(iso);
+    const iso = dISO(d), fi = freiInfo(iso), frei = fi && fi.name;
+    const we = wochentag(d) > 5;
     const st = k.anzeigen.unterricht ? stundenAm(d) : [];
     const te = termineAm(ev, d);
     const eintraege = [
@@ -357,9 +377,9 @@ function tageHtml(von, anzahl, ev, gross) {
       ...te.filter((e) => !e.ganztag).map((e) => ({ s: e.von, h: terminHtml(e) })),
       ...st.map((s) => ({ s: s.von || "99", h: stundeHtml(s) }))
     ].sort((a, b) => a.s.localeCompare(b.s)).map((x) => x.h).join("");
-    return `<div class="ktag ${iso === heute ? "heute" : ""} ${frei ? "frei" : ""}">
-      <div class="ktagkopf"><b>${TAGE[wochentag(d) - 1]} ${kurzDatum(d)}</b>${frei ? `<span class="kfrei">${esc(frei)}</span>` : ""}</div>
-      ${eintraege || `<div class="hinweis kleer">${ev === undefined ? "" : "–"}</div>`}
+    return `<div class="ktag ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : we ? "wochenende" : ""}">
+      <div class="ktagkopf"><b>${TAGE[wochentag(d) - 1]} ${kurzDatum(d)}</b>${fi ? `<span class="kfrei">${esc(frei)}</span>` : ""}</div>
+      ${eintraege || `<div class="hinweis kleer">${ev === undefined ? "" : fi ? "unterrichtsfrei" : "–"}</div>`}
     </div>`;
   }).join("");
   return `<div class="kwoche ${gross ? "eins" : ""}">${spalten}</div>`;
@@ -369,16 +389,16 @@ function monatHtml(d, von, bis, ev) {
   const k = kal(), heute = dISO(new Date()), monat = d.getMonth();
   let zellen = TAGE.map((t) => `<div class="kmkopf">${t}</div>`).join("");
   for (let x = von; x < bis; x = plusTage(x, 1)) {
-    const iso = dISO(x), frei = freiGrund(iso);
+    const iso = dISO(x), fi = freiInfo(iso), frei = fi && fi.name;
     const st = k.anzeigen.unterricht ? stundenAm(x).filter((s) => !s.info.ausfall) : [];
     const te = termineAm(ev, x);
     const offen = st.filter((s) => !s.info.thema).length;
-    zellen += `<button class="kmtag ${x.getMonth() !== monat ? "anders" : ""} ${iso === heute ? "heute" : ""} ${frei ? "frei" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
+    zellen += `<button class="kmtag ${x.getMonth() !== monat ? "anders" : ""} ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : wochentag(x) > 5 ? "wochenende" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
       <span class="kmnr">${x.getDate()}</span>
       ${st.length ? `<span class="kmp u">${st.length} Std.${offen ? ` <i>(${offen} offen)</i>` : ""}</span>` : ""}
       ${te.slice(0, MONAT_MAX).map((e) => `<span class="kmt" title="${esc((e.ganztag ? "ganztägig" : e.von + "–" + e.bis) + " · " + e.titel)}">${e.ganztag ? "" : `<i>${esc(e.von)}</i> `}${esc(e.titel)}</span>`).join("")}
       ${te.length > MONAT_MAX ? `<span class="kmehr">+${te.length - MONAT_MAX}<span> weitere</span></span>` : ""}
-      ${frei && !st.length && !te.length && wochentag(x) <= 5 ? `<span class="kmp f">${esc(frei)}</span>` : ""}
+      ${fi && wochentag(x) <= 5 && (fi.typ !== "ferien" || !freiInfo(dISO(plusTage(x, -1))) || wochentag(x) === 1 || x.getDate() === 1) ? `<span class="kmp f">${esc(frei)}</span>` : ""}
     </button>`;
   }
   return `<div class="kmonat">${zellen}</div>`;
@@ -793,6 +813,6 @@ const _renderEinstellungenV3 = renderEinstellungen;
 renderEinstellungen = function (v) {
   _renderEinstellungenV3(v);
   v.querySelectorAll(".hinweis").forEach((h) => { if (/^Version /.test(h.textContent)) h.textContent = "Version " + APP_VERSION_V4; });
-  v.insertAdjacentHTML("beforeend", `<div class="karte"><strong>Kalender</strong><div class="hinweis">Deine Outlook-Termine werden nur gelesen und nicht gespeichert. Der Unterrichtskalender liegt auf deinen Geräten und in deinem OneDrive. Ferien und Feiertage: Sachsen-Anhalt, Schuljahre 2025/26 bis 2027/28.</div></div>`);
+  v.insertAdjacentHTML("beforeend", `<div class="karte"><strong>Kalender</strong><div class="hinweis">Deine Outlook-Termine werden nur gelesen und nicht gespeichert. Der Unterrichtskalender liegt auf deinen Geräten und in deinem OneDrive. Ferien und Feiertage: Sachsen-Anhalt, Schuljahre 2025/26 bis 2029/30.</div></div>`);
 };
 document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => zeigeTab(b.dataset.tab)));

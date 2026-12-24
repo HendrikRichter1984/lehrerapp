@@ -282,3 +282,21 @@ details.lpband > summary .hinweis { margin-left: auto; }
 .lg.f-feiertag { background: var(--feiertag-bg); border-color: var(--feiertag-rand); }
 .lg.f-schulfrei { background: var(--schulfrei-bg); border-color: var(--schulfrei-rand); }
 .ktag.heute.frei, .kmtag.heute.frei { border-color: var(--blau); }
+/* v0.5.4: ruhiger Kalenderkopf */
+.kalkopf { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; }
+.kpfeil { flex: none; width: 38px; height: 38px; padding: 0; font-size: 22px; line-height: 1; border-radius: 10px; display: grid; place-items: center; }
+.kaltitel { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 4px 6px; font-size: 18px; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.kmodus { flex: none; width: auto; height: 38px; padding: 0 8px; border-radius: 10px; font-size: 15px; }
+.kmenuknopf.aktiv { background: var(--blau-hell); }
+.kmenu { background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; padding: 10px 12px; margin: -4px 0 12px; }
+.kmenuzeile { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.kmenuzeile + .kmenuzeile { margin-top: 10px; }
+.kmenuzeile label.chk { margin: 0; align-items: center; }
+.kmenu .legende { margin: 10px 0 0; }
+#kStatus:empty { display: none; }
+#kStatus { margin: -6px 0 10px; }
+.kmonat.ohnewe { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.kmonat { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.kmkopf.letzter { position: relative; }
+.wetoggle { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; padding: 0; border-radius: 6px; font-size: 15px; line-height: 1; color: var(--grau); }

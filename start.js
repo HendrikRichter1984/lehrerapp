@@ -1,7 +1,7 @@
 // LehrerApp v0.5 – schlichteres Design: Startseite mit Kacheln, Lehrplan einklappbar
 "use strict";
 
-const APP_VERSION_V5 = "0.5.3";
+const APP_VERSION_V5 = "0.5.4";
 
 // Schlichte Linien-Symbole (24er Raster)
 const SYMBOL = {

@@ -105,6 +105,11 @@ function freiInfo(iso) {
   if (fe) return { typ: "ferien", name: fe[2] };
   return null;
 }
+const KURZ = { Weihnachtsferien: "Weihnachten", Herbstferien: "Herbst", Winterferien: "Winter", Osterferien: "Ostern",
+  Pfingstferien: "Pfingsten", Sommerferien: "Sommer", "1. Weihnachtstag": "Weihnachten", "2. Weihnachtstag": "Weihnachten",
+  "Tag der Deutschen Einheit": "Einheit", "Heilige Drei Könige": "Hl. 3 Kön.", "Christi Himmelfahrt": "Himmelf.",
+  "Reformationstag": "Reform.", "Tag der Arbeit": "1. Mai" };
+const kurzName = (n) => KURZ[n] || n;
 function freiGrund(iso) { const f = freiInfo(iso); return f ? f.name : null; }
 
 // ---------- Datenmodell ----------
@@ -257,7 +262,7 @@ function termineAm(ev, d) {
 // ---------- Oberfläche ----------
 function kalZustand() {
   if (!ansicht.kalDatum) ansicht.kalDatum = dISO(new Date());
-  if (!ansicht.kalModus) ansicht.kalModus = "woche";
+  if (!ansicht.kalModus) ansicht.kalModus = "monat";
   return ansicht;
 }
 function bereichFuer(modus, d) {
@@ -280,33 +285,34 @@ async function renderKalender(v) {
   let titel;
   if (modus === "tag") titel = `${TAGE_LANG[wochentag(d) - 1]}, ${langDatum(d)}`;
   else if (modus === "woche") titel = `KW ${kalenderwoche(von)} · ${kurzDatum(von)}–${kurzDatum(plusTage(von, 6))}${von.getFullYear()}`;
-  else titel = `${MONATE[d.getMonth()]} ${d.getFullYear()}`;
+  else titel = `${MONATE[d.getMonth()].length > 4 ? MONATE[d.getMonth()].slice(0, 3) + "." : MONATE[d.getMonth()]} ${d.getFullYear()}`;
   const wb = modus !== "monat" && brauchtAB() ? wochenBuchstabe(montagVon(d)) : null;
-  const ohnePlan = !k.plan.length;
+  if (modus === "woche") titel = `KW ${kalenderwoche(von)}`;
+  if (modus === "tag") titel = `${TAGE[wochentag(d) - 1]} ${langDatum(d)}`;
+  const menuOffen = !!z.kalMenu;
 
   v.innerHTML = `
-    <div class="zeile zwischen">
-      <h2 style="margin:0">Kalender</h2>
-      <div class="zeile"><button class="klein" id="kNeu">+ Stunde</button><button class="klein" id="kPlan">Stundenplan</button></div>
+    <div class="kalkopf">
+      <button class="kpfeil" id="kZurueck" aria-label="zurück">‹</button>
+      <button class="kaltitel" id="kHeute" title="Zu heute springen">${esc(titel)}${wb ? ` <span class="badge abw">${wb}</span>` : ""}</button>
+      <button class="kpfeil" id="kVor" aria-label="vor">›</button>
+      <select id="kModus" class="kmodus" aria-label="Ansicht">${[["tag", "Tag"], ["woche", "Woche"], ["monat", "Monat"]].map(([m, t]) => `<option value="${m}" ${m === modus ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <button class="kpfeil kmenuknopf ${menuOffen ? "aktiv" : ""}" id="kMenu" aria-label="Optionen">⋯</button>
     </div>
-    ${ohnePlan ? `<div class="karte hinweisbox">Lege zuerst deinen <b>Stundenplan</b> an. Daraus erzeugt die App alle Unterrichtsstunden des Schuljahres – ohne Ferien und Feiertage.</div>` : ""}
-    <div class="kalleiste">
-      <div class="zeile">
-        <button class="klein" id="kZurueck" aria-label="zurück">‹</button>
-        <button class="klein" id="kHeute">Heute</button>
-        <button class="klein" id="kVor" aria-label="vor">›</button>
-        <strong class="kaltitel">${esc(titel)}</strong>${wb ? `<span class="badge abw">${wb}-Woche</span>` : ""}
+    ${menuOffen ? `<div class="kmenu">
+      <div class="kmenuzeile">
+        <button class="klein" id="kNeu">+ Stunde eintragen</button>
+        <button class="klein" id="kPlan">Stundenplan</button>
+        <button class="klein" id="kHeute2">Heute</button>
       </div>
-      <div class="zeile">
-        <div class="segment">${[["tag", "Tag"], ["woche", "Woche"], ["monat", "Monat"]].map(([m, t]) => `<button data-modus="${m}" class="${m === modus ? "aktiv" : ""}">${t}</button>`).join("")}</div>
+      <div class="kmenuzeile">
+        <label class="chk"><input type="checkbox" id="fOutlook" ${k.anzeigen.outlook ? "checked" : ""}> <span class="farbe o"></span>Outlook</label>
+        <label class="chk"><input type="checkbox" id="fUnterricht" ${k.anzeigen.unterricht ? "checked" : ""}> <span class="farbe u"></span>Unterricht</label>
+        <label class="chk"><input type="checkbox" id="fWe" ${k.anzeigen.wochenende ? "checked" : ""}> Wochenende</label>
       </div>
-    </div>
-    <div class="zeile kalfilter">
-      <label class="chk"><input type="checkbox" id="fOutlook" ${k.anzeigen.outlook ? "checked" : ""}> <span class="farbe o"></span>Outlook</label>
-      <label class="chk"><input type="checkbox" id="fUnterricht" ${k.anzeigen.unterricht ? "checked" : ""}> <span class="farbe u"></span>Unterricht</label>
-      <span class="hinweis" id="kStatus"></span>
-    </div>
-    <div class="zeile legende"><span><i class="lg f-ferien"></i>Ferien</span><span><i class="lg f-feiertag"></i>Feiertag</span><span><i class="lg f-schulfrei"></i>schulfrei</span></div>
+      <div class="kmenuzeile legende"><span><i class="lg f-ferien"></i>Ferien</span><span><i class="lg f-feiertag"></i>Feiertag</span><span><i class="lg f-schulfrei"></i>schulfrei</span></div>
+    </div>` : ""}
+    <div class="hinweis" id="kStatus"></div>
     <div id="kInhaltKal"></div>`;
 
   const nr = ++_kalRenderNr;
@@ -315,14 +321,20 @@ async function renderKalender(v) {
     z.kalDatum = dISO(modus === "tag" ? plusTage(x, r) : modus === "woche" ? plusTage(x, 7 * r) : new Date(x.getFullYear(), x.getMonth() + r, 1));
     renderKalender(v);
   };
+  const heute = () => { z.kalDatum = dISO(new Date()); renderKalender(v); };
   $("#kZurueck").onclick = () => schritt(-1);
   $("#kVor").onclick = () => schritt(1);
-  $("#kHeute").onclick = () => { z.kalDatum = dISO(new Date()); renderKalender(v); };
-  v.querySelectorAll("[data-modus]").forEach((b) => (b.onclick = () => { z.kalModus = b.dataset.modus; renderKalender(v); }));
-  $("#kPlan").onclick = () => { z.kalSeite = "plan"; renderKalender(v); };
-  $("#kNeu").onclick = () => { z.kalSeite = "neu"; renderKalender(v); };
-  $("#fOutlook").onchange = (e) => { k.anzeigen.outlook = e.target.checked; speichern(); renderKalender(v); };
-  $("#fUnterricht").onchange = (e) => { k.anzeigen.unterricht = e.target.checked; speichern(); renderKalender(v); };
+  $("#kHeute").onclick = heute;
+  $("#kModus").onchange = (e) => { z.kalModus = e.target.value; renderKalender(v); };
+  $("#kMenu").onclick = () => { z.kalMenu = !z.kalMenu; renderKalender(v); };
+  if (menuOffen) {
+    $("#kHeute2").onclick = heute;
+    $("#kPlan").onclick = () => { z.kalSeite = "plan"; z.kalMenu = false; renderKalender(v); };
+    $("#kNeu").onclick = () => { z.kalSeite = "neu"; z.kalMenu = false; renderKalender(v); };
+    $("#fOutlook").onchange = (e) => { k.anzeigen.outlook = e.target.checked; speichern(); renderKalender(v); };
+    $("#fUnterricht").onchange = (e) => { k.anzeigen.unterricht = e.target.checked; speichern(); renderKalender(v); };
+    $("#fWe").onchange = (e) => { k.anzeigen.wochenende = e.target.checked; speichern(); renderKalender(v); };
+  }
 
   const inhalt = $("#kInhaltKal");
   const zeichne = (ev) => {
@@ -333,13 +345,12 @@ async function renderKalender(v) {
   };
   zeichne(k.anzeigen.outlook ? undefined : []);
   if (k.anzeigen.outlook) {
-    $("#kStatus").innerHTML = `<span class="spinner"></span> Outlook …`;
     const ev = await outlookTermine(von, bis);
     if (nr !== _kalRenderNr) return;
     const st = $("#kStatus");
     if (ev === null) {
       st.innerHTML = outlookFehler === "anmelden"
-        ? "Für Outlook-Termine oben mit Microsoft anmelden."
+        ? "Outlook: nicht angemeldet"
         : outlookFehler === "berechtigung"
           ? `Kein Zugriff auf den Kalender. Bitte einmal abmelden und neu anmelden, damit Microsoft die Kalender-Berechtigung abfragt.`
           : "Outlook-Fehler: " + esc(outlookFehler);
@@ -366,7 +377,7 @@ function tageHtml(von, anzahl, ev, gross) {
   const k = kal(), heute = dISO(new Date());
   let tage = [];
   for (let i = 0; i < anzahl; i++) tage.push(plusTage(von, i));
-  if (anzahl === 7) tage = tage.filter((d) => wochentag(d) <= 5 || termineAm(ev, d).length || (k.anzeigen.unterricht && stundenAm(d).length));
+  if (anzahl === 7 && !k.anzeigen.wochenende) tage = tage.filter((d) => wochentag(d) <= 5 || termineAm(ev, d).length || (k.anzeigen.unterricht && stundenAm(d).length));
   const spalten = tage.map((d) => {
     const iso = dISO(d), fi = freiInfo(iso), frei = fi && fi.name;
     const we = wochentag(d) > 5;
@@ -386,26 +397,33 @@ function tageHtml(von, anzahl, ev, gross) {
 }
 const MONAT_MAX = 3; // so viele Termine stehen in der Monatsansicht mit Titel im Tagesfeld
 function monatHtml(d, von, bis, ev) {
-  const k = kal(), heute = dISO(new Date()), monat = d.getMonth();
-  let zellen = TAGE.map((t) => `<div class="kmkopf">${t}</div>`).join("");
+  const k = kal(), heute = dISO(new Date()), monat = d.getMonth(), mitWe = !!k.anzeigen.wochenende;
+  const kopf = mitWe ? TAGE : TAGE.slice(0, 5);
+  let zellen = kopf.map((t, i) => i === kopf.length - 1
+    ? `<div class="kmkopf letzter">${t}<button class="wetoggle" data-we="${mitWe ? 0 : 1}" title="${mitWe ? "Wochenende ausblenden" : "Wochenende anzeigen"}">${mitWe ? "‹" : "›"}</button></div>`
+    : `<div class="kmkopf">${t}</div>`).join("");
   for (let x = von; x < bis; x = plusTage(x, 1)) {
+    if (!mitWe && wochentag(x) > 5) continue;
     const iso = dISO(x), fi = freiInfo(iso), frei = fi && fi.name;
     const st = k.anzeigen.unterricht ? stundenAm(x).filter((s) => !s.info.ausfall) : [];
     const te = termineAm(ev, x);
     const offen = st.filter((s) => !s.info.thema).length;
     zellen += `<button class="kmtag ${x.getMonth() !== monat ? "anders" : ""} ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : wochentag(x) > 5 ? "wochenende" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
       <span class="kmnr">${x.getDate()}</span>
-      ${st.length ? `<span class="kmp u">${st.length} Std.${offen ? ` <i>(${offen} offen)</i>` : ""}</span>` : ""}
+      ${st.length ? `<span class="kmp u" title="${offen ? offen + " ohne Inhalt" : ""}">${st.length} Std.</span>` : ""}
       ${te.slice(0, MONAT_MAX).map((e) => `<span class="kmt" title="${esc((e.ganztag ? "ganztägig" : e.von + "–" + e.bis) + " · " + e.titel)}">${e.ganztag ? "" : `<i>${esc(e.von)}</i> `}${esc(e.titel)}</span>`).join("")}
       ${te.length > MONAT_MAX ? `<span class="kmehr">+${te.length - MONAT_MAX}<span> weitere</span></span>` : ""}
-      ${fi && wochentag(x) <= 5 && (fi.typ !== "ferien" || !freiInfo(dISO(plusTage(x, -1))) || wochentag(x) === 1 || x.getDate() === 1) ? `<span class="kmp f">${esc(frei)}</span>` : ""}
+      ${fi && wochentag(x) <= 5 && (fi.typ !== "ferien" || !freiInfo(dISO(plusTage(x, -1))) || wochentag(x) === 1 || x.getDate() === 1) ? `<span class="kmp f" title="${esc(frei)}">${esc(kurzName(frei))}</span>` : ""}
     </button>`;
   }
-  return `<div class="kmonat">${zellen}</div>`;
+  return `<div class="kmonat ${mitWe ? "" : "ohnewe"}">${zellen}</div>`;
 }
 function bindeKalInhalt(v, el) {
   el.querySelectorAll("[data-stunde]").forEach((b) => (b.onclick = () => {
     ansicht.kalSeite = { stunde: b.dataset.stunde, datum: b.dataset.datum }; renderKalender(v); scrollTo(0, 0);
+  }));
+  el.querySelectorAll("[data-we]").forEach((b) => (b.onclick = (e) => {
+    e.stopPropagation(); kal().anzeigen.wochenende = b.dataset.we === "1"; speichern(); renderKalender(v);
   }));
   el.querySelectorAll("[data-tag]").forEach((b) => (b.onclick = () => {
     ansicht.kalDatum = b.dataset.tag; ansicht.kalModus = "tag"; renderKalender(v);

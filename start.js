@@ -50,6 +50,7 @@ function renderStart(v) {
     <div class="kacheln">
       ${kachel("unterricht", "Aktueller Unterricht", "", "zweizeilig")}
       ${kachel("kalender", "Kalender", kalInfo)}
+      ${kachel("oberstufe", "Oberstufen&shy;koordination", "", "zweizeilig")}
       ${kachel("klassen", "Klassen", daten.klassen.length ? `${daten.klassen.length} Klasse${daten.klassen.length === 1 ? "" : "n"}` : "")}
       ${kachel("todo", "To Do", todos().some((t) => !t.erledigt && t.faellig && t.faellig < dISO(new Date())) ? `${todos().filter((t) => !t.erledigt && t.faellig && t.faellig < dISO(new Date())).length} überfällig` : offeneTodos() ? `${offeneTodos()} offen` : "")}
       ${kachel("lehrplan", "Lehrplan", "")}

@@ -530,3 +530,49 @@ html[data-design="dunkel"] { color-scheme: dark; }
 .tdkopf .tdreiter { flex: 1; min-width: 0; border-bottom: 0; margin: 0; }
 .tdkopf .tdkatset { flex: none; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--grau); border-radius: 8px; margin-bottom: 3px; }
 .tdkopf .tdkatset.aktiv { background: var(--blau-hell); color: var(--blau); }
+/* v1.0: Oberstufenkoordination */
+.kachel.zweizeilig .ktname { hyphens: manual; }
+.osoffen { width: 100%; text-align: left; border: 0; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; background: rgba(200,119,90,.12); color: #a85a3e; font-size: 14px; }
+:where(html[data-design="dunkel"]) .osoffen { color: #e8a58c; }
+@media (prefers-color-scheme: dark) { :where(html:not([data-design])) .osoffen { color: #e8a58c; } }
+.ostag { background: var(--karte); border: 1px solid var(--rand); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
+.ostag.heute { border-color: var(--blau); box-shadow: 0 0 0 1px var(--blau); }
+.ostag > header { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px 10px; flex-wrap: wrap; }
+.ostag > header b { font-size: 17px; }
+.ostag > header span { color: var(--grau); font-size: 14px; }
+.ostag > header .kfrei { margin-left: auto; }
+.ostag.f-ferien > header { background: var(--ferien-bg); }
+.ostag.f-feiertag > header { background: var(--feiertag-bg); }
+.ostag.f-schulfrei > header { background: var(--schulfrei-bg); }
+.osber { border-top: 1px solid var(--rand); padding: 8px 14px 10px 12px; border-left: 3px solid var(--osf); }
+.os-termine { --osf: #3c4652; }
+.os-unterricht { --osf: #8c96a3; }
+.os-aufgaben { --osf: #c8775a; }
+.os-privat { --osf: #6b9080; }
+:where(html[data-design="dunkel"]) .os-termine { --osf: #9aa6b4; }
+@media (prefers-color-scheme: dark) { :where(html:not([data-design])) .os-termine { --osf: #9aa6b4; } }
+.osberkopf { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--osf); min-height: 26px; }
+.osplus { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--grau); font-size: 18px; line-height: 1; }
+.osber ul { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.osstunde { font-size: 14px; padding: 3px 0; }
+.osstunde span { color: var(--grau); display: inline-block; min-width: 34px; }
+.osstunde i { color: var(--grau); font-style: normal; }
+.osstunde i::before { content: "· "; }
+.osstunde.ausfall { text-decoration: line-through; color: var(--grau); }
+.ostext { border: 0; background: none; padding: 4px 0; text-align: left; font-size: 14px; border-radius: 0; width: 100%; overflow-wrap: anywhere; }
+.oshaken { display: flex; align-items: flex-start; gap: 10px; }
+.osrund { flex: none; width: 18px; height: 18px; margin-top: 4px; border-radius: 50%; border: 1.6px solid var(--osf); background: none; padding: 0; display: grid; place-items: center; font-size: 11px; color: #fff; }
+.oshaken.erledigt .osrund { background: var(--osf); }
+.oshaken.erledigt .ostext { text-decoration: line-through; color: var(--grau); }
+.oseingabe { padding: 4px 0 6px; }
+.oseingabe input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid var(--osf); border-radius: 0; background: none; padding: 8px 0; font-size: 15px; }
+.oseingabe input:focus { outline: none; }
+.osleer { font-size: 13px; color: var(--grau); }
+#osInhalt { touch-action: pan-y; }
+.osneuleiste { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px 12px; border-top: 1px solid var(--rand); }
+.osneuleiste button { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 10px; font-size: 13px; color: var(--grau); background: none; }
+.osneuleiste button i { width: 7px; height: 7px; border-radius: 50%; background: var(--osf); }
+.osneuleiste button::before { content: "+"; margin-right: -2px; }
+.osneuleiste { flex-wrap: nowrap; gap: 4px; padding: 8px 10px 10px; }
+.osneuleiste button { flex: 1; min-width: 0; justify-content: center; padding: 4px 4px; font-size: 12px; gap: 4px; border-color: transparent; }
+.osneuleiste button::before { content: none; }

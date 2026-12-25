@@ -1,10 +1,12 @@
 // LehrerApp v0.9 – To Do mit Fälligkeit, Klasse und Anlegen aus einer Stunde
 "use strict";
 
-const APP_VERSION_V9 = "0.9.1";
+const APP_VERSION_V9 = "0.9.2";
 
 // ---------- Daten und Hilfen ----------
-// Aufgabe: { id, text, erledigt, faellig?: "YYYY-MM-DD", klasseId?, stunde?: {key, datum}, angelegt, erledigtAm? }
+// Kategorien; Aufgaben ohne (bekannte) Kategorie stehen unter „Ohne Kategorie“
+const TODO_KATEGORIEN = [["korrektur", "Korrektur"], ["ueberwachen", "Überwachen"], ["lehrer", "Für Lehrer"], ["mittelfristig", "Mittelfristig"]];
+// Aufgabe: { id, text, erledigt, kat?, faellig?: "YYYY-MM-DD", klasseId?, stunde?: {key, datum}, angelegt, erledigtAm? }
 function todosAm(iso) { return todos().filter((t) => !t.erledigt && t.faellig === iso); }
 function todosDerKlasse(id) { return todos().filter((t) => !t.erledigt && t.klasseId === id); }
 const heuteIso = () => dISO(new Date());
@@ -38,6 +40,7 @@ function todoOeffnen(id) {
 function todoFormularHtml(t = {}, mitKlasse = true) {
   return `<div class="todoform">
     <input class="tfText" placeholder="Aufgabe …" value="${esc(t.text || "")}" autocomplete="off">
+    <div class="tfkats" role="group" aria-label="Kategorie">${TODO_KATEGORIEN.map(([id, n]) => `<button type="button" data-tfkat="${id}" aria-pressed="${id === t.kat}">${n}</button>`).join("")}</div>
     <div class="tfzeile">
       <label class="tfdatum"><span>fällig</span><input type="date" class="tfDatum" value="${esc(t.faellig || "")}"></label>
       ${mitKlasse ? `<select class="tfKlasse" aria-label="Klasse"><option value="">ohne Klasse</option>${daten.klassen.map((k) => `<option value="${esc(k.id)}" ${k.id === t.klasseId ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</select>` : ""}
@@ -47,10 +50,18 @@ function todoFormularHtml(t = {}, mitKlasse = true) {
 function todoFormularLesen(el) {
   return {
     text: $(".tfText", el).value.trim(),
+    kat: $('[data-tfkat][aria-pressed="true"]', el)?.dataset.tfkat,
     faellig: $(".tfDatum", el).value || undefined,
     klasseId: $(".tfKlasse", el) ? ($(".tfKlasse", el).value || undefined) : undefined
   };
 }
+
+// Kategorie wählen; erneutes Tippen hebt die Wahl auf (gilt für alle Aufgabenformulare)
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tfkat]"); if (!b) return;
+  const an = b.getAttribute("aria-pressed") !== "true";
+  b.parentElement.querySelectorAll("[data-tfkat]").forEach((x) => x.setAttribute("aria-pressed", an && x === b));
+});
 
 // ---------- To-Do-Ansicht ----------
 renderTodo = function (v) {
@@ -59,8 +70,9 @@ renderTodo = function (v) {
   const erledigt = liste.filter((t) => t.erledigt).sort((a, b) => (b.erledigtAm || "").localeCompare(a.erledigtAm || ""));
   const filterKlasse = ansicht.todoKlasse || "";
   const sichtbar = filterKlasse ? offen.filter((t) => t.klasseId === filterKlasse) : offen;
-  const gruppe = (t) => !t.faellig ? "Ohne Datum" : ueberfaellig(t) ? "Überfällig" : t.faellig === heuteIso() ? "Heute" : t.faellig <= dISO(plusTage(new Date(), 7)) ? "Nächste 7 Tage" : "Später";
-  const reihenfolge = ["Überfällig", "Heute", "Nächste 7 Tage", "Später", "Ohne Datum"];
+  // Nach Kategorie gruppiert, darin nach Fälligkeit sortiert
+  const gruppe = (t) => TODO_KATEGORIEN.find(([id]) => id === t.kat)?.[1] || "Ohne Kategorie";
+  const reihenfolge = [...TODO_KATEGORIEN.map(([, n]) => n), "Ohne Kategorie"];
   const zeile = (t) => {
     if (ansicht.todoEdit === t.id) return `<li class="todozeile bearbeiten" data-id="${t.id}">${todoFormularHtml(t)}
       <div class="zeile" style="margin-top:6px"><button class="klein primary" data-tdok="${t.id}">Speichern</button><button class="klein" data-tdabbr>Abbrechen</button><button class="klein gefahr" data-weg="${t.id}" style="margin-left:auto">Löschen</button></div></li>`;
@@ -73,10 +85,10 @@ renderTodo = function (v) {
   let gruppen = "";
   reihenfolge.forEach((g) => {
     const teil = sichtbar.filter((t) => gruppe(t) === g);
-    if (teil.length) gruppen += `<div class="ksueber ${g === "Überfällig" ? "tdrot" : ""}">${g}</div><ul class="todoliste">${teil.map(zeile).join("")}</ul>`;
+    if (teil.length) gruppen += `<div class="ksueber">${g}<span>${teil.length}</span></div><ul class="todoliste">${teil.map(zeile).join("")}</ul>`;
   });
   v.innerHTML = `
-    <div class="todoneu karte" id="tdNeu">${todoFormularHtml({ klasseId: filterKlasse || undefined })}
+    <div class="todoneu karte" id="tdNeu">${todoFormularHtml({ klasseId: filterKlasse || undefined, kat: ansicht.todoKat })}
       <div class="zeile rechts" style="margin-top:6px"><button class="primary klein" id="tdPlus">Hinzufügen</button></div></div>
     ${daten.klassen.length ? `<div class="zeile tdfilter"><select id="tdFilter" aria-label="Filter"><option value="">Alle Klassen</option>${daten.klassen.map((k) => `<option value="${esc(k.id)}" ${k.id === filterKlasse ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</select></div>` : ""}
     ${gruppen || `<div class="karte leer">Keine offenen Aufgaben.</div>`}
@@ -87,6 +99,7 @@ renderTodo = function (v) {
   const hinzufuegen = () => {
     const w = todoFormularLesen(neu); if (!w.text) return toast("Bitte eine Aufgabe eingeben.");
     liste.unshift({ id: uid(), ...w, erledigt: false, angelegt: new Date().toISOString() });
+    ansicht.todoKat = w.kat;
     speichern(); renderTodo(v); $(".tfText", $("#tdNeu")).focus();
   };
   $("#tdPlus").onclick = hinzufuegen;
@@ -130,7 +143,7 @@ renderStundeDetail = async function (v, key, datumIso) {
     $("#dTodoAbbr", v).onclick = () => (box.innerHTML = "");
     $("#dTodoOk", v).onclick = () => {
       const w = todoFormularLesen(box); if (!w.text) return toast("Bitte eine Aufgabe eingeben.");
-      todos().unshift({ id: uid(), text: w.text, faellig: w.faellig, klasseId: s?.klasseId || undefined, stunde: s ? { key: s.key, datum: s.datum } : undefined, erledigt: false, angelegt: new Date().toISOString() });
+      todos().unshift({ id: uid(), text: w.text, kat: w.kat, faellig: w.faellig, klasseId: s?.klasseId || undefined, stunde: s ? { key: s.key, datum: s.datum } : undefined, erledigt: false, angelegt: new Date().toISOString() });
       speichern(); toast("Aufgabe angelegt");
       box.innerHTML = "";
       $("#dTodo", v).insertAdjacentHTML("beforebegin", `<div class="hinweis">☐ ${esc(w.text)}${w.faellig ? " · " + esc(faelligText({ faellig: w.faellig })) : ""}</div>`);

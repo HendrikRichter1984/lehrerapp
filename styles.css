@@ -454,3 +454,8 @@ html[data-design="dunkel"] { color-scheme: dark; }
 .linkknopf { border: 0; background: none; padding: 0; color: var(--blau); font-size: 13px; text-transform: none; letter-spacing: 0; }
 .todoneu button { width: auto; font-size: 14px; padding: 6px 14px; }
 .heim.zurueck { font-size: 26px; line-height: 1; padding-bottom: 3px; }
+/* v0.9.2: To-Do-Kategorien */
+.tfkats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+@media (max-width: 480px) { .tfkats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tfkats button { width: auto; padding: 8px 6px; font-size: 14px; }
+.tfkats button[aria-pressed="true"] { border-color: var(--blau); background: var(--blau-hell); color: var(--blau); font-weight: 600; }

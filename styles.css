@@ -598,3 +598,7 @@ html[data-design="dunkel"] { color-scheme: dark; }
 .ostag.zu { margin-bottom: 8px; }
 .osalle { font-size: 15px; }
 .ostagkopf, .ostagname b { color: var(--text); }
+/* v1.0.3: Einstellungen als Zahnrad oben rechts */
+.account { display: flex; align-items: center; gap: 8px; }
+.heim.zahnrad { width: 38px; height: 38px; }
+.heim.zahnrad .sym { width: 22px; height: 22px; color: #fff; }

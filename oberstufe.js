@@ -2,7 +2,9 @@
 // Je Tag (Mo–Fr): Termine · Unterricht (aus dem Stundenplan) + Sitzungen · Aufgaben Oberstufe (mit To Do verbunden) · Privat
 "use strict";
 
-const APP_VERSION_V10 = "1.0.0";
+const APP_VERSION_V10 = "1.0.1";
+// Outlook-Termine der angezeigten Woche (werden nachgeladen)
+const OS_OUTLOOK = { woche: null, ev: null, status: "" };
 SYMBOL.oberstufe = '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c1.5 1.4 3.5 2.1 5.5 2.1s4-.7 5.5-2.1v-4.2"/><path d="M21.5 9.5v5"/>';
 TITEL.oberstufe = "Oberstufe";
 
@@ -20,7 +22,7 @@ function osKategorie() {
 const osTodosAm = (iso) => todos().filter((t) => t.kategorie === "oberstufe" && t.faellig === iso).sort((a, b) => (a.angelegt || "").localeCompare(b.angelegt || ""));
 
 const OS_BEREICHE = {
-  termine: { titel: "Termine", platzhalter: "z. B. Elternabend, Aufsicht Deutsch-Test" },
+  termine: { titel: "Termine", platzhalter: "Eigener Eintrag, z. B. Aufsicht Deutsch-Test" },
   unterricht: { titel: "Unterricht & Sitzungen", platzhalter: "z. B. 5./6. Leitungssitzung" },
   aufgaben: { titel: "Aufgaben", platzhalter: "z. B. Klausurplan Klasse 10 veröffentlichen" },
   privat: { titel: "Privat", platzhalter: "z. B. Lampe im Flur aufhängen" }
@@ -60,7 +62,9 @@ function renderOberstufe(v) {
       + (o.sitzungen[iso] || []).map((e) => textZeile("unterricht", iso, e)).join("");
     return `<article class="ostag ${iso === heuteIso ? "heute" : ""} ${fi ? "frei f-" + fi.typ : ""}">
       <header><b>${TAGE_LANG[wochentag(d) - 1]}</b><span>${kurzDatum(d)}</span>${fi ? `<span class="kfrei">${esc(fi.name)}</span>` : ""}</header>
-      ${bereich("termine", iso, (o.termine[iso] || []).map((e) => textZeile("termine", iso, e)).join(""))}
+      ${bereich("termine", iso, (OS_OUTLOOK.woche === dISO(basis) && OS_OUTLOOK.ev ? termineAm(OS_OUTLOOK.ev, d) : []).map((e) =>
+        `<li class="osoutlook"><span class="oszeit">${e.ganztag ? "ganztägig" : esc(e.von) + "–" + esc(e.bis)}</span><span>${esc(e.titel)}${e.ort ? ` <i>${esc(e.ort)}</i>` : ""}</span></li>`).join("")
+        + (o.termine[iso] || []).map((e) => textZeile("termine", iso, e)).join(""))}
       ${bereich("unterricht", iso, unterricht)}
       ${bereich("aufgaben", iso, osTodosAm(iso).map((t) => hakenZeile("aufgaben", iso, t)).join(""))}
       ${bereich("privat", iso, (o.privat[iso] || []).map((e) => hakenZeile("privat", iso, e)).join(""))}
@@ -74,6 +78,7 @@ function renderOberstufe(v) {
       <button class="kaltitel" id="osHeute" title="Zur aktuellen Woche">KW ${kalenderwoche(basis)} · ${kurzDatum(basis)}–${kurzDatum(plusTage(basis, 4))}</button>
       <button class="kpfeil" id="osVor" aria-label="nächste Woche">›</button>
     </div>
+    ${OS_OUTLOOK.woche === dISO(basis) && OS_OUTLOOK.status ? `<div class="hinweis osstatus">${esc(OS_OUTLOOK.status)}</div>` : ""}
     ${offenFrueher.length ? `<button class="osoffen" id="osOffen">${offenFrueher.length} offene Aufgabe${offenFrueher.length === 1 ? "" : "n"} aus früheren Wochen ›</button>` : ""}
     <div id="osInhalt">${tage.map(tagHtml).join("")}</div>`;
 
@@ -120,6 +125,20 @@ function renderOberstufe(v) {
   }));
   const f = v.querySelector(".oseingabe input");
   if (f) { f.focus(); f.closest(".ostag").scrollIntoView({ block: "nearest" }); }
+
+  // Termine aus dem Outlook-Kalender einfügen
+  const wocheIso = dISO(basis);
+  if (OS_OUTLOOK.woche !== wocheIso) {
+    OS_OUTLOOK.woche = wocheIso; OS_OUTLOOK.ev = null; OS_OUTLOOK.status = "";
+    outlookTermine(basis, plusTage(basis, 5), true).then((ev) => {
+      if (OS_OUTLOOK.woche !== wocheIso) return;
+      if (ev === null) {
+        OS_OUTLOOK.status = outlookFehler === "anmelden" ? "Outlook-Termine erscheinen, sobald du oben mit Microsoft angemeldet bist."
+          : outlookFehler === "berechtigung" ? "Kein Zugriff auf den Outlook-Kalender. Bitte einmal abmelden und neu anmelden." : "Outlook-Termine konnten nicht geladen werden.";
+      } else OS_OUTLOOK.ev = ev;
+      if (aktTab === "oberstufe" && ansicht.osWoche === wocheIso && !ansicht.osEdit && !ansicht.osNeu) renderOberstufe(v);
+    });
+  }
 }
 
 // ---------- Einbindung ----------
@@ -134,7 +153,7 @@ render = function () {
 };
 const _zeigeTabV9 = zeigeTab;
 zeigeTab = function (tab) {
-  if (tab === "oberstufe") { ansicht.osWoche = null; ansicht.osEdit = ansicht.osNeu = null; }
+  if (tab === "oberstufe") { ansicht.osWoche = null; ansicht.osEdit = ansicht.osNeu = null; OS_OUTLOOK.woche = null; }
   return _zeigeTabV9(tab);
 };
 const _renderEinstellungenV9 = renderEinstellungen;

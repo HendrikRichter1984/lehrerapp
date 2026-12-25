@@ -234,9 +234,9 @@ function outlookEreignis(e) {
   return { titel: e.subject || "(ohne Titel)", ort: e.location?.displayName || "", ganztag: !!e.isAllDay,
     start: s.slice(0, 16), ende: en.slice(0, 16), abgesagt: !!e.isCancelled };
 }
-async function outlookTermine(von, bis) {
+async function outlookTermine(von, bis, immer = false) {
   const k = kal();
-  if (!k.anzeigen.outlook) return [];
+  if (!k.anzeigen.outlook && !immer) return [];
   if (!(await getToken())) { outlookFehler = "anmelden"; return null; }
   const schl = dISO(von) + "|" + dISO(bis) + "|" + k.outlookKalender.join(",");
   const c = _outlookCache[schl];

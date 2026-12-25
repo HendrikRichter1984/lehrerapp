@@ -576,3 +576,9 @@ html[data-design="dunkel"] { color-scheme: dark; }
 .osneuleiste { flex-wrap: nowrap; gap: 4px; padding: 8px 10px 10px; }
 .osneuleiste button { flex: 1; min-width: 0; justify-content: center; padding: 4px 4px; font-size: 12px; gap: 4px; border-color: transparent; }
 .osneuleiste button::before { content: none; }
+/* v1.0.1: Outlook-Termine in der Oberstufen-Woche */
+.osoutlook { display: flex; gap: 10px; font-size: 14px; padding: 4px 0; align-items: baseline; }
+.oszeit { flex: none; min-width: 84px; color: var(--grau); font-size: 13px; font-variant-numeric: tabular-nums; }
+.osoutlook i { color: var(--grau); font-style: normal; font-size: 13px; }
+.osoutlook i::before { content: "· "; }
+.osstatus { margin: -4px 0 12px; }

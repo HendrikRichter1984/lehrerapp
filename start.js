@@ -10,11 +10,12 @@ const SYMBOL = {
   lehrplan: '<path d="M4 5.5c2.5-1 5.5-1 8 .8 2.5-1.8 5.5-1.8 8-.8V19c-2.5-1-5.5-1-8 .8-2.5-1.8-5.5-1.8-8-.8z"/><path d="M12 6.3v13.5"/>',
   einstellungen: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
   start: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/>',
-  unterricht: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/>'
+  unterricht: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/>',
+  todo: '<path d="M3.5 6.5l1.5 1.5 2.5-3M3.5 12.5l1.5 1.5 2.5-3M3.5 18.5l1.5 1.5 2.5-3M11 6.5h9.5M11 12.5h9.5M11 18.5h9.5"/>'
 };
 const symbol = (n, k = "") => `<svg class="sym ${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SYMBOL[n]}</svg>`;
 
-const TITEL = { unterricht: "Unterricht", kalender: "Kalender", klassen: "Klassen", lehrplan: "Lehrplan", einstellungen: "Einstellungen" };
+const TITEL = { unterricht: "Unterricht", todo: "To Do", kalender: "Kalender", klassen: "Klassen", lehrplan: "Lehrplan", einstellungen: "Einstellungen" };
 
 // ---------- Kopfzeile ----------
 function kopfzeile() {
@@ -46,8 +47,9 @@ function renderStart(v) {
   const kalInfo = frei || "";
   const kachel = (tab, titel, info) => `<button class="kachel" data-ziel="${tab}">${symbol(tab)}<span class="ktname">${titel}</span><span class="ktinfo">${info ? esc(info) : "&nbsp;"}</span></button>`;
   v.innerHTML = `
-    <button class="kachel breit" data-ziel="unterricht">${symbol("unterricht")}<span><span class="ktname">Aktueller Unterricht</span><span class="ktinfo">Diese Woche, Montag bis Freitag</span></span></button>
     <div class="kacheln">
+      ${kachel("unterricht", "Aktueller Unterricht", "")}
+      ${kachel("todo", "To Do", todoInfo())}
       ${kachel("kalender", "Kalender", kalInfo)}
       ${kachel("klassen", "Klassen", daten.klassen.length ? `${daten.klassen.length} Klasse${daten.klassen.length === 1 ? "" : "n"}` : "")}
       ${kachel("lehrplan", "Lehrplan", "")}
@@ -137,6 +139,11 @@ render = function () {
     if (typeof endlosAufraeumen === "function") { endlosAufraeumen(); $("#view").classList.remove("endlos"); }
     renderAccount(); kopfzeile();
     return renderUnterricht($("#view"));
+  }
+  if (aktTab === "todo") {
+    if (typeof endlosAufraeumen === "function") { endlosAufraeumen(); $("#view").classList.remove("endlos"); }
+    renderAccount(); kopfzeile();
+    return renderTodo($("#view"));
   }
   if (aktTab === "start") {
     if (typeof endlosAufraeumen === "function") { endlosAufraeumen(); $("#view").classList.remove("endlos"); }

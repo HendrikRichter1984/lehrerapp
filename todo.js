@@ -1,7 +1,7 @@
 // LehrerApp v0.9 – To Do mit Fälligkeit, Klasse und Anlegen aus einer Stunde
 "use strict";
 
-const APP_VERSION_V9 = "0.9.0";
+const APP_VERSION_V9 = "0.9.1";
 
 // ---------- Daten und Hilfen ----------
 // Aufgabe: { id, text, erledigt, faellig?: "YYYY-MM-DD", klasseId?, stunde?: {key, datum}, angelegt, erledigtAm? }

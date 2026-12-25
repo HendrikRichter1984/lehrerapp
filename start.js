@@ -41,31 +41,18 @@ function naechsteStunde() {
 }
 function renderStart(v) {
   const heute = new Date();
-  const heuteStunden = daten.kalender && typeof stundenAm === "function" ? stundenAm(heute).filter((s) => !s.info.ausfall).reduce((n, s) => n + stundenGewicht(s), 0) : 0;
   const frei = typeof freiGrund === "function" ? freiGrund(dISO(heute)) : null;
-  const n = naechsteStunde();
-  const kalInfo = frei ? frei : heuteStunden ? `Heute ${heuteStunden} Std.` : "Heute frei";
+  const kalInfo = frei || "";
   const kachel = (tab, titel, info) => `<button class="kachel" data-ziel="${tab}">${symbol(tab)}<span class="ktname">${titel}</span><span class="ktinfo">${info ? esc(info) : "&nbsp;"}</span></button>`;
   v.innerHTML = `
-    ${n ? `<button class="naechste" id="stNaechste">
-      <span class="ktinfo">${n.heute ? "Nächste Stunde" : TAGE_LANG[wochentag(n.d) - 1]}</span>
-      <span class="nzeile"><b>${esc(stundenName(n.s))}</b><span>${n.s.nr ? n.s.nr + ". Std. · " : ""}${esc(n.s.von)}</span></span>
-      <span class="ktinfo">${n.s.info.thema ? esc(n.s.info.thema) : "noch kein Inhalt"}</span>
-    </button>` : ""}
     <div class="kacheln">
       ${kachel("kalender", "Kalender", kalInfo)}
       ${kachel("klassen", "Klassen", daten.klassen.length ? `${daten.klassen.length} Klasse${daten.klassen.length === 1 ? "" : "n"}` : "")}
       ${kachel("lehrplan", "Lehrplan", "")}
       ${kachel("einstellungen", "Einstellungen", "")}
-    </div>
-    ${daten.klassen.length ? `<div class="kleinkacheln">${daten.klassen.map((k) =>
-      `<button class="kkachel ${k.zweig}" data-klasse="${esc(k.id)}"><b>${esc(k.name)}</b><span>${k.zweig === "sek" ? "Sek" : "Gym"}</span></button>`).join("")}</div>` : ""}`;
+    </div>`;
   v.querySelectorAll("[data-ziel]").forEach((b) => (b.onclick = () => zeigeTab(b.dataset.ziel)));
   v.querySelectorAll("[data-klasse]").forEach((b) => (b.onclick = () => { aktKlasse = b.dataset.klasse; aktTab = "klassen"; render(); scrollTo(0, 0); }));
-  if (n) $("#stNaechste").onclick = () => {
-    ansicht.kalSeite = { stunde: n.s.key, datum: n.s.datum }; ansicht.kalRueck = null;
-    aktTab = "kalender"; aktKlasse = null; render(); scrollTo(0, 0);
-  };
 }
 
 // ---------- Lehrplan: Jahrgänge einklappbar ----------

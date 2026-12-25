@@ -10,11 +10,12 @@ const SYMBOL = {
   lehrplan: '<path d="M4 5.5c2.5-1 5.5-1 8 .8 2.5-1.8 5.5-1.8 8-.8V19c-2.5-1-5.5-1-8 .8-2.5-1.8-5.5-1.8-8-.8z"/><path d="M12 6.3v13.5"/>',
   einstellungen: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
   start: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/>',
+  todo: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.2l2.6 2.6L16 9.4"/>',
   unterricht: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/>'
 };
 const symbol = (n, k = "") => `<svg class="sym ${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SYMBOL[n]}</svg>`;
 
-const TITEL = { unterricht: "Unterricht", kalender: "Kalender", klassen: "Klassen", lehrplan: "Lehrplan", einstellungen: "Einstellungen" };
+const TITEL = { todo: "To Do", unterricht: "Unterricht", kalender: "Kalender", klassen: "Klassen", lehrplan: "Lehrplan", einstellungen: "Einstellungen" };
 
 // ---------- Kopfzeile ----------
 function kopfzeile() {
@@ -44,17 +45,46 @@ function renderStart(v) {
   const heute = new Date();
   const frei = typeof freiGrund === "function" ? freiGrund(dISO(heute)) : null;
   const kalInfo = frei || "";
-  const kachel = (tab, titel, info) => `<button class="kachel" data-ziel="${tab}">${symbol(tab)}<span class="ktname">${titel}</span><span class="ktinfo">${info ? esc(info) : "&nbsp;"}</span></button>`;
+  const kachel = (tab, titel, info, extra = "") => `<button class="kachel ${extra}" data-ziel="${tab}">${symbol(tab)}<span class="ktname">${titel}</span>${extra === "zweizeilig" ? "" : `<span class="ktinfo">${info ? esc(info) : "&nbsp;"}</span>`}</button>`;
   v.innerHTML = `
-    <button class="kachel breit" data-ziel="unterricht">${symbol("unterricht")}<span><span class="ktname">Aktueller Unterricht</span><span class="ktinfo">Diese Woche, Montag bis Freitag</span></span></button>
     <div class="kacheln">
+      ${kachel("unterricht", "Aktueller Unterricht", "", "zweizeilig")}
       ${kachel("kalender", "Kalender", kalInfo)}
       ${kachel("klassen", "Klassen", daten.klassen.length ? `${daten.klassen.length} Klasse${daten.klassen.length === 1 ? "" : "n"}` : "")}
+      ${kachel("todo", "To Do", offeneTodos() ? `${offeneTodos()} offen` : "")}
       ${kachel("lehrplan", "Lehrplan", "")}
       ${kachel("einstellungen", "Einstellungen", "")}
     </div>`;
   v.querySelectorAll("[data-ziel]").forEach((b) => (b.onclick = () => zeigeTab(b.dataset.ziel)));
   v.querySelectorAll("[data-klasse]").forEach((b) => (b.onclick = () => { aktKlasse = b.dataset.klasse; aktTab = "klassen"; render(); scrollTo(0, 0); }));
+}
+
+// ---------- To Do (einfache Liste; genaue Einbindung folgt) ----------
+const todos = () => (daten.todos = daten.todos || []);
+const offeneTodos = () => todos().filter((t) => !t.erledigt).length;
+function renderTodo(v) {
+  const liste = todos();
+  const offen = liste.filter((t) => !t.erledigt), erledigt = liste.filter((t) => t.erledigt);
+  const zeile = (t) => `<li class="todozeile ${t.erledigt ? "erledigt" : ""}">
+      <label class="todohaken"><input type="checkbox" data-haken="${t.id}" ${t.erledigt ? "checked" : ""}><span>${esc(t.text)}</span></label>
+      <button class="todoweg" data-weg="${t.id}" aria-label="löschen">✕</button></li>`;
+  v.innerHTML = `
+    <form class="todoneu" id="tdForm"><input id="tdText" placeholder="Neue Aufgabe …" autocomplete="off"><button class="primary" type="submit">+</button></form>
+    ${offen.length ? `<ul class="todoliste">${offen.map(zeile).join("")}</ul>` : `<div class="karte leer">Keine offenen Aufgaben.</div>`}
+    ${erledigt.length ? `<details class="ksmehr"><summary>Erledigt (${erledigt.length})</summary><ul class="todoliste">${erledigt.map(zeile).join("")}</ul>
+      <div class="zeile rechts"><button class="klein" id="tdAufr">Erledigte löschen</button></div></details>` : ""}`;
+  $("#tdForm").onsubmit = (e) => {
+    e.preventDefault();
+    const text = $("#tdText").value.trim(); if (!text) return;
+    liste.unshift({ id: uid(), text, erledigt: false, angelegt: new Date().toISOString() });
+    speichern(); renderTodo(v); $("#tdText").focus();
+  };
+  v.querySelectorAll("[data-haken]").forEach((c) => (c.onchange = () => {
+    const t = liste.find((x) => x.id === c.dataset.haken); t.erledigt = c.checked; t.erledigtAm = c.checked ? new Date().toISOString() : undefined;
+    speichern(); setTimeout(() => renderTodo(v), 250);
+  }));
+  v.querySelectorAll("[data-weg]").forEach((b) => (b.onclick = () => { daten.todos = liste.filter((x) => x.id !== b.dataset.weg); speichern(); renderTodo(v); }));
+  if ($("#tdAufr")) $("#tdAufr").onclick = () => { daten.todos = liste.filter((x) => !x.erledigt); speichern(); renderTodo(v); };
 }
 
 // ---------- Aktueller Unterricht: Mo–Fr der laufenden Woche ----------
@@ -133,6 +163,11 @@ renderLehrplan = function (v) {
 // ---------- Einbindung ----------
 const _renderV4 = render;
 render = function () {
+  if (aktTab === "todo") {
+    if (typeof endlosAufraeumen === "function") { endlosAufraeumen(); $("#view").classList.remove("endlos"); }
+    renderAccount(); kopfzeile();
+    return renderTodo($("#view"));
+  }
   if (aktTab === "unterricht") {
     if (typeof endlosAufraeumen === "function") { endlosAufraeumen(); $("#view").classList.remove("endlos"); }
     renderAccount(); kopfzeile();

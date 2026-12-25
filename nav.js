@@ -2,7 +2,7 @@
 "use strict";
 
 const NAV = { stapel: [], aus: false };
-const NAV_FELDER = ["klasseTab", "schuelerId", "kalSeite", "kalRueck", "planRueck", "todoEdit", "todoKlasse"];
+const NAV_FELDER = ["klasseTab", "schuelerId", "kalSeite", "kalRueck", "planRueck", "todoEdit", "todoKlasse", "lpSp", "lpZweig"];
 
 function navZustand() {
   const z = { aktTab, aktKlasse: aktKlasse || null };
@@ -12,7 +12,7 @@ function navZustand() {
 // Nur das, was eine eigene „Seite“ ausmacht, zählt für den Verlauf
 function navSchluessel(z) {
   return JSON.stringify([z.aktTab, z.aktTab === "klassen" ? z.aktKlasse : null, z.aktTab === "klassen" && z.aktKlasse ? z.klasseTab : null,
-    z.aktTab === "klassen" && z.aktKlasse ? z.schuelerId : null, z.aktTab === "kalender" ? z.kalSeite : null, z.aktTab === "todo" ? z.todoEdit : null]);
+    z.aktTab === "klassen" && z.aktKlasse ? z.schuelerId : null, z.aktTab === "kalender" ? z.kalSeite : null, z.aktTab === "todo" ? z.todoEdit : null, z.aktTab === "lehrplan" ? z.lpSp : null]);
 }
 function navPruefen() {
   if (NAV.aus) return;

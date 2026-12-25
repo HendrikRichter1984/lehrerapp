@@ -602,3 +602,30 @@ html[data-design="dunkel"] { color-scheme: dark; }
 .account { display: flex; align-items: center; gap: 8px; }
 .heim.zahnrad { width: 38px; height: 38px; }
 .heim.zahnrad .sym { width: 22px; height: 22px; color: #fff; }
+/* v1.0.4: Lehrplan übersichtlich */
+.lpthemen { list-style: none; margin: 0; padding: 0 0 6px; border-top: 1px solid var(--rand); }
+.lpthemen li + li { border-top: 1px solid var(--rand); }
+.lpthema { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; border-radius: 0; background: none; padding: 12px 16px; text-align: left; }
+.lpttext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lpttext b { font-size: 16px; font-weight: 600; }
+.lpttext span { font-size: 13px; color: var(--grau); line-height: 1.3; }
+.lptpunkte { flex: none; display: flex; gap: 3px; }
+.lptpunkte i, .lpbereiche i, .lpkber i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.lptpfeil { flex: none; color: var(--grau); font-size: 20px; }
+.lpbereiche { list-style: none; margin: 0; padding: 4px 16px 12px; border-top: 1px solid var(--rand); }
+.lpbereiche li { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 15px; }
+details.lpband > .lpbinhalt { display: none; }
+.lpdkopf { margin: 4px 0 14px; }
+.lpdkopf h2 { margin: 4px 0 2px; font-size: 24px; }
+.lpduntertitel { font-size: 16px; color: var(--grau); line-height: 1.35; }
+.lpleitsatz { margin: 0 0 20px; padding: 12px 16px; border-left: 3px solid var(--blau); background: var(--blau-hell); border-radius: 0 10px 10px 0; font-style: italic; line-height: 1.45; }
+.lpdteil { margin-bottom: 22px; }
+.lpdteil h3 { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--grau); }
+.lpdteil h3 span { font-weight: 400; letter-spacing: 0; margin-left: 6px; }
+.lpkgruppe { background: var(--karte); border: 1px solid var(--rand); border-left: 3px solid var(--lpf); border-radius: 12px; padding: 10px 14px 6px; margin-bottom: 10px; }
+.lpkber { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--lpf); margin-bottom: 4px; }
+.lpkber i { background: var(--lpf); }
+.lpkgruppe ul, .lpwissen { margin: 0; padding: 0 0 0 18px; }
+.lpkgruppe li, .lpwissen li { padding: 4px 0; line-height: 1.45; }
+.lpwissen { background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; padding: 10px 14px 10px 32px; }
+.lppflicht { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--gelb-hell); color: var(--gelb); white-space: nowrap; }

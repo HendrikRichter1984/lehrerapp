@@ -132,34 +132,65 @@ function renderUnterricht(v) {
 }
 
 // ---------- Lehrplan: Jahrgänge einklappbar ----------
+const LP_FARBEN = ["#5b7fa6", "#6b9080", "#c8775a", "#8e6c8a", "#b8952a", "#4a8f99"];
+function lpTitelTeilen(t) {
+  const i = t.indexOf(":");
+  return i > 0 ? [t.slice(0, i).trim(), t.slice(i + 1).trim()] : [t, ""];
+}
 renderLehrplan = function (v) {
   const zweig = ansicht.lpZweig || "sek";
   const lp = LEHRPLAENE[zweig];
+  const farbe = (bereich) => LP_FARBEN[Math.max(0, lp.kompetenzbereiche.indexOf(bereich)) % LP_FARBEN.length];
+
+  // Einzelner Schwerpunkt als eigene, ruhige Seite
+  if (ansicht.lpSp) {
+    const eintrag = lp.index[ansicht.lpSp];
+    const sp = eintrag && eintrag.obj && eintrag.obj.kompetenzen ? eintrag.obj : Object.values(lp.baender).flat().find((x) => x.id === ansicht.lpSp);
+    if (sp) {
+      const band = Object.entries(lp.baender).find(([, l]) => l.includes(sp))?.[0] || sp.band;
+      const [thema, untertitel] = lpTitelTeilen(sp.titel);
+      const gruppen = {};
+      sp.kompetenzen.forEach((k) => (gruppen[k.bereich] = gruppen[k.bereich] || []).push(k));
+      v.innerHTML = `
+        <div class="lpdkopf"><span class="hinweis">${zweig === "sek" ? "Sekundarschule" : "Gymnasium"} · Schuljahrgang ${esc(band)}</span>
+          <h2>${esc(thema)}</h2>${untertitel ? `<div class="lpduntertitel">${esc(untertitel)}</div>` : ""}</div>
+        ${sp.leitsatz ? `<blockquote class="lpleitsatz">${esc(sp.leitsatz)}</blockquote>` : ""}
+        <section class="lpdteil"><h3>Kompetenzen <span>${sp.kompetenzen.length}</span></h3>
+          ${Object.entries(gruppen).map(([ber, ks]) => `<div class="lpkgruppe" style="--lpf:${farbe(ber)}">
+            <div class="lpkber"><i></i>${esc(ber)}</div>
+            <ul>${ks.map((k) => `<li>${esc(k.text)}${k.jg9 ? ' <span class="lppflicht">Pflicht Jg. 9</span>' : ""}</li>`).join("")}</ul></div>`).join("")}
+        </section>
+        <section class="lpdteil"><h3>Grundlegende Wissensbestände <span>${sp.wissen.length}</span></h3>
+          <ul class="lpwissen">${sp.wissen.map((w) => `<li>${esc(w.text)}${w.jg9 ? ' <span class="lppflicht">Pflicht Jg. 9</span>' : ""}</li>`).join("")}</ul>
+        </section>`;
+      return;
+    }
+    ansicht.lpSp = null;
+  }
+
   const offen = (ansicht.lpOffen = ansicht.lpOffen || {});
   v.innerHTML = `
     <div class="segment breit">${[["sek", "Sekundarschule"], ["gym", "Gymnasium"]].map(([z, t]) => `<button data-z="${z}" class="${z === zweig ? "aktiv" : ""}">${t}</button>`).join("")}</div>
     ${Object.entries(lp.baender).map(([band, sps]) => {
       const id = zweig + band;
       return `<details class="lpband" data-band="${esc(id)}" ${offen[id] ? "open" : ""}>
-        <summary><span class="lpbtitel">Schuljahrgang ${esc(band)}</span><span class="hinweis">${sps.length} Schwerpunkte</span></summary>
-        <div class="lpbinhalt">
-        ${sps.map((sp) => `<details class="spd"><summary><span class="titel">${esc(sp.titel)}</span>
-            <span class="stunden">${sp.kompetenzen.length} K · ${sp.wissen.length} W</span></summary>
-          <div class="spinhalt">
-            ${sp.leitsatz ? `<div class="hinweis"><i>${esc(sp.leitsatz)}</i></div>` : ""}
-            ${sp.kompetenzen.map((k) => `<div class="punkt"><span class="mini">${esc(k.bereich)}</span><span>${esc(k.text)}${k.jg9 ? ' <span class="badge">Pflicht Jg. 9</span>' : ""}</span></div>`).join("")}
-            <div class="bereich">Grundlegende Wissensbestände</div>
-            ${sp.wissen.map((w) => `<div class="punkt"><span>• ${esc(w.text)}${w.jg9 ? ' <span class="badge">Pflicht Jg. 9</span>' : ""}</span></div>`).join("")}
-          </div></details>`).join("")}
-        </div></details>`;
+        <summary><span class="lpbtitel">Schuljahrgang ${esc(band)}</span><span class="hinweis">${sps.length} Themen</span></summary>
+        <ul class="lpthemen">${sps.map((sp) => {
+          const [thema, untertitel] = lpTitelTeilen(sp.titel);
+          const bereiche = [...new Set(sp.kompetenzen.map((k) => k.bereich))];
+          return `<li><button class="lpthema" data-sp="${esc(sp.id)}">
+            <span class="lpttext"><b>${esc(thema)}</b>${untertitel ? `<span>${esc(untertitel)}</span>` : ""}</span>
+            <span class="lptpfeil">›</span></button></li>`;
+        }).join("")}</ul></details>`;
     }).join("")}
     <details class="lpband">
       <summary><span class="lpbtitel">Kompetenzbereiche</span><span class="hinweis">${lp.kompetenzbereiche.length}</span></summary>
-      <div class="lpbinhalt">${lp.kompetenzbereiche.map((b) => `<div class="punkt">${esc(b)}</div>`).join("")}</div>
+      <ul class="lpbereiche">${lp.kompetenzbereiche.map((b) => `<li><i style="background:${farbe(b)}"></i>${esc(b)}</li>`).join("")}</ul>
     </details>
     <p class="hinweis klein">${esc(lp.name)}, Stand ${esc(lp.stand)}.</p>`;
   v.querySelectorAll("[data-z]").forEach((b) => (b.onclick = () => { ansicht.lpZweig = b.dataset.z; render(); }));
   v.querySelectorAll("details[data-band]").forEach((d) => d.addEventListener("toggle", () => { offen[d.dataset.band] = d.open; }));
+  v.querySelectorAll("[data-sp]").forEach((b) => (b.onclick = () => { ansicht.lpSp = b.dataset.sp; render(); scrollTo(0, 0); }));
 };
 
 // ---------- Einbindung ----------
@@ -192,6 +223,7 @@ zeigeTab = function (tab) {
   if (tab === "klassen") aktKlasse = null;   // „Klassen“ führt immer zur Übersicht
   ansicht.planRueck = null;
   if (tab === "unterricht") ansicht.uWoche = null;
+  if (tab === "lehrplan") ansicht.lpSp = null;
   const r = _zeigeTabV4(tab);
   scrollTo(0, 0);
   return r;

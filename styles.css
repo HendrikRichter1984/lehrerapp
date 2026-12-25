@@ -392,3 +392,24 @@ html[data-design="dunkel"] { color-scheme: dark; }
 .kmwoche .kmtag { height: 100%; box-sizing: border-box; }
 .kmwoche .kmtag.mgo { margin-top: 9px; height: calc(100% - 9px); }
 .kmwoche .kmtag.mgl { margin-left: 7px; }
+/* v0.8: Aktueller Unterricht */
+.kachel.breit { width: 100%; height: auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; margin-bottom: 12px; padding: 16px; }
+.kachel.breit > span { flex: 1; min-width: 0; }
+.kachel.breit .ktinfo { margin-top: 2px; }
+.utag { background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+.utag.heute { border-color: var(--blau); box-shadow: 0 0 0 1px var(--blau); }
+.utag.f-ferien { background: var(--ferien-bg); border-color: var(--ferien-rand); }
+.utag.f-feiertag { background: var(--feiertag-bg); border-color: var(--feiertag-rand); }
+.utag.f-schulfrei { background: var(--schulfrei-bg); border-color: var(--schulfrei-rand); }
+.utagkopf { display: flex; align-items: center; gap: 8px; padding: 10px 14px; flex-wrap: wrap; }
+.utagkopf .kfrei { margin-left: auto; }
+.uliste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rand); }
+.uliste li + li { border-top: 1px solid var(--rand); }
+.uzeile { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border: 0; border-radius: 0; background: none; text-align: left; }
+.unr { flex: none; width: 34px; color: var(--grau); font-size: 14px; }
+.uklasse { flex: none; font-weight: 600; min-width: 48px; }
+.uthema { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--grau); }
+.uzeile.ausfall .uthema { color: var(--rot); }
+.uleer { padding: 0 14px 10px; font-size: 13px; }
+#uInhalt { touch-action: pan-y; }
+.kachel.breit .ktname, .kachel.breit .ktinfo { display: block; }

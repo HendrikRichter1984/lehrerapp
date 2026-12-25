@@ -1,7 +1,7 @@
 // LehrerApp v0.7 – Darstellung: Automatisch (wie das Gerät), Hell oder Dunkel
 "use strict";
 
-const APP_VERSION_V7 = "0.7.3";
+const APP_VERSION_V7 = "0.8.0";
 function designHolen() { try { return localStorage.getItem("lehrerapp.design") || "auto"; } catch { return "auto"; } }
 function designSetzen(wert) {
   try { if (wert === "auto") localStorage.removeItem("lehrerapp.design"); else localStorage.setItem("lehrerapp.design", wert); } catch {}

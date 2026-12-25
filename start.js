@@ -9,11 +9,12 @@ const SYMBOL = {
   klassen: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9.5" r="2.3"/><path d="M15.5 14.4c.5-.2 1-.3 1.5-.3 2.3 0 4 1.7 4 4.4"/>',
   lehrplan: '<path d="M4 5.5c2.5-1 5.5-1 8 .8 2.5-1.8 5.5-1.8 8-.8V19c-2.5-1-5.5-1-8 .8-2.5-1.8-5.5-1.8-8-.8z"/><path d="M12 6.3v13.5"/>',
   einstellungen: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
-  start: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/>'
+  start: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/>',
+  unterricht: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/>'
 };
 const symbol = (n, k = "") => `<svg class="sym ${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SYMBOL[n]}</svg>`;
 
-const TITEL = { kalender: "Kalender", klassen: "Klassen", lehrplan: "Lehrplan", einstellungen: "Einstellungen" };
+const TITEL = { unterricht: "Unterricht", kalender: "Kalender", klassen: "Klassen", lehrplan: "Lehrplan", einstellungen: "Einstellungen" };
 
 // ---------- Kopfzeile ----------
 function kopfzeile() {
@@ -45,6 +46,7 @@ function renderStart(v) {
   const kalInfo = frei || "";
   const kachel = (tab, titel, info) => `<button class="kachel" data-ziel="${tab}">${symbol(tab)}<span class="ktname">${titel}</span><span class="ktinfo">${info ? esc(info) : "&nbsp;"}</span></button>`;
   v.innerHTML = `
+    <button class="kachel breit" data-ziel="unterricht">${symbol("unterricht")}<span><span class="ktname">Aktueller Unterricht</span><span class="ktinfo">Diese Woche, Montag bis Freitag</span></span></button>
     <div class="kacheln">
       ${kachel("kalender", "Kalender", kalInfo)}
       ${kachel("klassen", "Klassen", daten.klassen.length ? `${daten.klassen.length} Klasse${daten.klassen.length === 1 ? "" : "n"}` : "")}
@@ -53,6 +55,48 @@ function renderStart(v) {
     </div>`;
   v.querySelectorAll("[data-ziel]").forEach((b) => (b.onclick = () => zeigeTab(b.dataset.ziel)));
   v.querySelectorAll("[data-klasse]").forEach((b) => (b.onclick = () => { aktKlasse = b.dataset.klasse; aktTab = "klassen"; render(); scrollTo(0, 0); }));
+}
+
+// ---------- Aktueller Unterricht: Mo–Fr der laufenden Woche ----------
+function renderUnterricht(v) {
+  const heute = new Date();
+  // Am Wochenende zeigt die Ansicht die kommende Woche
+  const basis = ansicht.uWoche ? ausISO(ansicht.uWoche) : (wochentag(heute) > 5 ? plusTage(montagVon(heute), 7) : montagVon(heute));
+  ansicht.uWoche = dISO(basis);
+  const heuteIso = dISO(heute);
+  const wb = typeof brauchtAB === "function" && brauchtAB() ? wochenBuchstabe(basis) : null;
+  const tage = [0, 1, 2, 3, 4].map((i) => plusTage(basis, i));
+  const tagHtml = (d) => {
+    const iso = dISO(d), fi = freiInfo(iso);
+    const st = daten.kalender ? stundenAm(d) : [];
+    return `<div class="utag ${iso === heuteIso ? "heute" : ""} ${fi ? "frei f-" + fi.typ : ""}">
+      <div class="utagkopf"><b>${TAGE_LANG[wochentag(d) - 1]}</b><span class="hinweis">${kurzDatum(d)}</span>${fi ? `<span class="kfrei">${esc(fi.name)}</span>` : ""}</div>
+      ${st.length ? `<ul class="uliste">${st.map((s) => `<li><button class="uzeile ${s.info.ausfall ? "ausfall" : ""}" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
+          <span class="unr">${esc(String(s.nr || s.von))}.</span>
+          <span class="uklasse">${esc(stundenName(s))}</span>
+          <span class="uthema">${s.info.ausfall ? "Ausfall" : s.info.thema ? esc(s.info.thema) : "–"}</span>
+          ${s.info.ha ? `<span class="ksha">HA</span>` : ""}
+        </button></li>`).join("")}</ul>` : fi ? "" : `<div class="hinweis uleer">kein Unterricht</div>`}
+    </div>`;
+  };
+  v.innerHTML = `
+    <div class="kalkopf">
+      <button class="kpfeil" id="uZur" aria-label="vorige Woche">‹</button>
+      <button class="kaltitel" id="uHeute" title="Zur aktuellen Woche">KW ${kalenderwoche(basis)} · ${kurzDatum(basis)}–${kurzDatum(plusTage(basis, 4))}${wb ? ` <span class="badge abw">${wb}</span>` : ""}</button>
+      <button class="kpfeil" id="uVor" aria-label="nächste Woche">›</button>
+    </div>
+    ${daten.kalender && kal().plan.length ? "" : `<div class="karte leer">Noch kein Stundenplan angelegt.<br><button class="klein" id="uPlan" style="margin-top:8px">Stundenplan anlegen</button></div>`}
+    <div id="uInhalt">${tage.map(tagHtml).join("")}</div>`;
+  const woche = (r) => { ansicht.uWoche = dISO(plusTage(basis, 7 * r)); renderUnterricht(v); };
+  $("#uZur").onclick = () => woche(-1);
+  $("#uVor").onclick = () => woche(1);
+  $("#uHeute").onclick = () => { ansicht.uWoche = null; renderUnterricht(v); };
+  if ($("#uPlan")) $("#uPlan").onclick = () => { ansicht.kalSeite = "plan"; ansicht.planRueck = null; aktTab = "kalender"; render(); };
+  if (typeof wischenEinrichten === "function") wischenEinrichten($("#uInhalt"), woche);
+  v.querySelectorAll("[data-stunde]").forEach((b) => (b.onclick = () => {
+    ansicht.kalSeite = { stunde: b.dataset.stunde, datum: b.dataset.datum }; ansicht.kalRueck = "__unterricht";
+    aktTab = "kalender"; aktKlasse = null; render(); scrollTo(0, 0);
+  }));
 }
 
 // ---------- Lehrplan: Jahrgänge einklappbar ----------
@@ -89,6 +133,11 @@ renderLehrplan = function (v) {
 // ---------- Einbindung ----------
 const _renderV4 = render;
 render = function () {
+  if (aktTab === "unterricht") {
+    if (typeof endlosAufraeumen === "function") { endlosAufraeumen(); $("#view").classList.remove("endlos"); }
+    renderAccount(); kopfzeile();
+    return renderUnterricht($("#view"));
+  }
   if (aktTab === "start") {
     if (typeof endlosAufraeumen === "function") { endlosAufraeumen(); $("#view").classList.remove("endlos"); }
     renderAccount(); kopfzeile();
@@ -102,6 +151,7 @@ const _zeigeTabV4 = zeigeTab;
 zeigeTab = function (tab) {
   if (tab === "klassen") aktKlasse = null;   // „Klassen“ führt immer zur Übersicht
   ansicht.planRueck = null;
+  if (tab === "unterricht") ansicht.uWoche = null;
   const r = _zeigeTabV4(tab);
   scrollTo(0, 0);
   return r;

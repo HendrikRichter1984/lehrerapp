@@ -640,6 +640,7 @@ function bindeKalInhalt(v, el) {
 }
 function zurueckZumKalender(v) {
   const r = ansicht.kalRueck; ansicht.kalSeite = null; ansicht.kalRueck = null;
+  if (r === "__unterricht") { aktTab = "unterricht"; aktKlasse = null; return render(); }
   if (r) { aktTab = "klassen"; aktKlasse = r; ansicht.klasseTab = "stunden"; document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === "klassen")); return render(); }
   renderKalender(v);
 }
@@ -655,7 +656,7 @@ async function renderStundeDetail(v, key, datumIso) {
     spOptionen = lp.baender[band].map((sp) => `<option value="${esc(sp.id)}" ${i.sp === sp.id ? "selected" : ""}>${esc(sp.titel)}</option>`).join("");
   }
   v.innerHTML = `
-    <div class="zeile zwischen"><button class="klein" id="dZurueck">← ${ansicht.kalRueck ? "Klasse" : "Kalender"}</button></div>
+    <div class="zeile zwischen"><button class="klein" id="dZurueck">← ${ansicht.kalRueck === "__unterricht" ? "Aktueller Unterricht" : ansicht.kalRueck ? "Klasse" : "Kalender"}</button></div>
     <h2>${esc(stundenName(s))}${kl ? ` <span class="badge ${kl.zweig}">${kl.zweig === "sek" ? "Sek" : "Gym"}</span>` : ""}</h2>
     <div class="hinweis">${TAGE_LANG[wochentag(d) - 1]}, ${langDatum(d)} · ${s.nr ? esc(s.nr) + ". Stunde · " : ""}${esc(s.von)}${s.bis ? "–" + esc(s.bis) : ""}${s.raum ? " · Raum " + esc(s.raum) : ""}</div>
     <div class="karte" style="margin-top:12px">

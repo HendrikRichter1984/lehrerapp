@@ -51,7 +51,7 @@ function renderStart(v) {
       ${kachel("unterricht", "Aktueller Unterricht", "", "zweizeilig")}
       ${kachel("kalender", "Kalender", kalInfo)}
       ${kachel("klassen", "Klassen", daten.klassen.length ? `${daten.klassen.length} Klasse${daten.klassen.length === 1 ? "" : "n"}` : "")}
-      ${kachel("todo", "To Do", offeneTodos() ? `${offeneTodos()} offen` : "")}
+      ${kachel("todo", "To Do", todos().some((t) => !t.erledigt && t.faellig && t.faellig < dISO(new Date())) ? `${todos().filter((t) => !t.erledigt && t.faellig && t.faellig < dISO(new Date())).length} überfällig` : offeneTodos() ? `${offeneTodos()} offen` : "")}
       ${kachel("lehrplan", "Lehrplan", "")}
       ${kachel("einstellungen", "Einstellungen", "")}
     </div>`;
@@ -107,6 +107,7 @@ function renderUnterricht(v) {
           <span class="uthema">${s.info.ausfall ? "Ausfall" : s.info.thema ? esc(s.info.thema) : "–"}</span>
           ${s.info.ha ? `<span class="ksha">HA</span>` : ""}
         </button></li>`).join("")}</ul>` : fi ? "" : `<div class="hinweis uleer">kein Unterricht</div>`}
+      ${typeof todosAm === "function" && todosAm(iso).length ? `<ul class="uliste">${todosAm(iso).map((t) => `<li>${todoKalHtml(t, "uzeile")}</li>`).join("")}</ul>` : ""}
     </div>`;
   };
   v.innerHTML = `
@@ -123,6 +124,7 @@ function renderUnterricht(v) {
   $("#uHeute").onclick = () => { ansicht.uWoche = null; renderUnterricht(v); };
   if ($("#uPlan")) $("#uPlan").onclick = () => { ansicht.kalSeite = "plan"; ansicht.planRueck = null; aktTab = "kalender"; render(); };
   if (typeof wischenEinrichten === "function") wischenEinrichten($("#uInhalt"), woche);
+  v.querySelectorAll("[data-todo]").forEach((b) => (b.onclick = () => todoOeffnen(b.dataset.todo)));
   v.querySelectorAll("[data-stunde]").forEach((b) => (b.onclick = () => {
     ansicht.kalSeite = { stunde: b.dataset.stunde, datum: b.dataset.datum }; ansicht.kalRueck = "__unterricht";
     aktTab = "kalender"; aktKlasse = null; render(); scrollTo(0, 0);

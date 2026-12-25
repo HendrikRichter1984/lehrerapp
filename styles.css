@@ -426,3 +426,30 @@ html[data-design="dunkel"] { color-scheme: dark; }
 .todohaken span { overflow-wrap: anywhere; }
 .todozeile.erledigt span { text-decoration: line-through; color: var(--grau); }
 .todoweg { flex: none; border: 0; background: none; color: var(--grau); width: 36px; height: 36px; padding: 0; }
+/* v0.9: To Do mit Fälligkeit und Klasse */
+.todoneu { display: block; }
+.todoform .tfText { width: 100%; box-sizing: border-box; }
+.tfzeile { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+.tfdatum { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: var(--grau); }
+.tfdatum input { width: auto; }
+.tfKlasse { width: auto; flex: 1; min-width: 120px; }
+.tdfilter { margin: 0 0 10px; }
+.tdfilter select { width: auto; }
+.todozeile { display: flex; align-items: center; gap: 10px; padding: 6px 12px; }
+.todozeile.bearbeiten { display: block; padding: 10px 12px; background: var(--blau-hell); }
+.tdcheck { width: 20px; height: 20px; flex: none; margin: 0; }
+.tdinhalt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 0; background: none; padding: 6px 0; text-align: left; border-radius: 0; }
+.tdtext { overflow-wrap: anywhere; }
+.tdmeta { font-size: 13px; }
+.tdrot { color: var(--rot) !important; }
+.todozeile.erledigt .tdtext { text-decoration: line-through; color: var(--grau); }
+.kev.td { border-left-color: var(--gelb); background: var(--gelb-hell); cursor: pointer; flex-direction: row; align-items: center; gap: 6px; }
+.todoeintrag .tdkasten { flex: none; }
+.todoeintrag .tdtext { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uzeile.todoeintrag { gap: 10px; }
+.uzeile.todoeintrag .tdkasten { width: 34px; color: var(--gelb); }
+.kmp.td { background: var(--gelb-hell); color: var(--gelb); }
+.tdstunde { margin-top: 8px; }
+.tdstunde .hinweis { margin-bottom: 4px; }
+.linkknopf { border: 0; background: none; padding: 0; color: var(--blau); font-size: 13px; text-transform: none; letter-spacing: 0; }
+.todoneu button { width: auto; font-size: 14px; padding: 6px 14px; }

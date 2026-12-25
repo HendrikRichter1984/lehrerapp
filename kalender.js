@@ -461,7 +461,8 @@ function tageHtml(von, anzahl, ev, gross) {
     const eintraege = [
       ...te.filter((e) => e.ganztag).map((e) => ({ s: "", h: terminHtml(e) })),
       ...te.filter((e) => !e.ganztag).map((e) => ({ s: e.von, h: terminHtml(e) })),
-      ...st.map((s) => ({ s: s.von || "99", h: stundeHtml(s) }))
+      ...st.map((s) => ({ s: s.von || "99", h: stundeHtml(s) })),
+      ...(typeof todosAm === "function" ? todosAm(iso).map((t) => ({ s: "~", h: todoKalHtml(t) })) : [])
     ].sort((a, b) => a.s.localeCompare(b.s)).map((x) => x.h).join("");
     return `<div class="ktag ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : we ? "wochenende" : ""}">
       <div class="ktagkopf"><b>${TAGE[wochentag(d) - 1]} ${kurzDatum(d)}</b>${fi ? `<span class="kfrei">${esc(frei)}</span>` : ""}</div>
@@ -490,6 +491,7 @@ function monatsZelle(x, ev, monat) {
   const nummer = monat == null && x.getDate() === 1 ? `<span class="kmnr manfang">1. ${MONATE[x.getMonth()].slice(0, 3)}</span>` : `<span class="kmnr">${x.getDate()}</span>`;
   return `<button class="kmtag ${monatKlasse} ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : wochentag(x) > 5 ? "wochenende" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
       ${nummer}
+      ${typeof todosAm === "function" && todosAm(iso).length ? `<span class="kmp td">☐ ${todosAm(iso).length}</span>` : ""}
       ${st.length ? `<span class="kmp u" title="${offen ? offen + " ohne Inhalt" : ""}">${st.reduce((n, y) => n + stundenGewicht(y), 0)} Std.</span>` : ""}
       ${te.slice(0, MONAT_MAX).map((e) => `<span class="kmt" title="${esc((e.ganztag ? "ganztägig" : e.von + "–" + e.bis) + " · " + e.titel)}">${e.ganztag ? "" : `<i>${esc(e.von)}</i> `}${esc(e.titel)}</span>`).join("")}
       ${te.length > MONAT_MAX ? `<span class="kmehr">+${te.length - MONAT_MAX}<span> weitere</span></span>` : ""}
@@ -628,6 +630,7 @@ function endlosMonatSpringen(r) {
 }
 
 function bindeKalInhalt(v, el) {
+  el.querySelectorAll("[data-todo]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); todoOeffnen(b.dataset.todo); }));
   el.querySelectorAll("[data-stunde]").forEach((b) => (b.onclick = () => {
     ansicht.kalSeite = { stunde: b.dataset.stunde, datum: b.dataset.datum }; renderKalender(v); scrollTo(0, 0);
   }));

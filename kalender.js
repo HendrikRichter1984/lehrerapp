@@ -484,7 +484,9 @@ function monatsZelle(x, ev, monat) {
   const st = k.anzeigen.unterricht ? stundenAm(x).filter((s) => !s.info.ausfall) : [];
   const te = termineAm(ev, x);
   const offen = st.filter((s) => !s.info.thema).length;
-  const monatKlasse = monat == null ? (x.getMonth() % 2 ? "mung" : "") : (x.getMonth() !== monat ? "anders" : "");
+  // Fortlaufend: kleine Lücke entlang der Monatsgrenze (oben bei den ersten 7 Tagen, links am 1.)
+  const grenze = monat == null ? `${x.getDate() <= 7 ? " mgo" : ""}${x.getDate() === 1 && wochentag(x) !== 1 ? " mgl" : ""}` : "";
+  const monatKlasse = (monat == null ? (x.getMonth() % 2 ? "mung" : "") : (x.getMonth() !== monat ? "anders" : "")) + grenze;
   const nummer = monat == null && x.getDate() === 1 ? `<span class="kmnr manfang">1. ${MONATE[x.getMonth()].slice(0, 3)}</span>` : `<span class="kmnr">${x.getDate()}</span>`;
   return `<button class="kmtag ${monatKlasse} ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : wochentag(x) > 5 ? "wochenende" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
       ${nummer}

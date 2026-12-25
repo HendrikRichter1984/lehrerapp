@@ -47,7 +47,7 @@ function todoFormularHtml(t = {}, mitKlasse = true) {
     <div class="tfzeile">
       <label class="tfdatum"><span>fällig</span><input type="date" class="tfDatum" value="${esc(t.faellig || "")}"></label>
       <select class="tfKat" aria-label="Kategorie"><option value="">ohne Kategorie</option>${kategorien().map((k) => `<option value="${esc(k.id)}" ${k.id === t.kategorie ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</select>
-      ${mitKlasse ? `<select class="tfKlasse" aria-label="Klasse"><option value="">ohne Klasse</option>${daten.klassen.map((k) => `<option value="${esc(k.id)}" ${k.id === t.klasseId ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</select>` : ""}
+      ${mitKlasse ? `<select class="tfKlasse" aria-label="Klasse"><option value="">ohne Klasse</option>${klassenSortiert().map((k) => `<option value="${esc(k.id)}" ${k.id === t.klasseId ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</select>` : ""}
     </div>
   </div>`;
 }

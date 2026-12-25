@@ -61,9 +61,9 @@ button, .btn {
   font: inherit; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--rand);
   background: var(--karte); color: var(--text); cursor: pointer;
 }
-button.primary { background: var(--blau); border-color: var(--blau); color: #fff; }
-:where(html[data-design="dunkel"]) button.primary { color: #0f1418; }
-@media (prefers-color-scheme: dark) { :where(html:not([data-design])) button.primary { color: #0f1418; } }
+button.primary, a.btn.primary { background: var(--blau); border-color: var(--blau); color: #fff; }
+:where(html[data-design="dunkel"]) :is(button, a.btn).primary { color: #0f1418; }
+@media (prefers-color-scheme: dark) { :where(html:not([data-design])) :is(button, a.btn).primary { color: #0f1418; } }
 button.klein { padding: 5px 10px; font-size: 14px; }
 button.gefahr { color: var(--rot); }
 button:disabled { opacity: .5; cursor: default; }

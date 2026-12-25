@@ -434,6 +434,34 @@ function wischenEinrichten(el, blaettern) {
   el.addEventListener("touchcancel", ende);
 }
 
+// --- OneNote-Links: App-Link (onenote:…) und Web-Link ---
+function oneNoteAppUrl(url) {
+  if (!/^onenote:/i.test(url || "")) return "";
+  // OneNote für Android erwartet die Kennungen in geschweiften Klammern (Vorgabe von Microsoft)
+  return /Android/i.test(navigator.userAgent)
+    ? url.replace(/=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?=&|$)/gi, "={$1}") : url;
+}
+function oneNoteLinks(o) {
+  const app = oneNoteAppUrl(o.app), web = /^https:/i.test(o.url || "") ? o.url : "";
+  return `<div>📓 ${esc(o.title)}</div>
+    <div class="zeile" style="margin-top:8px">
+      ${app ? `<a class="btn klein primary" href="${esc(app)}">In OneNote öffnen</a>` : ""}
+      ${web ? `<a class="btn klein" href="${esc(web)}" target="_blank" rel="noopener">Im Browser öffnen</a>` : ""}
+    </div>
+    ${app ? "" : `<div class="hinweis" style="margin-top:6px">Für den Link zur OneNote-App bitte mit Microsoft anmelden und die Stunde neu öffnen.</div>`}`;
+}
+// Holt beide Links von Microsoft; true, wenn ein App-Link dazugekommen ist
+async function ladeOneNoteLinks(o) {
+  try {
+    if (!(await getToken())) return false;
+    const l = (await graph(`/me/onenote/pages/${o.id}?$select=id,links`)).links || {};
+    if (l.oneNoteWebUrl?.href) o.url = l.oneNoteWebUrl.href;
+    if (!/^onenote:/i.test(l.oneNoteClientUrl?.href || "")) return false;
+    o.app = l.oneNoteClientUrl.href;
+    return true;
+  } catch (e) { console.warn(e); return false; }
+}
+
 function stundeHtml(s) {
   const i = s.info, kl = klasseVon(s.klasseId);
   const symbole = [i.ha ? "📝" : "", i.onenote ? "📓" : "", i.sp ? "🎯" : ""].join("");
@@ -670,7 +698,7 @@ async function renderStundeDetail(v, key, datumIso) {
     </div>
     ${kl ? `<div class="karte">
       <h3 style="margin-top:0">OneNote-Entwurf</h3>
-      <div id="dOneNote">${i.onenote ? `<div class="zeile"><span>📓 ${esc(i.onenote.title)}</span>${i.onenote.url ? `<a href="${esc(i.onenote.url)}" target="_blank" rel="noopener">öffnen</a>` : ""}</div>` : `<div class="hinweis">Kein Entwurf verknüpft.</div>`}</div>
+      <div id="dOneNote">${i.onenote ? oneNoteLinks(i.onenote) : `<div class="hinweis">Kein Entwurf verknüpft.</div>`}</div>
       <div class="zeile" style="margin-top:8px"><button class="klein" id="dOnLaden">${i.onenote ? "Anderen Entwurf wählen" : "Entwurf auswählen"}</button>${i.onenote ? `<button class="klein gefahr" id="dOnWeg">Verknüpfung lösen</button>` : ""}</div>
       <div id="dOnAuswahl"></div>
     </div>
@@ -697,6 +725,15 @@ async function renderStundeDetail(v, key, datumIso) {
       : "Die Stunde zählt dann in der Lehrplan-Auswertung der Klasse mit.";
   };
   spHinweis();
+  // Ältere Verknüpfungen kennen nur den Web-Link: App-Link still nachladen
+  if (kl && onenote && !onenote.app) {
+    const o = onenote, feld = $("#dOneNote");
+    ladeOneNoteLinks(o).then((neu) => {
+      if (!neu) return;
+      speichern();
+      if (onenote === o && document.contains(feld)) feld.innerHTML = oneNoteLinks(o);
+    });
+  }
   $("#dZurueck").onclick = $("#dAbbr").onclick = () => zurueckZumKalender(v);
   if ($("#dOnWeg")) $("#dOnWeg").onclick = () => { onenote = null; $("#dOneNote").innerHTML = `<div class="hinweis">Verknüpfung wird beim Speichern gelöst.</div>`; spHinweis(); };
   if ($("#dOnLaden")) $("#dOnLaden").onclick = async () => {
@@ -711,8 +748,10 @@ async function renderStundeDetail(v, key, datumIso) {
       $("#dOnSel").onchange = async (e) => {
         const p = seiten.find((x) => x.id === e.target.value); if (!p) return;
         onenote = { id: p.id, title: p.title || "(ohne Titel)" };
-        try { const j = await graph(`/me/onenote/pages/${p.id}?$select=links`); onenote.url = j.links?.oneNoteWebUrl?.href || ""; } catch {}
-        $("#dOneNote").innerHTML = `<div class="zeile"><span>📓 ${esc(onenote.title)}</span>${onenote.url ? `<a href="${esc(onenote.url)}" target="_blank" rel="noopener">öffnen</a>` : ""}</div>`;
+        const gewaehlt = onenote;
+        await ladeOneNoteLinks(gewaehlt);
+        if (onenote !== gewaehlt || !document.contains(box)) return; // inzwischen anders gewählt oder Seite verlassen
+        $("#dOneNote").innerHTML = oneNoteLinks(onenote);
         if (!$("#dThema").value.trim()) $("#dThema").value = onenote.title;
         spHinweis();
       };
@@ -741,7 +780,7 @@ async function renderStundeDetail(v, key, datumIso) {
 
 // --- Zusätzliche Stunde (Vertretung, Zusatz) ---
 function klassenOptionen(gewaehlt) {
-  return daten.klassen.map((kl) => `<option value="${esc(kl.id)}" ${kl.id === gewaehlt ? "selected" : ""}>${esc(kl.name)}</option>`).join("") +
+  return klassenSortiert().map((kl) => `<option value="${esc(kl.id)}" ${kl.id === gewaehlt ? "selected" : ""}>${esc(kl.name)}</option>`).join("") +
     `<option value="" ${!gewaehlt ? "selected" : ""}>Sonstiges (Freitext)</option>`;
 }
 function renderExtraFormular(v) {
@@ -754,7 +793,7 @@ function renderExtraFormular(v) {
       <label>Stunde</label>
       <select id="eNr">${k.zeiten.map((z) => `<option value="${z.nr}">${z.nr}. Stunde (${esc(z.von)}–${esc(z.bis)})</option>`).join("")}<option value="">eigene Uhrzeit</option></select>
       <div id="eZeiten" class="zeile" hidden><input type="time" id="eVon" style="width:auto"> bis <input type="time" id="eBis" style="width:auto"></div>
-      <label>Klasse</label><select id="eKlasse">${klassenOptionen(daten.klassen[0]?.id || "")}</select>
+      <label>Klasse</label><select id="eKlasse">${klassenOptionen(klassenSortiert()[0]?.id || "")}</select>
       <div id="eBezBox" hidden><label>Bezeichnung</label><input id="eBez" placeholder="z. B. Vertretung 7b Deutsch"></div>
       <label>Raum</label><input id="eRaum">
       <label>Art</label><select id="eArt"><option value="vertretung">Vertretung</option><option value="zusatz">Zusatzstunde</option></select>
@@ -916,7 +955,7 @@ function planZelle(v, tag, nr, ab, woche) {
   const z = zeitVon(nr);
   box.innerHTML = `<div class="vorschlag" style="margin-top:12px">
     <b>${TAGE_LANG[tag - 1]}, ${nr}. Stunde</b> <span class="hinweis">${esc(z?.von || "")}–${esc(z?.bis || "")}</span>
-    <label>Klasse</label><select id="zKl">${klassenOptionen(p ? p.klasseId : (daten.klassen[0]?.id || ""))}</select>
+    <label>Klasse</label><select id="zKl">${klassenOptionen(p ? p.klasseId : (klassenSortiert()[0]?.id || ""))}</select>
     <div id="zBezBox"><label>Bezeichnung</label><input id="zBez" value="${esc(p?.bezeichnung || "")}" placeholder="z. B. AG, Förderunterricht"></div>
     <label>Raum</label><input id="zRaum" value="${esc(p?.raum || "")}">
     ${ab ? `<label>Gilt in</label><select id="zW"><option value="${woche}">nur ${woche}-Woche</option><option value="AB">jeder Woche (A und B)</option></select>` : ""}

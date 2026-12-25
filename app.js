@@ -315,8 +315,13 @@ function render() {
 }
 
 // --- Klassenliste ---
+// Klassen immer von groß nach klein: erst Jahrgang, dann Name (12, 11, 10G3, 6G3, 5G3)
+function klassenSortiert() {
+  return [...daten.klassen].sort((a, b) => (Number(b.jahrgang) || 0) - (Number(a.jahrgang) || 0)
+    || String(b.name).localeCompare(String(a.name), "de", { numeric: true }));
+}
 function renderKlassen(v) {
-  const karten = daten.klassen.map((k) => {
+  const karten = klassenSortiert().map((k) => {
     const a = abdeckung(k);
     return `<div class="karte">
       <div class="zeile zwischen">

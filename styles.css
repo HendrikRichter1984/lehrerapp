@@ -352,3 +352,12 @@ details.lpband > summary .hinweis { margin-left: auto; }
 #kInhaltKal.rein-links { animation: reinLinks .2s ease-out; }
 @media (prefers-reduced-motion: reduce) { #kInhaltKal.rein-rechts, #kInhaltKal.rein-links { animation: none; } }
 #view { overflow-x: clip; }
+/* v0.6.3: fortlaufender Monat */
+.endlos .kalkopf { position: sticky; top: var(--oben, 52px); z-index: 4; background: var(--bg); margin: 0; padding: 8px 0; }
+.endlos .kmenu, .endlos #kStatus { position: relative; z-index: 3; }
+.kmonat.kopf { position: sticky; top: var(--oben2, 110px); z-index: 3; background: var(--bg); padding: 2px 0 4px; }
+.kmwoche { margin-top: 3px; }
+.kmtag.mung:not(.frei) { background: color-mix(in srgb, var(--karte) 88%, var(--blau) 12%); }
+.kmnr.manfang { color: var(--blau); font-weight: 700; white-space: nowrap; }
+.kmsent { height: 1px; }
+html, body { overflow-anchor: none; }

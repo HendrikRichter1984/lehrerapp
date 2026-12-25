@@ -2,7 +2,7 @@
 // Noten und Mitarbeit liegen im Reiter „Schüler“.
 "use strict";
 
-const APP_VERSION_V6 = "0.6.2";
+const APP_VERSION_V6 = "0.6.3";
 const SCHUELER_BEREICHE = ["schueler", "noten", "mitarbeit"];
 
 klassenReiter = function (aktiv) {

@@ -299,6 +299,7 @@ let _kalRenderNr = 0;
 async function renderKalender(v) {
   const z = kalZustand(), k = kal();
   const seite = z.kalSeite;
+  endlosAufraeumen(); v.classList.remove("endlos");
   if (seite === "plan") return renderStundenplan(v);
   if (seite && seite.stunde) return renderStundeDetail(v, seite.stunde, seite.datum);
   if (seite === "neu") return renderExtraFormular(v);
@@ -361,6 +362,14 @@ async function renderKalender(v) {
   }
 
   const inhalt = $("#kInhaltKal");
+  if (modus === "monat") {
+    $("#kZurueck").onclick = () => endlosMonatSpringen(-1);
+    $("#kVor").onclick = () => endlosMonatSpringen(1);
+    $("#kHeute").onclick = () => { z.kalDatum = dISO(new Date()); if (!zuWocheScrollen(montagVon(new Date()), true)) renderKalender(v); };
+    v.classList.add("endlos");
+    return renderEndlos(v, inhalt, d, nr);
+  }
+  endlosAufraeumen(); v.classList.remove("endlos");
   // Einblenden nach dem Wischen
   if (z.kalSlide) { inhalt.classList.add(z.kalSlide > 0 ? "rein-rechts" : "rein-links"); z.kalSlide = 0; }
   wischenEinrichten(inhalt, schritt);
@@ -460,28 +469,160 @@ function tageHtml(von, anzahl, ev, gross) {
   return `<div class="kwoche ${gross ? "eins" : ""}">${spalten}</div>`;
 }
 const MONAT_MAX = 3; // so viele Termine stehen in der Monatsansicht mit Titel im Tagesfeld
-function monatHtml(d, von, bis, ev) {
-  const k = kal(), heute = dISO(new Date()), monat = d.getMonth(), mitWe = !!k.anzeigen.wochenende;
+function wochenKopfHtml(mitWe) {
   const kopf = mitWe ? TAGE : TAGE.slice(0, 5);
-  let zellen = kopf.map((t, i) => i === kopf.length - 1
+  return kopf.map((t, i) => i === kopf.length - 1
     ? `<div class="kmkopf letzter">${t}<button class="wetoggle" data-we="${mitWe ? 0 : 1}" title="${mitWe ? "Wochenende ausblenden" : "Wochenende anzeigen"}">${mitWe ? "‹" : "›"}</button></div>`
     : `<div class="kmkopf">${t}</div>`).join("");
-  for (let x = von; x < bis; x = plusTage(x, 1)) {
-    if (!mitWe && wochentag(x) > 5) continue;
-    const iso = dISO(x), fi = freiInfo(iso), frei = fi && fi.name;
-    const st = k.anzeigen.unterricht ? stundenAm(x).filter((s) => !s.info.ausfall) : [];
-    const te = termineAm(ev, x);
-    const offen = st.filter((s) => !s.info.thema).length;
-    zellen += `<button class="kmtag ${x.getMonth() !== monat ? "anders" : ""} ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : wochentag(x) > 5 ? "wochenende" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
-      <span class="kmnr">${x.getDate()}</span>
-      ${st.length ? `<span class="kmp u" title="${offen ? offen + " ohne Inhalt" : ""}">${st.reduce((n, x) => n + stundenGewicht(x), 0)} Std.</span>` : ""}
+}
+// Ein Tag im Monatsraster; monat = null heißt: fortlaufende Ansicht (Monate abwechselnd getönt)
+function monatsZelle(x, ev, monat) {
+  const k = kal(), heute = dISO(new Date());
+  const iso = dISO(x), fi = freiInfo(iso), frei = fi && fi.name;
+  const st = k.anzeigen.unterricht ? stundenAm(x).filter((s) => !s.info.ausfall) : [];
+  const te = termineAm(ev, x);
+  const offen = st.filter((s) => !s.info.thema).length;
+  const monatKlasse = monat == null ? (x.getMonth() % 2 ? "mung" : "") : (x.getMonth() !== monat ? "anders" : "");
+  const nummer = monat == null && x.getDate() === 1 ? `<span class="kmnr manfang">1. ${MONATE[x.getMonth()].slice(0, 3)}</span>` : `<span class="kmnr">${x.getDate()}</span>`;
+  return `<button class="kmtag ${monatKlasse} ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : wochentag(x) > 5 ? "wochenende" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
+      ${nummer}
+      ${st.length ? `<span class="kmp u" title="${offen ? offen + " ohne Inhalt" : ""}">${st.reduce((n, y) => n + stundenGewicht(y), 0)} Std.</span>` : ""}
       ${te.slice(0, MONAT_MAX).map((e) => `<span class="kmt" title="${esc((e.ganztag ? "ganztägig" : e.von + "–" + e.bis) + " · " + e.titel)}">${e.ganztag ? "" : `<i>${esc(e.von)}</i> `}${esc(e.titel)}</span>`).join("")}
       ${te.length > MONAT_MAX ? `<span class="kmehr">+${te.length - MONAT_MAX}<span> weitere</span></span>` : ""}
       ${fi && wochentag(x) <= 5 && (fi.typ !== "ferien" || !freiInfo(dISO(plusTage(x, -1))) || wochentag(x) === 1 || x.getDate() === 1) ? `<span class="kmp f" title="${esc(frei)}">${esc(kurzName(frei))}</span>` : ""}
     </button>`;
+}
+function monatHtml(d, von, bis, ev) {
+  const mitWe = !!kal().anzeigen.wochenende;
+  let zellen = wochenKopfHtml(mitWe);
+  for (let x = von; x < bis; x = plusTage(x, 1)) {
+    if (!mitWe && wochentag(x) > 5) continue;
+    zellen += monatsZelle(x, ev, d.getMonth());
   }
   return `<div class="kmonat ${mitWe ? "" : "ohnewe"}">${zellen}</div>`;
 }
+
+// ---------- Fortlaufender Monat: Wochen scrollen nach oben und unten, über Monatsgrenzen hinweg ----------
+const ENDLOS = { nr: 0, start: null, ende: null, ev: [], beobachter: null, scroll: null };
+function wochenZeileHtml(mon, ev) {
+  const mitWe = !!kal().anzeigen.wochenende;
+  let z = "";
+  for (let i = 0; i < (mitWe ? 7 : 5); i++) z += monatsZelle(plusTage(mon, i), ev, null);
+  return `<div class="kmwoche kmonat ${mitWe ? "" : "ohnewe"}" data-woche="${dISO(mon)}">${z}</div>`;
+}
+function wochenHtml(start, anzahl, ev) {
+  let h = "";
+  for (let w = 0; w < anzahl; w++) h += wochenZeileHtml(plusTage(start, 7 * w), ev);
+  return h;
+}
+function obenVersatz() {
+  const t = document.querySelector(".topbar"), kk = document.querySelector(".kalkopf"), kopf = document.querySelector(".kmonat.kopf");
+  return (t ? t.offsetHeight : 0) + (kk ? kk.offsetHeight : 0) + (kopf ? kopf.offsetHeight : 0) + 6;
+}
+function zuWocheScrollen(mon, sanft) {
+  const el = document.querySelector(`.kmwoche[data-woche="${dISO(mon)}"]`);
+  if (!el) return false;
+  scrollTo({ top: el.getBoundingClientRect().top + scrollY - obenVersatz(), behavior: sanft ? "smooth" : "auto" });
+  return true;
+}
+function endlosAufraeumen() {
+  if (ENDLOS.beobachter) ENDLOS.beobachter.disconnect();
+  if (ENDLOS.scroll) removeEventListener("scroll", ENDLOS.scroll);
+  ENDLOS.beobachter = ENDLOS.scroll = null;
+}
+async function renderEndlos(v, inhalt, anker, nr) {
+  endlosAufraeumen();
+  const k = kal(), mitWe = !!k.anzeigen.wochenende, z = ansicht;
+  ENDLOS.nr = nr; ENDLOS.ev = [];
+  ENDLOS.start = plusTage(montagVon(anker), -7 * 8);
+  ENDLOS.ende = plusTage(ENDLOS.start, 7 * 30);
+  const oben = document.querySelector(".topbar")?.offsetHeight || 0;
+  document.documentElement.style.setProperty("--oben", oben + "px");
+  document.documentElement.style.setProperty("--oben2", (oben + (document.querySelector(".kalkopf")?.offsetHeight || 0)) + "px");
+  inhalt.innerHTML = `<div class="kmonat kopf ${mitWe ? "" : "ohnewe"}">${wochenKopfHtml(mitWe)}</div>
+    <div class="kmsent" id="kmOben"></div><div id="kmWochen">${wochenHtml(ENDLOS.start, 30, undefined)}</div><div class="kmsent" id="kmUnten"></div>`;
+  const box = $("#kmWochen");
+  bindeKalInhalt(v, inhalt);
+  // Enthält die Startwoche heute, steht die Vorwoche zur Orientierung darüber
+  const startWoche = dISO(montagVon(anker)) === dISO(montagVon(new Date())) ? plusTage(montagVon(anker), -7) : montagVon(anker);
+  zuWocheScrollen(startWoche, false);
+  setTimeout(() => { if (ENDLOS.nr === nr) { zuWocheScrollen(startWoche, false); ENDLOS.scroll && ENDLOS.scroll(); } }, 60);
+
+  // Titel und Datum beim Scrollen mitführen
+  const titelEl = $("#kHeute");
+  let rahmen = 0;
+  ENDLOS.scroll = () => {
+    if (rahmen) return;
+    rahmen = requestAnimationFrame(() => {
+      rahmen = 0;
+      if (ENDLOS.nr !== nr) return;
+      if (!box.isConnected || aktTab !== "kalender") return endlosAufraeumen();
+      const grenze = obenVersatz();
+      const zeile = [...box.children].find((r) => r.getBoundingClientRect().bottom > grenze + 4);
+      if (!zeile) return;
+      const mon = ausISO(zeile.dataset.woche), mitte = plusTage(mon, 3);
+      const m = MONATE[mitte.getMonth()];
+      titelEl.textContent = `${m.length > 4 ? m.slice(0, 3) + "." : m} ${mitte.getFullYear()}`;
+      z.kalDatum = dISO(mon);
+    });
+  };
+  addEventListener("scroll", ENDLOS.scroll, { passive: true });
+  ENDLOS.scroll();
+
+  // Outlook-Termine für einen Bereich nachladen und die betroffenen Wochen neu zeichnen
+  const fuelle = async (von, bis) => {
+    if (!k.anzeigen.outlook) return;
+    const ev = await outlookTermine(von, bis);
+    if (ENDLOS.nr !== nr) return;
+    if (ev === null) {
+      $("#kStatus").innerHTML = outlookFehler === "anmelden" ? "Outlook: nicht angemeldet"
+        : outlookFehler === "berechtigung" ? "Kein Zugriff auf den Kalender. Bitte einmal abmelden und neu anmelden." : "Outlook-Fehler: " + esc(outlookFehler);
+      return;
+    }
+    ENDLOS.ev = ENDLOS.ev.concat(ev);
+    for (let m = von; m < bis; m = plusTage(m, 7)) {
+      const alt = box.querySelector(`.kmwoche[data-woche="${dISO(m)}"]`);
+      if (!alt) continue;
+      const t = document.createElement("template"); t.innerHTML = wochenZeileHtml(m, ENDLOS.ev);
+      const neu = t.content.firstElementChild; bindeKalInhalt(v, neu); alt.replaceWith(neu);
+    }
+  };
+  fuelle(ENDLOS.start, ENDLOS.ende);
+
+  // Am Rand weitere Wochen anhängen
+  const NACH = 8;
+  ENDLOS.beobachter = new IntersectionObserver((eintraege) => {
+    if (ENDLOS.nr !== nr) return endlosAufraeumen();
+    eintraege.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const t = document.createElement("template");
+      if (e.target.id === "kmUnten") {
+        const von = ENDLOS.ende; ENDLOS.ende = plusTage(von, 7 * NACH);
+        t.innerHTML = wochenHtml(von, NACH, k.anzeigen.outlook ? ENDLOS.ev : []);
+        bindeKalInhalt(v, t.content); box.appendChild(t.content);
+        fuelle(von, ENDLOS.ende);
+      } else {
+        const bis = ENDLOS.start; ENDLOS.start = plusTage(bis, -7 * NACH);
+        t.innerHTML = wochenHtml(ENDLOS.start, NACH, k.anzeigen.outlook ? ENDLOS.ev : []);
+        bindeKalInhalt(v, t.content);
+        const h0 = document.documentElement.scrollHeight;
+        box.insertBefore(t.content, box.firstChild);
+        scrollBy(0, document.documentElement.scrollHeight - h0);
+        fuelle(ENDLOS.start, bis);
+      }
+    });
+  }, { rootMargin: "600px 0px" });
+  setTimeout(() => { if (ENDLOS.nr === nr && ENDLOS.beobachter) { ENDLOS.beobachter.observe($("#kmOben")); ENDLOS.beobachter.observe($("#kmUnten")); } }, 400);
+}
+// Pfeile in der fortlaufenden Ansicht: zum Anfang des vorigen/nächsten Monats
+function endlosMonatSpringen(r) {
+  const d = ausISO(ansicht.kalDatum), mitte = plusTage(d, 3);
+  const ziel = new Date(mitte.getFullYear(), mitte.getMonth() + r, 1);
+  ansicht.kalDatum = dISO(ziel);
+  const mon = montagVon(ziel);
+  if (!zuWocheScrollen(mon, true)) renderKalender($("#view"));
+}
+
 function bindeKalInhalt(v, el) {
   el.querySelectorAll("[data-stunde]").forEach((b) => (b.onclick = () => {
     ansicht.kalSeite = { stunde: b.dataset.stunde, datum: b.dataset.datum }; renderKalender(v); scrollTo(0, 0);
@@ -883,6 +1024,7 @@ function kalenderLehrplanAufraeumen() {
 const _renderV3 = render;
 render = function () {
   kalenderLehrplanAufraeumen();
+  if (aktTab !== "kalender") { endlosAufraeumen(); $("#view").classList.remove("endlos"); }
   if (aktTab === "kalender") {
     renderAccount();
     // Kalenderdaten gelöschter Klassen aufräumen

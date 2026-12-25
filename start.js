@@ -103,6 +103,7 @@ renderLehrplan = function (v) {
 const _renderV4 = render;
 render = function () {
   if (aktTab === "start") {
+    if (typeof endlosAufraeumen === "function") { endlosAufraeumen(); $("#view").classList.remove("endlos"); }
     renderAccount(); kopfzeile();
     return renderStart($("#view"));
   }

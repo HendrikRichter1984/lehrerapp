@@ -454,3 +454,18 @@ html[data-design="dunkel"] { color-scheme: dark; }
 .linkknopf { border: 0; background: none; padding: 0; color: var(--blau); font-size: 13px; text-transform: none; letter-spacing: 0; }
 .todoneu button { width: auto; font-size: 14px; padding: 6px 14px; }
 .heim.zurueck { font-size: 26px; line-height: 1; padding-bottom: 3px; }
+/* v0.9.2: To-Do-Kategorien */
+.tdchips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+.tdchips::-webkit-scrollbar { display: none; }
+.tdchip { flex: none; border-radius: 999px; padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+.tdchip span { font-size: 12px; color: var(--grau); margin-left: 2px; }
+.tdchip.aktiv { background: var(--blau); color: #fff; border-color: var(--blau); }
+.tdchip.aktiv span { color: rgba(255,255,255,.8); }
+:where(html[data-design="dunkel"]) .tdchip.aktiv { color: #0f1418; }
+@media (prefers-color-scheme: dark) { :where(html:not([data-design])) .tdchip.aktiv { color: #0f1418; } }
+.tdkatset { padding: 6px 10px; }
+.tdkatbox { margin-bottom: 12px; }
+.tdkatzeile { margin-top: 6px; flex-wrap: nowrap; }
+.tdkatzeile input { flex: 1; min-width: 0; }
+.tfKat { width: auto; flex: 1; min-width: 120px; }
+.tdkat { color: var(--blau); }

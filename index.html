@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>LehrerApp</title>
   <meta name="theme-color" content="#2f3a45">
+  <script>try { const d = localStorage.getItem("lehrerapp.design"); if (d === "hell" || d === "dunkel") document.documentElement.dataset.design = d; } catch (e) {}</script>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -12,7 +13,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">LehrerApp <span class="ver">v0.6</span></div>
+    <div class="brand">LehrerApp <span class="ver">v0.7</span></div>
     <div id="account" class="account"></div>
   </header>
 
@@ -33,5 +34,6 @@
   <script src="kalender.js"></script>
   <script src="start.js"></script>
   <script src="klasse.js"></script>
+  <script src="design.js"></script>
 </body>
 </html>

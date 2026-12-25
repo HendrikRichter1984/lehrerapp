@@ -582,3 +582,19 @@ html[data-design="dunkel"] { color-scheme: dark; }
 .osoutlook i { color: var(--grau); font-style: normal; font-size: 13px; }
 .osoutlook i::before { content: "· "; }
 .osstatus { margin: -4px 0 12px; }
+/* v1.0.2: Tage auf- und zuklappen */
+.ostag > header { padding: 0; }
+.ostagkopf { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; border: 0; border-radius: 0; background: none; padding: 12px 14px; text-align: left; }
+.ostagname { display: inline-flex; align-items: baseline; gap: 8px; }
+.ostagname b { font-size: 17px; }
+.ostagname span { color: var(--grau); font-size: 14px; }
+.ostagkopf .kfrei { margin-left: auto; }
+.ospfeil { margin-left: auto; color: var(--grau); font-size: 22px; line-height: 1; transition: transform .15s; }
+.ostagkopf .kfrei + .oszus + .ospfeil, .ostagkopf .kfrei + .ospfeil { margin-left: 8px; }
+.ostag.offen .ospfeil { transform: rotate(90deg); }
+.oszus { flex-basis: 100%; order: 3; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--grau); }
+.oszus span { display: inline-flex; align-items: center; gap: 5px; }
+.oszus i { width: 7px; height: 7px; border-radius: 50%; background: var(--osf); }
+.ostag.zu { margin-bottom: 8px; }
+.osalle { font-size: 15px; }
+.ostagkopf, .ostagname b { color: var(--text); }

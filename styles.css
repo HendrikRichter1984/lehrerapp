@@ -383,3 +383,7 @@ html, body { overflow-anchor: none; }
 html[data-design="hell"] { color-scheme: light; }
 html[data-design="dunkel"] { color-scheme: dark; }
 .designwahl { margin-top: 8px; }
+/* v0.7.1: Optionen als aufklappendes Feld unter der Kopfzeile, auch beim Scrollen */
+.kalkopf { position: relative; }
+.endlos .kalkopf { position: sticky; }
+.kalkopf .kmenu { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 10; margin: 0; box-shadow: 0 8px 24px rgba(0,0,0,.18); }

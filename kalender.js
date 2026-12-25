@@ -322,8 +322,8 @@ async function renderKalender(v) {
       <button class="kpfeil" id="kVor" aria-label="vor">›</button>
       <select id="kModus" class="kmodus" aria-label="Ansicht">${[["tag", "Tag"], ["woche", "Woche"], ["monat", "Monat"]].map(([m, t]) => `<option value="${m}" ${m === modus ? "selected" : ""}>${t}</option>`).join("")}</select>
       <button class="kpfeil kmenuknopf ${menuOffen ? "aktiv" : ""}" id="kMenu" aria-label="Optionen">⋯</button>
-    </div>
-    ${menuOffen ? `<div class="kmenu">
+
+          ${menuOffen ? `<div class="kmenu">
       <div class="kmenuzeile">
         <button class="klein" id="kNeu">+ Stunde eintragen</button>
         <button class="klein" id="kPlan">Stundenplan</button>
@@ -336,6 +336,7 @@ async function renderKalender(v) {
       </div>
       <div class="kmenuzeile legende"><span><i class="lg f-ferien"></i>Ferien</span><span><i class="lg f-feiertag"></i>Feiertag</span><span><i class="lg f-schulfrei"></i>schulfrei</span></div>
     </div>` : ""}
+    </div>
     <div class="hinweis" id="kStatus"></div>
     <div id="kInhaltKal"></div>`;
 
@@ -362,6 +363,7 @@ async function renderKalender(v) {
   }
 
   const inhalt = $("#kInhaltKal");
+  if (menuOffen) inhalt.addEventListener("click", (e) => { e.stopPropagation(); e.preventDefault(); z.kalMenu = false; $(".kmenu")?.remove(); $("#kMenu")?.classList.remove("aktiv"); }, { capture: true, once: true });
   if (modus === "monat") {
     $("#kZurueck").onclick = () => endlosMonatSpringen(-1);
     $("#kVor").onclick = () => endlosMonatSpringen(1);

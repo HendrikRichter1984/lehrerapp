@@ -340,6 +340,7 @@ async function renderKalender(v) {
 
   const nr = ++_kalRenderNr;
   const schritt = (r) => {
+    z.kalSlide = r;
     const x = ausISO(z.kalDatum);
     z.kalDatum = dISO(modus === "tag" ? plusTage(x, r) : modus === "woche" ? plusTage(x, 7 * r) : new Date(x.getFullYear(), x.getMonth() + r, 1));
     renderKalender(v);
@@ -360,6 +361,9 @@ async function renderKalender(v) {
   }
 
   const inhalt = $("#kInhaltKal");
+  // Einblenden nach dem Wischen
+  if (z.kalSlide) { inhalt.classList.add(z.kalSlide > 0 ? "rein-rechts" : "rein-links"); z.kalSlide = 0; }
+  wischenEinrichten(inhalt, schritt);
   const zeichne = (ev) => {
     if (nr !== _kalRenderNr) return;
     if (modus === "monat") inhalt.innerHTML = monatHtml(d, von, bis, ev);
@@ -380,6 +384,43 @@ async function renderKalender(v) {
       zeichne([]);
     } else { st.textContent = ""; zeichne(ev); }
   }
+}
+
+// Wischen nach links/rechts blättert Tag, Woche oder Monat weiter
+function wischenEinrichten(el, blaettern) {
+  let x0 = 0, y0 = 0, dx = 0, richtung = null, aktiv = false;
+  el.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; richtung = null; aktiv = true;
+    el.style.transition = "none";
+  }, { passive: true });
+  el.addEventListener("touchmove", (e) => {
+    if (!aktiv) return;
+    const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+    if (!richtung && (Math.abs(mx) > 10 || Math.abs(my) > 10)) richtung = Math.abs(mx) > Math.abs(my) * 1.2 ? "h" : "v";
+    if (richtung !== "h") return;
+    if (e.cancelable) e.preventDefault();
+    dx = mx;
+    el.style.transform = `translateX(${dx * 0.9}px)`;
+    el.style.opacity = String(Math.max(0.35, 1 - Math.abs(dx) / 500));
+  }, { passive: false });
+  const ende = () => {
+    if (!aktiv) return;
+    aktiv = false;
+    const breite = el.offsetWidth || innerWidth;
+    if (richtung === "h" && Math.abs(dx) > Math.min(90, breite * 0.22)) {
+      const r = dx < 0 ? 1 : -1;
+      el.style.transition = "transform .16s ease-out, opacity .16s ease-out";
+      el.style.transform = `translateX(${r > 0 ? -breite : breite}px)`;
+      el.style.opacity = "0";
+      setTimeout(() => blaettern(r), 150);
+    } else {
+      el.style.transition = "transform .2s ease-out, opacity .2s ease-out";
+      el.style.transform = ""; el.style.opacity = "";
+    }
+  };
+  el.addEventListener("touchend", ende);
+  el.addEventListener("touchcancel", ende);
 }
 
 function stundeHtml(s) {

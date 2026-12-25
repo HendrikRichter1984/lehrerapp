@@ -344,3 +344,11 @@ details.lpband > summary .hinweis { margin-left: auto; }
 .bewertungbox[open] > summary::after { content: " ⌄"; }
 .bewertungbox > summary::-webkit-details-marker { display: none; }
 .bewertungbox + .zeile { margin-top: 10px !important; }
+/* v0.6.2: Kalender zum Wischen */
+#kInhaltKal { touch-action: pan-y; will-change: transform; }
+@keyframes reinRechts { from { transform: translateX(40%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes reinLinks { from { transform: translateX(-40%); opacity: 0; } to { transform: none; opacity: 1; } }
+#kInhaltKal.rein-rechts { animation: reinRechts .2s ease-out; }
+#kInhaltKal.rein-links { animation: reinLinks .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { #kInhaltKal.rein-rechts, #kInhaltKal.rein-links { animation: none; } }
+#view { overflow-x: clip; }

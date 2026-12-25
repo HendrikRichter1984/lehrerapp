@@ -41,7 +41,7 @@ function naechsteStunde() {
 }
 function renderStart(v) {
   const heute = new Date();
-  const heuteStunden = daten.kalender && typeof stundenAm === "function" ? stundenAm(heute).filter((s) => !s.info.ausfall).length : 0;
+  const heuteStunden = daten.kalender && typeof stundenAm === "function" ? stundenAm(heute).filter((s) => !s.info.ausfall).reduce((n, s) => n + stundenGewicht(s), 0) : 0;
   const frei = typeof freiGrund === "function" ? freiGrund(dISO(heute)) : null;
   const n = naechsteStunde();
   const kalInfo = frei ? frei : heuteStunden ? `Heute ${heuteStunden} Std.` : "Heute frei";
@@ -113,6 +113,7 @@ render = function () {
 const _zeigeTabV4 = zeigeTab;
 zeigeTab = function (tab) {
   if (tab === "klassen") aktKlasse = null;   // „Klassen“ führt immer zur Übersicht
+  ansicht.planRueck = null;
   const r = _zeigeTabV4(tab);
   scrollTo(0, 0);
   return r;

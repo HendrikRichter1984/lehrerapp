@@ -2,7 +2,7 @@
 // Noten und Mitarbeit liegen im Reiter „Schüler“.
 "use strict";
 
-const APP_VERSION_V6 = "0.6.0";
+const APP_VERSION_V6 = "0.6.1";
 const SCHUELER_BEREICHE = ["schueler", "noten", "mitarbeit"];
 
 klassenReiter = function (aktiv) {
@@ -79,6 +79,11 @@ renderKlasse = async function (v, k) {
     v.querySelectorAll("[data-sub]").forEach((b) => (b.onclick = () => { ansicht.klasseTab = b.dataset.sub; neuZeichnen(k); }));
   }
   if (tab === "noten") { aufraeumenNoten(v); bewertungEinklappen(v); }
+  if (tab === "stunden" && $("#kInhalt", v) && !$("#ksPlan", v)) {
+    $("#kInhalt", v).insertAdjacentHTML("beforeend", `<div class="zeile rechts"><button class="klein" id="ksPlanLink">Stundenplan bearbeiten</button></div>`);
+    $("#ksPlanLink", v).onclick = zumStundenplan;
+  }
+  if ($("#ksPlan", v)) $("#ksPlan", v).onclick = zumStundenplan;
   if (tab === "mitarbeit") v.querySelectorAll("#kInhalt .karte .hinweis").forEach((h) => { if (/^Tippe \+/.test(h.textContent)) h.remove(); });
   return r;
 };
@@ -127,6 +132,20 @@ kopfzeile = function () {
   }
 };
 
+// Stundenplan von den Klassen aus erreichbar
+function zumStundenplan() { ansicht.planRueck = { klasse: aktKlasse }; ansicht.kalSeite = "plan"; ansicht.kalMenu = false; aktKlasse = null; aktTab = "kalender"; render(); scrollTo(0, 0); }
+const _renderKlassenV5 = renderKlassen;
+renderKlassen = function (v) {
+  _renderKlassenV5(v);
+  const neu = $("#btnNeu", v);
+  if (neu) {
+    neu.insertAdjacentHTML("beforebegin", `<button id="btnPlan">Stundenplan</button>`);
+    const zeile = neu.parentElement, h2 = zeile.querySelector("h2");
+    if (h2) h2.remove();
+    zeile.classList.add("rechts"); zeile.style.gap = "8px";
+    $("#btnPlan", v).onclick = zumStundenplan;
+  }
+};
 const _renderEinstellungenV5 = renderEinstellungen;
 renderEinstellungen = function (v) {
   _renderEinstellungenV5(v);

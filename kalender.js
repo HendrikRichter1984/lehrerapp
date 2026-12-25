@@ -181,10 +181,31 @@ function stundenAm(d) {
     out.push({ key, datum: iso, nr: e.nr || "", von: e.von || "", bis: e.bis || "", klasseId: e.klasseId || null,
       bezeichnung: e.bezeichnung || "", raum: e.raum || "", art: e.art || "zusatz", extraId: e.id, info: k.stunden[key] || {} });
   });
-  return out.sort((a, b) => (a.von || "99").localeCompare(b.von || "99") || String(a.nr).localeCompare(String(b.nr)));
+  out.sort((a, b) => (a.von || "99").localeCompare(b.von || "99") || String(a.nr).localeCompare(String(b.nr)));
+  return k.doppelstunden === false ? out : doppelstundenBilden(out);
 }
+// Zwei direkt aufeinanderfolgende Stunden derselben Klasse werden zu einer Doppelstunde
+function doppelstundenBilden(liste) {
+  const k = kal(), erg = [];
+  for (const s of liste) {
+    const v = erg[erg.length - 1];
+    const gleich = v && v.art === "plan" && s.art === "plan" && v.klasseId === s.klasseId &&
+      (v.klasseId || v.bezeichnung === s.bezeichnung) && Number(s.nr) === Number(v.nrBis ?? v.nr) + 1;
+    if (gleich) {
+      v.keys.push(s.key);
+      v.nrBis = Number(s.nr);
+      v.bis = s.bis || v.bis;
+      v.doppel = true;
+      if (!Object.keys(v.info).length && Object.keys(s.info).length) v.info = s.info;
+      if (!v.raum && s.raum) v.raum = s.raum;
+    } else erg.push({ ...s, keys: [s.key] });
+  }
+  erg.forEach((s) => { if (s.doppel) s.nr = `${s.nr}–${s.nrBis}`; });
+  return erg;
+}
+const stundenGewicht = (s) => (s.keys ? s.keys.length : 1);
 function stundeFinden(key, datumIso) {
-  return stundenAm(ausISO(datumIso)).find((s) => s.key === key) || null;
+  return stundenAm(ausISO(datumIso)).find((s) => s.key === key || (s.keys && s.keys.includes(key))) || null;
 }
 function stundenName(s) {
   const kl = klasseVon(s.klasseId);
@@ -193,13 +214,15 @@ function stundenName(s) {
 
 // Stunde mit Lehrplan-Schwerpunkt fließt in die Lehrplan-Auswertung der Klasse ein
 function lehrplanAbgleichen(s) {
-  const zid = "kal-" + s.key, info = kal().stunden[s.key] || {};
+  const st = kal().stunden, zid = "kal-" + s.key;
+  const info = (s.keys || [s.key]).map((x) => st[x]).find((x) => x && Object.keys(x).length) || {};
+  (s.keys || []).slice(1).forEach((x) => delete daten.zuordnungen["kal-" + x]);
   const onenoteZaehlt = info.onenote && daten.zuordnungen[info.onenote.id]?.bestaetigt;
   if (!s.klasseId || !info.sp || info.ausfall || onenoteZaehlt) { delete daten.zuordnungen[zid]; return; }
   daten.zuordnungen[zid] = {
     klasseId: s.klasseId, titel: info.thema || "Unterrichtsstunde", datum: ausISO(s.datum).toISOString(),
     quelle: "kalender", schwerpunkte: [{ id: info.sp, status: info.spStatus || "behandelt", anteil: 100 }],
-    kompetenzen: [], wissen: [], kompetenzbereiche: [], dauer: 1, bestaetigt: true
+    kompetenzen: [], wissen: [], kompetenzbereiche: [], dauer: stundenGewicht(s), bestaetigt: true
   };
 }
 
@@ -329,7 +352,7 @@ async function renderKalender(v) {
   $("#kMenu").onclick = () => { z.kalMenu = !z.kalMenu; renderKalender(v); };
   if (menuOffen) {
     $("#kHeute2").onclick = heute;
-    $("#kPlan").onclick = () => { z.kalSeite = "plan"; z.kalMenu = false; renderKalender(v); };
+    $("#kPlan").onclick = () => { z.kalSeite = "plan"; z.kalMenu = false; ansicht.planRueck = null; renderKalender(v); };
     $("#kNeu").onclick = () => { z.kalSeite = "neu"; z.kalMenu = false; renderKalender(v); };
     $("#fOutlook").onchange = (e) => { k.anzeigen.outlook = e.target.checked; speichern(); renderKalender(v); };
     $("#fUnterricht").onchange = (e) => { k.anzeigen.unterricht = e.target.checked; speichern(); renderKalender(v); };
@@ -410,7 +433,7 @@ function monatHtml(d, von, bis, ev) {
     const offen = st.filter((s) => !s.info.thema).length;
     zellen += `<button class="kmtag ${x.getMonth() !== monat ? "anders" : ""} ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : wochentag(x) > 5 ? "wochenende" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
       <span class="kmnr">${x.getDate()}</span>
-      ${st.length ? `<span class="kmp u" title="${offen ? offen + " ohne Inhalt" : ""}">${st.length} Std.</span>` : ""}
+      ${st.length ? `<span class="kmp u" title="${offen ? offen + " ohne Inhalt" : ""}">${st.reduce((n, x) => n + stundenGewicht(x), 0)} Std.</span>` : ""}
       ${te.slice(0, MONAT_MAX).map((e) => `<span class="kmt" title="${esc((e.ganztag ? "ganztägig" : e.von + "–" + e.bis) + " · " + e.titel)}">${e.ganztag ? "" : `<i>${esc(e.von)}</i> `}${esc(e.titel)}</span>`).join("")}
       ${te.length > MONAT_MAX ? `<span class="kmehr">+${te.length - MONAT_MAX}<span> weitere</span></span>` : ""}
       ${fi && wochentag(x) <= 5 && (fi.typ !== "ferien" || !freiInfo(dISO(plusTage(x, -1))) || wochentag(x) === 1 || x.getDate() === 1) ? `<span class="kmp f" title="${esc(frei)}">${esc(kurzName(frei))}</span>` : ""}
@@ -519,6 +542,7 @@ async function renderStundeDetail(v, key, datumIso) {
     };
     Object.keys(neu).forEach((x) => { if (neu[x] === "" || neu[x] === null || neu[x] === false) delete neu[x]; });
     if (!neu.sp) delete neu.spStatus;
+    (s.keys || []).forEach((x) => { if (x !== s.key) delete k.stunden[x]; });
     if (Object.keys(neu).length) k.stunden[s.key] = neu; else delete k.stunden[s.key];
     lehrplanAbgleichen(s);
     speichern(); toast("Gespeichert"); zurueckZumKalender(v);
@@ -575,7 +599,7 @@ function renderStundenplan(v) {
   }).join("")}</tr>`).join("");
   const sj = Object.keys(SCHULJAHRE_ST).map((x) => `<option value="${x}">${x}</option>`).join("");
   v.innerHTML = `
-    <div class="zeile zwischen"><button class="klein" id="pZurueck">← Kalender</button></div>
+    <div class="zeile zwischen"><button class="klein" id="pZurueck">← ${ansicht.planRueck ? (ansicht.planRueck.klasse ? "Klasse" : "Klassen") : "Kalender"}</button></div>
     <h2>Stundenplan</h2>
     <div class="karte">
       <h3 style="margin-top:0">Schuljahr</h3>
@@ -584,7 +608,8 @@ function renderStundenplan(v) {
         <div><label>Erster Unterrichtstag</label><input type="date" id="pStart" value="${esc(k.start || "")}"></div>
         <div><label>Letzter Unterrichtstag</label><input type="date" id="pEnde" value="${esc(k.ende || "")}"></div>
       </div>
-      <label class="chk" style="margin-top:10px"><input type="checkbox" id="pAB" ${ab ? "checked" : ""}> Mein Plan hat A- und B-Wochen</label>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="pDoppel" ${k.doppelstunden !== false ? "checked" : ""}> Zwei Stunden hintereinander als Doppelstunde zusammenfassen</label>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="pAB" ${ab ? "checked" : ""}> Mein Plan hat A- und B-Wochen</label>
       <div id="pABBox" ${ab ? "" : "hidden"}>
         <div class="zweispaltig">
           <div><label>Die erste Schulwoche ist eine</label><select id="pStartW"><option value="A">A-Woche</option><option value="B">B-Woche</option></select></div>
@@ -635,7 +660,12 @@ function renderStundenplan(v) {
   $("#pStartW").value = k.startWoche || "A";
   $("#pFerienZ").value = k.abFerienZaehlen ? "1" : "0";
   const neu = () => renderStundenplan(v);
-  $("#pZurueck").onclick = () => { ansicht.kalSeite = null; ansicht.planAB = undefined; renderKalender(v); };
+  $("#pZurueck").onclick = () => {
+    ansicht.kalSeite = null; ansicht.planAB = undefined;
+    const r = ansicht.planRueck; ansicht.planRueck = null;
+    if (r) { aktTab = "klassen"; aktKlasse = r.klasse || null; return render(); }
+    renderKalender(v);
+  };
   $("#pSj").onchange = (e) => { const s = SCHULJAHRE_ST[e.target.value]; if (!s) return; k.start = s[0]; k.ende = s[1]; speichern(); neu(); };
   $("#pStart").onchange = (e) => { k.start = e.target.value || null; speichern(); };
   $("#pEnde").onchange = (e) => { k.ende = e.target.value || null; speichern(); };
@@ -647,6 +677,7 @@ function renderStundenplan(v) {
     ansicht.planAB = e.target.checked; ansicht.planWoche = "A"; neu();
   };
   $("#pStartW").onchange = (e) => { k.startWoche = e.target.value; speichern(); };
+  $("#pDoppel").onchange = (e) => { k.doppelstunden = e.target.checked; speichern(); };
   $("#pFerienZ").onchange = (e) => { k.abFerienZaehlen = e.target.value === "1"; speichern(); };
   v.querySelectorAll("[data-pw]").forEach((b) => (b.onclick = () => { ansicht.planWoche = b.dataset.pw; neu(); }));
   v.querySelectorAll(".pzelle").forEach((b) => (b.onclick = () => planZelle(v, Number(b.dataset.tag), Number(b.dataset.nr), ab, w)));
@@ -753,7 +784,7 @@ function renderKlassenStunden(el, k) {
   const vergangen = alle.filter((s) => s.datum <= heuteIso).reverse();
   const kommend = alle.filter((s) => s.datum > heuteIso).slice(0, 5);
   const gehalten = vergangen.filter((s) => !s.info.ausfall);
-  const ohne = gehalten.filter((s) => !s.info.thema).length;
+  const ohne = gehalten.filter((s) => !s.info.thema).reduce((n, x) => n + stundenGewicht(x), 0);
   const zeile = (s) => {
     const d = ausISO(s.datum), i = s.info;
     return `<li><button class="kszeile ${i.ausfall ? "ausfall" : ""}" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
@@ -769,7 +800,7 @@ function renderKlassenStunden(el, k) {
       <ul class="ksliste">${kommend.slice(0, 3).map(zeile).join("") || `<li class="hinweis ksleer">Keine Stunden in den nächsten vier Wochen.</li>`}</ul>
     </div>
     <div class="ksblock">
-      <div class="ksueber">Gehalten <span>${gehalten.length}${ohne ? ` · ${ohne} ohne Inhalt` : ""}</span></div>
+      <div class="ksueber">Gehalten <span>${gehalten.reduce((n, x) => n + stundenGewicht(x), 0)} Std.${ohne ? ` · ${ohne} ohne Inhalt` : ""}</span></div>
       <ul class="ksliste">${vergangen.slice(0, SICHTBAR).map(zeile).join("") || `<li class="hinweis ksleer">Noch keine Stunden.</li>`}</ul>
       ${vergangen.length > SICHTBAR ? `<details class="ksmehr"><summary>Alle ${vergangen.length} anzeigen</summary><ul class="ksliste">${vergangen.slice(SICHTBAR).map(zeile).join("")}</ul></details>` : ""}
     </div>`;
@@ -801,7 +832,8 @@ function kalenderLehrplanAufraeumen() {
     const key = zid.slice(4), datumIso = key.startsWith("x_") ? (kal().extra.find((e) => "x_" + e.id === key)?.datum) : key.slice(0, 10);
     const s = datumIso ? stundeFinden(key, datumIso) : null;
     const vorher = JSON.stringify(daten.zuordnungen[zid]);
-    if (!s) delete daten.zuordnungen[zid]; else lehrplanAbgleichen(s);
+    if (!s) delete daten.zuordnungen[zid];
+    else { if (s.key !== key) delete daten.zuordnungen[zid]; lehrplanAbgleichen(s); }
     if (JSON.stringify(daten.zuordnungen[zid]) !== vorher) geaendert = true;
   });
   if (geaendert) speichern();

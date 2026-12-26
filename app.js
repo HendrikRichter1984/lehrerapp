@@ -249,6 +249,7 @@ function abdeckung(klasse) {
   let stundenGesamt = 0, anzahl = 0;
   Object.entries(daten.zuordnungen).forEach(([sid, z]) => {
     if (z.klasseId !== klasse.id || !z.bestaetigt) return;
+    if (z.quelle === "kalender" && new Date(z.datum) > new Date()) return;   // Geplantes zählt erst, wenn der Tag da ist
     anzahl++;
     const dauer = Number(z.dauer) || 1;
     stundenGesamt += dauer;

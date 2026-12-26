@@ -713,3 +713,14 @@ input[type=checkbox] { accent-color: var(--haupt); }
 .kachel[class*="kf-"] { background: var(--kl-flaeche); border-color: transparent; color: var(--kl-schrift); }
 .kachel.voll { background: var(--haupt); border-color: transparent; color: var(--auf-haupt); }
 .kachel[class*="kf-"] .sym, .kachel[class*="kf-"] .ktinfo, .kachel.voll .sym { color: inherit; }
+
+/* v1.4: Planung */
+.ktabs.drei.vier { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+[hidden] { display: none !important; }
+.sqtitel { margin: 0 0 4px; overflow-wrap: anywhere; }
+.qzwei { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.qzeile { display: flex; align-items: center; gap: 8px; padding: 8px 16px; }
+.qzeile .ksdatum small { display: block; font-size: 11px; }
+.qzeile input { flex: 1; min-width: 0; }
+.qweg { flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--nebentext); }
+.toastknopf { display: block; margin: 8px auto 0; background: transparent; color: inherit; border: 1px solid currentColor; }

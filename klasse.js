@@ -7,8 +7,8 @@ const SCHUELER_BEREICHE = ["schueler", "noten", "mitarbeit"];
 
 klassenReiter = function (aktiv) {
   const haupt = SCHUELER_BEREICHE.includes(aktiv) ? "schueler" : aktiv;
-  const r = [["stunden", "Stunden"], ["schueler", "Schüler"], ["lehrplan", "Lehrplan"]];
-  return `<div class="ktabs drei">${r.map(([id, t]) => `<button data-ktab="${id}" class="${id === haupt ? "aktiv" : ""}">${t}</button>`).join("")}</div>`;
+  const r = [["stunden", "Stunden"], ["planung", "Planung"], ["schueler", "Schüler"], ["lehrplan", "Lehrplan"]];
+  return `<div class="ktabs drei vier">${r.map(([id, t]) => `<button data-ktab="${id}" class="${id === haupt ? "aktiv" : ""}">${t}</button>`).join("")}</div>`;
 };
 
 function schuelerUnterreiter(aktiv) {
@@ -60,7 +60,7 @@ let _letzteKlasse = null;
 const _renderKlasseV5 = renderKlasse;
 renderKlasse = async function (v, k) {
   if (!k) return _renderKlasseV5(v, k);
-  if (_letzteKlasse !== k.id) { ansicht.klasseTab = "stunden"; ansicht.schuelerId = null; _letzteKlasse = k.id; }
+  if (_letzteKlasse !== k.id) { ansicht.klasseTab = "stunden"; ansicht.schuelerId = null; ansicht.seqId = ansicht.seqEdit = null; _letzteKlasse = k.id; }
   if (!ansicht.klasseTab) ansicht.klasseTab = "stunden";
   const tab = ansicht.klasseTab;
   const r = await _renderKlasseV5(v, k);

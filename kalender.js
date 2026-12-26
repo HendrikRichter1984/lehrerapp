@@ -672,7 +672,7 @@ function bindeKalInhalt(v, el) {
 function zurueckZumKalender(v) {
   const r = ansicht.kalRueck; ansicht.kalSeite = null; ansicht.kalRueck = null;
   if (r === "__unterricht") { aktTab = "unterricht"; aktKlasse = null; return render(); }
-  if (r) { aktTab = "klassen"; aktKlasse = r; ansicht.klasseTab = "stunden"; document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === "klassen")); return render(); }
+  if (r) { aktTab = "klassen"; aktKlasse = r; ansicht.klasseTab = ansicht.kalRueckTab || "stunden"; ansicht.kalRueckTab = null; document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === "klassen")); return render(); }
   renderKalender(v);
 }
 
@@ -686,6 +686,8 @@ async function renderStundeDetail(v, key, datumIso) {
     const lp = LEHRPLAENE[kl.zweig], band = lp.bandFuer(Number(kl.jahrgang));
     spOptionen = lp.baender[band].map((sp) => `<option value="${esc(sp.id)}" ${i.sp === sp.id ? "selected" : ""}>${esc(sp.titel)}</option>`).join("");
   }
+  // Liegen danach schon gehaltene Stunden mit Inhalt, ist Nachrücken nicht vorausgewählt
+  const zwischenGehalten = kl && stundenDerKlasse(kl, plusTage(d, 1), new Date()).some((x) => belegt(x) && !x.info.ausfall);
   v.innerHTML = `
     <div class="zeile zwischen"><button class="klein" id="dZurueck">← ${ansicht.kalRueck === "__unterricht" ? "Aktueller Unterricht" : ansicht.kalRueck ? "Klasse" : "Kalender"}</button></div>
     <h2>${kl ? klassenChip(kl) : esc(stundenName(s))}${kl ? ` <span class="badge ${kl.zweig}">${kl.zweig === "sek" ? "Sek" : "Gym"}</span>` : ""}</h2>
@@ -708,12 +710,16 @@ async function renderStundeDetail(v, key, datumIso) {
       <select id="dSp"><option value="">– keiner –</option>${spOptionen}</select>
       <label>Stand</label>
       <select id="dSpSt"><option value="behandelt" ${i.spStatus !== "angerissen" ? "selected" : ""}>behandelt</option><option value="angerissen" ${i.spStatus === "angerissen" ? "selected" : ""}>angerissen</option></select>
-      <div class="hinweis" style="margin-top:8px" id="dSpHinweis">Die Stunde zählt dann in der Lehrplan-Auswertung der Klasse mit.</div>
+      <div class="hinweis" style="margin-top:8px" id="dSpHinweis">Die Stunde zählt ab ihrem Datum in der Lehrplan-Auswertung der Klasse mit.</div>
+      ${sequenzenDerKlasse(kl.id).length ? `<label for="dSeq">Sequenz</label><select id="dSeq"><option value="">– keine –</option>${sequenzenDerKlasse(kl.id).map((q) => `<option value="${esc(q.id)}" ${q.id === i.seq ? "selected" : ""}>${esc(q.titel)}</option>`).join("")}</select>` : ""}
     </div>` : ""}
     <div class="karte">
       ${s.art === "plan"
         ? `<label class="chk"><input type="checkbox" id="dAusfall" ${i.ausfall ? "checked" : ""}> Stunde fällt aus</label>`
         : `<div class="zeile zwischen"><span class="hinweis">Von Hand eingetragene Stunde</span><button class="klein gefahr" id="dLoeschen">Stunde löschen</button></div>`}
+      ${kl && s.art !== "vertretung" ? `<label class="chk" id="dNachBox" hidden><input type="checkbox" id="dNach" ${zwischenGehalten ? "" : "checked"}> Thema und alle folgenden nachrücken lassen</label>
+      <label class="chk"><input type="checkbox" id="dFest" ${i.fest ? "checked" : ""}> Termin ist fest (z. B. Klassenarbeit) und wird nie mitverschoben</label>
+      <div class="zeile" id="dSchieben" style="margin-top:8px"><button class="klein" id="dSpaeter">Ab hier einen Termin später</button>${frueherKette(kl, s.key, s.datum) ? `<button class="klein" id="dFrueher">Ab hier einen Termin früher</button>` : ""}</div>` : ""}
     </div>
     <div class="zeile"><button class="primary" id="dSpeichern">Speichern</button><button id="dAbbr">Abbrechen</button></div>`;
 
@@ -722,7 +728,7 @@ async function renderStundeDetail(v, key, datumIso) {
     const h = $("#dSpHinweis"); if (!h) return;
     h.textContent = onenote && daten.zuordnungen[onenote.id]?.bestaetigt
       ? "Der verknüpfte OneNote-Entwurf ist schon dem Lehrplan zugeordnet – die Stunde zählt über ihn."
-      : "Die Stunde zählt dann in der Lehrplan-Auswertung der Klasse mit.";
+      : "Die Stunde zählt ab ihrem Datum in der Lehrplan-Auswertung der Klasse mit.";
   };
   spHinweis();
   // Ältere Verknüpfungen kennen nur den Web-Link: App-Link still nachladen
@@ -763,18 +769,51 @@ async function renderStundeDetail(v, key, datumIso) {
     delete k.stunden[s.key]; delete daten.zuordnungen["kal-" + s.key];
     speichern(); toast("Stunde gelöscht"); zurueckZumKalender(v);
   };
-  $("#dSpeichern").onclick = () => {
+  // Eingaben in die Stunde übernehmen (noch ohne Speichern)
+  const uebernehmen = () => {
     const neu = {
       thema: $("#dThema").value.trim(), notizen: $("#dNotiz").value.trim(), ha: $("#dHa").value.trim(),
       material: $("#dMat").value.trim(), onenote: kl ? onenote : null,
-      sp: kl ? $("#dSp").value : "", spStatus: kl ? $("#dSpSt").value : "", ausfall: !!$("#dAusfall")?.checked
+      sp: kl ? $("#dSp").value : "", spStatus: kl ? $("#dSpSt").value : "", ausfall: !!$("#dAusfall")?.checked,
+      seq: $("#dSeq") ? $("#dSeq").value : "", fest: !!$("#dFest")?.checked
     };
     Object.keys(neu).forEach((x) => { if (neu[x] === "" || neu[x] === null || neu[x] === false) delete neu[x]; });
     if (!neu.sp) delete neu.spStatus;
     (s.keys || []).forEach((x) => { if (x !== s.key) delete k.stunden[x]; });
     if (Object.keys(neu).length) k.stunden[s.key] = neu; else delete k.stunden[s.key];
     lehrplanAbgleichen(s);
-    speichern(); toast("Gespeichert"); zurueckZumKalender(v);
+    return neu;
+  };
+  const fertig = (text, stand) => { speichern(); zurueckZumKalender(v); if (stand) toastRueck(text, stand); else toast(text); };
+  const hatInhalt = () => ["#dThema", "#dNotiz", "#dHa", "#dMat"].some((x) => $(x).value.trim()) || !!onenote || !!$("#dSp")?.value || !!$("#dSeq")?.value;
+  if ($("#dNachBox")) {
+    // Nachrücken nur anbieten, wenn der Ausfall neu ist und es etwas zu verschieben gibt
+    const zeigen = () => {
+      const aus = !!$("#dAusfall")?.checked, voll = hatInhalt();
+      $("#dNachBox").hidden = !(aus && voll); $("#dSchieben").hidden = aus || !voll;
+    };
+    zeigen();
+    ["#dThema", "#dNotiz", "#dHa", "#dMat"].forEach((x) => $(x).addEventListener("input", zeigen));
+    ["#dAusfall", "#dSp", "#dSeq"].forEach((x) => $(x)?.addEventListener("change", zeigen));
+    $("#dSpaeter").onclick = () => {
+      const stand = planStand(); uebernehmen();
+      const n = spaeter(kl, s.key, s.datum);
+      if (n === null) return fertig(KEIN_TERMIN);
+      fertig(`${stundenWort(n)} verschoben.`, stand);
+    };
+    if ($("#dFrueher")) $("#dFrueher").onclick = () => {
+      const stand = planStand(); uebernehmen();
+      const n = frueher(kl, s.key, s.datum);
+      fertig(n ? `${stundenWort(n)} vorgezogen.` : "Davor ist kein freier Termin. Es wurde nichts verschoben.", n ? stand : null);
+    };
+  }
+  $("#dSpeichern").onclick = () => {
+    const stand = planStand(), nachruecken = !!$("#dNach")?.checked && !$("#dNachBox").hidden;
+    uebernehmen();
+    if (!nachruecken) return fertig("Gespeichert");
+    const n = spaeter(kl, s.key, s.datum);
+    if (n === null) return fertig("Ausfall gespeichert. " + KEIN_TERMIN);
+    fertig(`Ausfall gespeichert, ${stundenWort(n)} nachgerückt.`, stand);
   };
 }
 
@@ -1034,7 +1073,7 @@ function renderKlassenStunden(el, k) {
       ${vergangen.length > SICHTBAR ? `<details class="ksmehr"><summary>Alle ${vergangen.length} anzeigen</summary><ul class="ksliste">${vergangen.slice(SICHTBAR).map(zeile).join("")}</ul></details>` : ""}
     </div>`;
   el.querySelectorAll("[data-stunde]").forEach((b) => (b.onclick = () => {
-    ansicht.kalSeite = { stunde: b.dataset.stunde, datum: b.dataset.datum }; ansicht.kalRueck = k.id;
+    ansicht.kalSeite = { stunde: b.dataset.stunde, datum: b.dataset.datum }; ansicht.kalRueck = k.id; ansicht.kalRueckTab = null;
     aktTab = "kalender"; aktKlasse = null;
     document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === "kalender"));
     render(); scrollTo(0, 0);

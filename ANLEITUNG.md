@@ -55,6 +55,10 @@ Hinweis: Im Repository liegen nur die Programmdateien. Deine Daten, Schlüssel u
 
 - **Klassen:** Kachel antippen, um die Klasse zu öffnen. **+ Neue Klasse:** Name, Zweig (Sek/Gym), Jahrgang, OneNote-Abschnitt wählen.
 - **Klasse bearbeiten** und **Stundenplan bearbeiten** stehen in der Klasse unter *Stunden* ganz unten.
+- **Planung (in der Klasse):** *+ Neue Sequenz* legt eine Reihe auf die nächsten freien Termine. Mehrere Themen lassen sich
+  untereinander einfügen, je Zeile eins.
+- **Ausfall:** Stunde öffnen → *Stunde fällt aus* → *Speichern*. Das Thema und alle folgenden rücken nach.
+  Feste Termine (z. B. Klassenarbeiten) bleiben stehen, die nächste leere Stunde fängt die Verschiebung auf.
 - In der Klasse erscheinen deine OneNote-Seiten. **KI-Zuordnung** → Vorschlag prüfen,
   bei Bedarf anpassen → **Bestätigen**. Nur bestätigte Zuordnungen zählen für die Abdeckung.
 - **Text einfügen:** Stunden ohne OneNote erfassen (oder zum Ausprobieren vor der Microsoft-Einrichtung).

@@ -323,10 +323,11 @@ function klassenSortiert() {
 }
 // Jede Klasse ist eine Kachel in ihrer Klassenfarbe; Antippen öffnet die Klasse
 function renderKlassen(v) {
-  const kacheln = klassenSortiert().map((k) =>
-    `<button class="klkachel ${klassenFarbKlasse(k)}" data-oeffnen="${esc(k.id)}"><span class="klkname">${esc(k.name)}</span></button>`).join("");
+  // Je Fach eine Spalte: links Ethik, rechts Sport, jeweils von groß nach klein
+  const spalte = ([id, f]) => `<section class="klspalte" aria-label="${f.name}"><h2>${f.name}</h2>${klassenSortiert().filter((k) => fachVon(k) === id).map((k) =>
+    `<button class="klkachel ${klassenFarbKlasse(k)}" data-oeffnen="${esc(k.id)}"><span class="klkname">${esc(k.name)}</span></button>`).join("") || `<div class="hinweis">Noch keine Klasse</div>`}</section>`;
   v.innerHTML = `
-    <div class="klkacheln">${kacheln}
+    <div class="klkacheln">${Object.entries(FAECHER).map(spalte).join("")}
       <button class="klkachel neu" id="btnNeu"><span class="klkplus" aria-hidden="true">+</span><span class="klkinfo">Neue Klasse</span></button>
     </div>
     <div id="neuForm"></div>`;

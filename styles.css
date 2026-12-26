@@ -721,7 +721,6 @@ input[type=checkbox] { accent-color: var(--haupt); }
 
 /* v1.3: Klassenübersicht als farbige Kacheln */
 .klkacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-@media (min-width: 720px) { .klkacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .klkachel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 112px; padding: 16px; border: 0; text-align: center;
   background: var(--kl-flaeche, var(--weich)); color: var(--kl-schrift, var(--text)); }
 .klkachel:active { opacity: .8; }
@@ -795,3 +794,8 @@ body:has(#kInhaltKal) .kmtag.anders { background: var(--bg); }
 }
 :is(.ktag, .kmtag).heute.frei { border-color: var(--heute-rahmen); box-shadow: 0 0 0 1px var(--heute-rahmen); }
 .lg:is(.f-ferien, .f-feiertag, .f-schulfrei) { background: var(--f-hellgelb); }
+
+/* v1.6.1: Klassen nach Fach in zwei Spalten */
+.klspalte { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.klspalte h2 { margin: 0; font-size: 18px; }
+.klkacheln > .klkachel.neu { grid-column: 1 / -1; min-height: 80px; }

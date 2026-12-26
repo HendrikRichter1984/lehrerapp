@@ -320,25 +320,24 @@ function klassenSortiert() {
   return [...daten.klassen].sort((a, b) => (Number(b.jahrgang) || 0) - (Number(a.jahrgang) || 0)
     || String(b.name).localeCompare(String(a.name), "de", { numeric: true }));
 }
+// Jede Klasse ist eine Kachel in ihrer Klassenfarbe; Antippen öffnet die Klasse
 function renderKlassen(v) {
-  const karten = klassenSortiert().map((k) => {
+  const kacheln = klassenSortiert().map((k) => {
     const a = abdeckung(k);
-    return `<div class="karte">
-      <div class="zeile zwischen">
-        <div>${klassenChip(k)} <span class="badge ${k.zweig}">${k.zweig === "sek" ? "Sek" : "Gym"}</span>
-        <span class="hinweis">Jg. ${esc(k.jahrgang)} · ${esc(k.schuljahr || "")}</span></div>
-        <button class="klein" data-oeffnen="${k.id}">Öffnen</button>
-      </div>
-      <div class="fortschritt"><div class="g" style="width:${(a.b / a.n) * 100}%"></div><div class="y" style="width:${(a.a / a.n) * 100}%"></div></div>
-      <div class="hinweis">${a.b} von ${a.n} Kompetenzschwerpunkten behandelt${a.a ? `, ${a.a} angerissen` : ""} (Lehrplan ${a.band})</div>
-    </div>`;
+    return `<button class="klkachel ${klassenFarbKlasse(k)}" data-oeffnen="${esc(k.id)}">
+      <span class="klkname">${esc(k.name)}</span>
+      <span class="klkinfo">${k.zweig === "sek" ? "Sek" : "Gym"} · Jg. ${esc(k.jahrgang)}</span>
+      <span class="klkbalken" aria-hidden="true"><span class="g" style="width:${(a.b / a.n) * 100}%"></span><span class="y" style="width:${(a.a / a.n) * 100}%"></span></span>
+      <span class="klkinfo">Lehrplan ${a.b} von ${a.n}</span>
+    </button>`;
   }).join("");
   v.innerHTML = `
-    <div class="zeile zwischen"><h2>Meine Klassen</h2><button class="primary" id="btnNeu">+ Klasse</button></div>
-    ${karten || `<div class="karte leer">Noch keine Klassen. Lege deine erste Klasse an.</div>`}
+    <div class="klkacheln">${kacheln}
+      <button class="klkachel neu" id="btnNeu"><span class="klkplus" aria-hidden="true">+</span><span class="klkinfo">Neue Klasse</span></button>
+    </div>
     <div id="neuForm"></div>`;
-  v.querySelectorAll("[data-oeffnen]").forEach((b) => (b.onclick = () => { aktKlasse = b.dataset.oeffnen; render(); }));
-  $("#btnNeu").onclick = () => klassenFormular($("#neuForm"));
+  v.querySelectorAll("[data-oeffnen]").forEach((b) => (b.onclick = () => { aktKlasse = b.dataset.oeffnen; render(); scrollTo(0, 0); }));
+  $("#btnNeu").onclick = () => { klassenFormular($("#neuForm")); $("#neuForm").scrollIntoView({ block: "start" }); };
 }
 function aktuellesSchuljahr() {
   const d = new Date(); const y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1;

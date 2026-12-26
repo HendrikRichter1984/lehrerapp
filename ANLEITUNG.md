@@ -53,7 +53,8 @@ Hinweis: Im Repository liegen nur die Programmdateien. Deine Daten, Schlüssel u
 
 ## Benutzung
 
-- **Klassen → + Klasse:** Name, Zweig (Sek/Gym), Jahrgang, OneNote-Abschnitt wählen.
+- **Klassen:** Kachel antippen, um die Klasse zu öffnen. **+ Neue Klasse:** Name, Zweig (Sek/Gym), Jahrgang, OneNote-Abschnitt wählen.
+- **Klasse bearbeiten** und **Stundenplan bearbeiten** stehen in der Klasse unter *Stunden* ganz unten.
 - In der Klasse erscheinen deine OneNote-Seiten. **KI-Zuordnung** → Vorschlag prüfen,
   bei Bedarf anpassen → **Bestätigen**. Nur bestätigte Zuordnungen zählen für die Abdeckung.
 - **Text einfügen:** Stunden ohne OneNote erfassen (oder zum Ausprobieren vor der Microsoft-Einrichtung).

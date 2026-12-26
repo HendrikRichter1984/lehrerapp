@@ -71,7 +71,7 @@ renderKlasse = async function (v, k) {
   const h2 = v.querySelector(":scope > h2");
   if (h2) h2.remove();
   const bearb = $("#btnBearb", v);
-  if (bearb) { bearb.textContent = "Klasse bearbeiten"; bearb.parentElement.classList.add("rechts"); }
+  if (bearb) { const zeile = bearb.parentElement; bearb.remove(); if (!zeile.children.length) zeile.remove(); }
 
   // Reiter gleich breit, Unterreiter im Bereich „Schüler“
   if (SCHUELER_BEREICHE.includes(tab) && !ansicht.schuelerId) {
@@ -79,9 +79,12 @@ renderKlasse = async function (v, k) {
     v.querySelectorAll("[data-sub]").forEach((b) => (b.onclick = () => { ansicht.klasseTab = b.dataset.sub; neuZeichnen(k); }));
   }
   if (tab === "noten") { aufraeumenNoten(v); bewertungEinklappen(v); }
-  if (tab === "stunden" && $("#kInhalt", v) && !$("#ksPlan", v)) {
-    $("#kInhalt", v).insertAdjacentHTML("beforeend", `<div class="zeile rechts"><button class="klein" id="ksPlanLink">Stundenplan bearbeiten</button></div>`);
-    $("#ksPlanLink", v).onclick = zumStundenplan;
+  // Verwaltung steht gesammelt unter den Stunden, damit die Reiter immer an derselben Stelle bleiben
+  if (tab === "stunden" && $("#kInhalt", v) && !$("#btnKlBearb", v)) {
+    $("#kInhalt", v).insertAdjacentHTML("afterend", `<div class="klfuss">${$("#ksPlan", v) ? "" : `<button class="klein" id="ksPlanLink">Stundenplan bearbeiten</button>`}
+      <button class="klein" id="btnKlBearb">Klasse bearbeiten</button></div><div id="bearbForm"></div>`);
+    if ($("#ksPlanLink", v)) $("#ksPlanLink", v).onclick = zumStundenplan;
+    $("#btnKlBearb", v).onclick = () => { klassenFormular($("#bearbForm", v), k); $("#bearbForm", v).scrollIntoView({ block: "start" }); };
   }
   if ($("#ksPlan", v)) $("#ksPlan", v).onclick = zumStundenplan;
   if (tab === "mitarbeit") v.querySelectorAll("#kInhalt .karte .hinweis").forEach((h) => { if (/^Tippe \+/.test(h.textContent)) h.remove(); });
@@ -137,14 +140,8 @@ function zumStundenplan() { ansicht.planRueck = { klasse: aktKlasse }; ansicht.k
 const _renderKlassenV5 = renderKlassen;
 renderKlassen = function (v) {
   _renderKlassenV5(v);
-  const neu = $("#btnNeu", v);
-  if (neu) {
-    neu.insertAdjacentHTML("beforebegin", `<button id="btnPlan">Stundenplan</button>`);
-    const zeile = neu.parentElement, h2 = zeile.querySelector("h2");
-    if (h2) h2.remove();
-    zeile.classList.add("rechts"); zeile.style.gap = "8px";
-    $("#btnPlan", v).onclick = zumStundenplan;
-  }
+  $(".klkacheln", v).insertAdjacentHTML("afterend", `<div class="klfuss"><button class="klein" id="btnPlan">Stundenplan bearbeiten</button></div>`);
+  $("#btnPlan", v).onclick = zumStundenplan;
 };
 const _renderEinstellungenV5 = renderEinstellungen;
 renderEinstellungen = function (v) {

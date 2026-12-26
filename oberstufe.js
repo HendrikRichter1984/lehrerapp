@@ -3,7 +3,7 @@
 // Je Tag (Mo–Fr): Termine · Unterricht (aus dem Stundenplan) + Sitzungen · Aufgaben Oberstufe (mit To Do verbunden) · Privat
 "use strict";
 
-const APP_VERSION_V10 = "1.2.0";
+const APP_VERSION_V10 = "1.3.0";
 // Outlook-Termine der angezeigten Woche (werden nachgeladen)
 const OS_OUTLOOK = { woche: null, ev: null, status: "" };
 SYMBOL.oberstufe = '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c1.5 1.4 3.5 2.1 5.5 2.1s4-.7 5.5-2.1v-4.2"/><path d="M21.5 9.5v5"/>';

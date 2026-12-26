@@ -732,3 +732,14 @@ input[type=checkbox] { accent-color: var(--haupt); }
 .sqon .spfeil { font-size: 22px; }
 .sqonweb { display: inline-block; margin: -8px 0 16px; padding: 4px 16px; font-size: 14px; color: var(--aktiv-text); }
 .dseq a { color: var(--aktiv-text); font-weight: 600; }
+
+/* v1.5.2: Tage im Unterricht ein- und ausklappen */
+summary.utagkopf { list-style: none; cursor: pointer; }
+summary.utagkopf::-webkit-details-marker { display: none; }
+summary.utagkopf:focus-visible { outline-offset: -2px; }
+.ukurz { margin-left: auto; }
+details[open] > summary > .ukurz { visibility: hidden; }
+.upfeil { flex: none; font-size: 22px; line-height: 1; color: var(--nebentext); transition: transform .15s; }
+details[open] > summary > .upfeil { transform: rotate(90deg); }
+details.utag:not([open]) > summary { border-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .upfeil { transition: none; } }

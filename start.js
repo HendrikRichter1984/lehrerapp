@@ -89,6 +89,12 @@ function renderTodo(v) {
 }
 
 // ---------- Aktueller Unterricht: Mo–Fr der laufenden Woche ----------
+// Zugeklappte Tage merkt sich das Gerät (nur Datumsangaben, ältere als vier Wochen fallen weg)
+const U_ZU = "lehrerapp.unterrichtZu";
+function tagZuklappen(iso, zu) {
+  const grenze = dISO(plusTage(new Date(), -28));
+  lsSet(U_ZU, [...lsGet(U_ZU, []).filter((x) => x !== iso && x >= grenze), ...(zu ? [iso] : [])]);
+}
 function renderUnterricht(v) {
   const heute = new Date();
   // Am Wochenende zeigt die Ansicht die kommende Woche
@@ -97,11 +103,18 @@ function renderUnterricht(v) {
   const heuteIso = dISO(heute);
   const wb = typeof brauchtAB === "function" && brauchtAB() ? wochenBuchstabe(basis) : null;
   const tage = [0, 1, 2, 3, 4].map((i) => plusTage(basis, i));
+  const zu = lsGet(U_ZU, []);
   const tagHtml = (d) => {
     const iso = dISO(d), fi = freiInfo(iso);
     const st = daten.kalender ? stundenAm(d) : [];
-    return `<div class="utag ${iso === heuteIso ? "heute" : ""} ${fi ? "frei f-" + fi.typ : ""}">
-      <div class="utagkopf"><b>${TAGE_LANG[wochentag(d) - 1]}</b><span class="hinweis">${kurzDatum(d)}</span>${fi ? `<span class="kfrei">${esc(fi.name)}</span>` : ""}</div>
+    const td = typeof todosAm === "function" ? todosAm(iso).length : 0, std = st.reduce((n, s) => n + (s.info.ausfall ? 0 : stundenGewicht(s)), 0);
+    // Zugeklappt steht in der Kopfzeile, was der Tag enthält
+    const kurz = [st.length ? std + " Std." : fi ? "" : "kein Unterricht", td ? td + (td === 1 ? " Aufgabe" : " Aufgaben") : ""].filter(Boolean).join(" · ");
+    const kopf = `<b>${TAGE_LANG[wochentag(d) - 1]}</b><span class="hinweis">${kurzDatum(d)}</span>${fi ? `<span class="kfrei">${esc(fi.name)}</span>` : ""}`;
+    const klasse = `utag ${iso === heuteIso ? "heute" : ""} ${fi ? "frei f-" + fi.typ : ""}`;
+    if (fi && !st.length && !td) return `<div class="${klasse}"><div class="utagkopf">${kopf}</div></div>`;
+    return `<details class="${klasse}" data-utag="${iso}" ${zu.includes(iso) ? "" : "open"}>
+      <summary class="utagkopf">${kopf}<span class="hinweis ukurz">${kurz}</span><span class="upfeil" aria-hidden="true">›</span></summary>
       ${st.length ? `<ul class="uliste">${st.map((s) => `<li><button class="uzeile ${s.info.ausfall ? "ausfall" : ""}" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
           <span class="unr">${esc(String(s.nr || s.von))}.</span>
           <span class="uklasse">${stundenChip(s)}</span>
@@ -109,7 +122,7 @@ function renderUnterricht(v) {
           ${s.info.ha ? `<span class="ksha">HA</span>` : ""}
         </button></li>`).join("")}</ul>` : fi ? "" : `<div class="hinweis uleer">kein Unterricht</div>`}
       ${typeof todosAm === "function" && todosAm(iso).length ? `<ul class="uliste">${todosAm(iso).map((t) => `<li>${todoKalHtml(t, "uzeile")}</li>`).join("")}</ul>` : ""}
-    </div>`;
+    </details>`;
   };
   v.innerHTML = `
     <div class="kalkopf">
@@ -123,6 +136,7 @@ function renderUnterricht(v) {
   $("#uZur").onclick = () => woche(-1);
   $("#uVor").onclick = () => woche(1);
   $("#uHeute").onclick = () => { ansicht.uWoche = null; renderUnterricht(v); };
+  v.querySelectorAll("[data-utag]").forEach((t) => (t.querySelector("summary").onclick = () => tagZuklappen(t.dataset.utag, t.open)));   // open = Zustand vor dem Tippen
   if ($("#uPlan")) $("#uPlan").onclick = () => { ansicht.kalSeite = "plan"; ansicht.planRueck = null; aktTab = "kalender"; render(); };
   if (typeof wischenEinrichten === "function") wischenEinrichten($("#uInhalt"), woche);
   v.querySelectorAll("[data-todo]").forEach((b) => (b.onclick = () => todoOeffnen(b.dataset.todo)));

@@ -451,10 +451,10 @@ function oneNoteLinks(o) {
     ${app ? "" : `<div class="hinweis" style="margin-top:8px">Für den Link zur OneNote-App bitte mit Microsoft anmelden und die Stunde neu öffnen.</div>`}`;
 }
 // Holt beide Links von Microsoft; true, wenn ein App-Link dazugekommen ist
-async function ladeOneNoteLinks(o) {
+async function ladeOneNoteLinks(o, art = "pages") {
   try {
     if (!(await getToken())) return false;
-    const l = (await graph(`/me/onenote/pages/${o.id}?$select=id,links`)).links || {};
+    const l = (await graph(`/me/onenote/${art}/${o.id}?$select=id,links`)).links || {};
     if (l.oneNoteWebUrl?.href) o.url = l.oneNoteWebUrl.href;
     if (!/^onenote:/i.test(l.oneNoteClientUrl?.href || "")) return false;
     o.app = l.oneNoteClientUrl.href;
@@ -692,7 +692,7 @@ async function renderStundeDetail(v, key, datumIso) {
     <div class="zeile zwischen"><button class="klein" id="dZurueck">← ${ansicht.kalRueck === "__unterricht" ? "Aktueller Unterricht" : ansicht.kalRueck ? "Klasse" : "Kalender"}</button></div>
     <h2>${kl ? klassenChip(kl) : esc(stundenName(s))}${kl ? ` <span class="badge ${kl.zweig}">${kl.zweig === "sek" ? "Sek" : "Gym"}</span>` : ""}</h2>
     <div class="hinweis">${TAGE_LANG[wochentag(d) - 1]}, ${langDatum(d)} · ${s.nr ? esc(s.nr) + ". Stunde · " : ""}${esc(s.von)}${s.bis ? "–" + esc(s.bis) : ""}${s.raum ? " · Raum " + esc(s.raum) : ""}</div>
-    ${sequenzVon(i.seq) ? `<div class="dseq"><span>Sequenz</span><b>${esc(sequenzVon(i.seq).titel)}</b><span>${esc(sequenzPlatz(s))}</span></div>` : ""}
+    ${sequenzVon(i.seq) ? `<div class="dseq"><span>Sequenz</span><b>${esc(sequenzVon(i.seq).titel)}</b><span>${esc(sequenzPlatz(s))}</span>${oneNoteAdresse(sequenzVon(i.seq).onenote) ? `<a ${oneNoteZiel(sequenzVon(i.seq).onenote)}>📓 In OneNote öffnen</a>` : ""}</div>` : ""}
     <div class="karte" style="margin-top:16px">
       <label>Thema der Stunde</label><input id="dThema" value="${esc(i.thema || "")}" placeholder="z. B. Was ist Glück?">
       <label>Notizen / Ablauf</label><textarea id="dNotiz" style="min-height:110px">${esc(i.notizen || "")}</textarea>
@@ -745,13 +745,21 @@ async function renderStundeDetail(v, key, datumIso) {
   if ($("#dOnWeg")) $("#dOnWeg").onclick = () => { onenote = null; $("#dOneNote").innerHTML = `<div class="hinweis">Verknüpfung wird beim Speichern gelöst.</div>`; spHinweis(); };
   if ($("#dOnLaden")) $("#dOnLaden").onclick = async () => {
     const box = $("#dOnAuswahl");
-    if (!kl.onenoteSection) { box.innerHTML = `<div class="hinweis">Für diese Klasse ist noch kein OneNote-Abschnitt verknüpft (Klasse → Bearbeiten).</div>`; return; }
+    // Zuerst der Abschnitt der Sequenz, danach der Abschnitt der Klasse
+    const seqAb = sequenzVon($("#dSeq")?.value)?.onenote, quellen = [];
+    if (seqAb) quellen.push({ id: seqAb.id, label: seqAb.label });
+    if (kl.onenoteSection && kl.onenoteSection.id !== seqAb?.id) quellen.push(kl.onenoteSection);
+    if (!quellen.length) { box.innerHTML = `<div class="hinweis">Für diese Klasse ist noch kein OneNote-Abschnitt verknüpft. Du kannst ihn bei der Klasse oder bei der Sequenz auswählen.</div>`; return; }
     if (!(await getToken())) { box.innerHTML = `<div class="hinweis">Bitte oben mit Microsoft anmelden.</div>`; return; }
     box.innerHTML = `<span class="spinner"></span>`;
     try {
-      const seiten = (await ladeSeiten(kl.onenoteSection.id)).slice().reverse();
-      box.innerHTML = `<label>Entwurf aus „${esc(kl.onenoteSection.label || "OneNote")}“</label>
-        <select id="dOnSel"><option value="">– auswählen –</option>${seiten.map((p) => `<option value="${esc(p.id)}">${esc(p.title || "(ohne Titel)")} · ${esc(datum(p.createdDateTime))}</option>`).join("")}</select>`;
+      // Ist ein Abschnitt nicht mehr erreichbar, die übrigen trotzdem anbieten
+      const erg = await Promise.allSettled(quellen.map((q) => ladeSeiten(q.id)));
+      if (erg.every((x) => x.status === "rejected")) throw erg[0].reason;
+      const gruppen = quellen.map((q, n) => ({ label: q.label || "OneNote", seiten: erg[n].status === "fulfilled" ? erg[n].value.slice().reverse() : [] }));
+      const seiten = gruppen.flatMap((g) => g.seiten);
+      box.innerHTML = `<label for="dOnSel">Entwurf</label>
+        <select id="dOnSel"><option value="">– auswählen –</option>${gruppen.map((g) => `<optgroup label="${esc(g.label)}">${g.seiten.map((p) => `<option value="${esc(p.id)}">${esc(p.title || "(ohne Titel)")} · ${esc(datum(p.createdDateTime))}</option>`).join("")}</optgroup>`).join("")}</select>`;
       $("#dOnSel").onchange = async (e) => {
         const p = seiten.find((x) => x.id === e.target.value); if (!p) return;
         onenote = { id: p.id, title: p.title || "(ohne Titel)" };

@@ -1,6 +1,6 @@
 // LehrerApp v1.4 – Sequenzplanung (Reiter „Planung“ in der Klasse) und Verschieben von Stunden
 // Die Inhalte stehen weiterhin nur in den Stunden (daten.kalender.stunden). Eine Sequenz ist
-// daten.sequenzen = [{ id, klasseId, titel, sp }], die Stunden verweisen mit „seq“ darauf.
+// daten.sequenzen = [{ id, klasseId, titel, sp, onenote }], die Stunden verweisen mit „seq“ darauf.
 "use strict";
 
 const sequenzen = () => (daten.sequenzen = daten.sequenzen || []);
@@ -41,6 +41,49 @@ function stundenThema(s) {
   const q = sequenzVon(s.info.seq); if (!q) return "";
   const platz = sequenzPlatz(s);
   return q.titel + (platz ? ` (${platz})` : "");
+}
+
+// ---------- OneNote-Abschnitt der Sequenz ----------
+// q.onenote = { id, title, label, url, app }
+const oneNoteAdresse = (o) => (o ? oneNoteAppUrl(o.app) || (/^https:/i.test(o.url || "") ? o.url : "") : "");
+const oneNoteZiel = (o) => `href="${esc(oneNoteAdresse(o))}"${oneNoteAppUrl(o.app) ? "" : ` target="_blank" rel="noopener"`}`;
+const abschnittFeld = (o) => `<label for="qOn">OneNote-Abschnitt</label>
+  <select id="qOn"><option value="">– keiner –</option>${o ? `<option value="${esc(o.id)}" selected>${esc(o.label)}</option>` : ""}</select>
+  <div class="hinweis" id="qOnHinweis"></div>`;
+// Liste nachladen, nach Notizbuch gruppiert; die aktuelle Auswahl bleibt erhalten
+async function abschnitteLaden(el) {
+  const sel = $("#qOn", el), h = $("#qOnHinweis", el);
+  try {
+    if (!(await getToken())) { h.textContent = "Melde dich oben mit Microsoft an, um einen Abschnitt auszuwählen."; return; }
+    h.innerHTML = `<span class="spinner"></span> Lade OneNote-Abschnitte …`;
+    const abs = await ladeAbschnitte(), gruppen = {}, wahl = sel.value;
+    abs.forEach((a) => { const n = a.parentNotebook?.displayName || "Notizbuch"; (gruppen[n] = gruppen[n] || []).push(a); });
+    const fehlt = wahl && !abs.some((a) => a.id === wahl) ? sel.selectedOptions[0].outerHTML : "";
+    sel.innerHTML = `<option value="">– keiner –</option>${fehlt}` + Object.entries(gruppen).map(([n, l]) =>
+      `<optgroup label="${esc(n)}">${l.map((a) => `<option value="${esc(a.id)}" data-label="${esc(n + " › " + a.displayName)}">${esc(a.displayName)}</option>`).join("")}</optgroup>`).join("");
+    sel.value = wahl;
+    h.textContent = abs.length ? "" : "In deinem OneNote wurden keine Abschnitte gefunden.";
+  } catch (e) { h.textContent = "OneNote konnte nicht geladen werden: " + e.message; }
+}
+function abschnittGewaehlt(el) {
+  const sel = $("#qOn", el), o = sel.selectedOptions[0];
+  return sel.value ? { id: sel.value, title: o.textContent, label: o.dataset.label || o.textContent } : null;
+}
+// Öffnen-Links von Microsoft holen und zur Sequenz speichern
+async function abschnittLinks(id) {
+  const o = sequenzVon(id)?.onenote; if (!o || o.app) return false;
+  const neu = { ...o };
+  await ladeOneNoteLinks(neu, "sections");
+  const q = sequenzVon(id);
+  if (q?.onenote?.id !== neu.id || (neu.app === o.app && neu.url === o.url)) return false;
+  q.onenote = neu; speichern(); return true;
+}
+function abschnittHtml(o) {
+  if (!o) return "";
+  const web = /^https:/i.test(o.url || "") ? o.url : "", adresse = oneNoteAdresse(o);
+  const inhalt = `<span aria-hidden="true">📓</span><span class="sqontext"><b>${esc(o.title)}</b><span>${adresse ? "In OneNote öffnen" : "Zum Öffnen bitte einmal mit Microsoft anmelden"}</span></span>`;
+  return (adresse ? `<a class="sqon" ${oneNoteZiel(o)}>${inhalt}<span class="spfeil" aria-hidden="true">›</span></a>` : `<div class="sqon">${inhalt}</div>`)
+    + (web && oneNoteAppUrl(o.app) ? `<a class="sqonweb" href="${esc(web)}" target="_blank" rel="noopener">Stattdessen im Browser öffnen</a>` : "");
 }
 
 // ---------- Verschieben ----------
@@ -186,6 +229,7 @@ function renderSequenzNeu(el, k) {
       <h3 style="margin-top:0">Neue Sequenz</h3>
       <label for="qTitel">Titel</label><input id="qTitel" placeholder="z. B. Was ist Glück?">
       <label for="qSp">Lehrplan-Schwerpunkt</label><select id="qSp">${spAuswahl(k, "")}</select>
+      ${abschnittFeld(null)}
       <div class="qzwei"><div><label for="qAb">Beginn</label><select id="qAb">${frei.map((s, i) => `<option value="${i}">${terminText(s)}</option>`).join("")}</select></div>
       <div><label for="qAnz">Anzahl Termine</label><input id="qAnz" type="number" inputmode="numeric" min="1" value="${Math.min(6, frei.length)}"></div></div>
       <div class="hinweis" id="qInfo" style="margin-top:8px"></div>
@@ -216,13 +260,14 @@ function renderSequenzNeu(el, k) {
       };
     });
   };
-  zeichnen();
+  zeichnen(); abschnitteLaden(el);
   $("#qAb", el).onchange = zeichnen; $("#qAnz", el).oninput = zeichnen;
   $("#qOk", el).onclick = () => {
     const w = auswahl(), sp = $("#qSp", el).value, titel = $("#qTitel", el).value.trim() || (sp ? spThema(k, sp) : "");
     if (!titel) return toast("Bitte einen Titel eingeben oder einen Schwerpunkt wählen.");
     if (!w.length) return toast("Bitte mindestens einen Termin angeben.");
-    const q = { id: uid(), klasseId: k.id, titel, sp };
+    const q = { id: uid(), klasseId: k.id, titel, sp }, ab = abschnittGewaehlt(el);
+    if (ab) q.onenote = ab;
     sequenzen().push(q);
     w.forEach((s, i) => inhaltSetzen(s, sequenzInhalt(q, (themen[i] || "").trim())));
     speichern();
@@ -245,12 +290,14 @@ function renderSequenz(el, k, q) {
   el.innerHTML = `
     <h2 class="sqtitel">${esc(q.titel)}</h2>
     <div class="hinweis" style="margin-bottom:16px">${thema ? "Lehrplan: " + esc(thema) + " · " : ""}${st.filter(istGehalten).length} von ${st.length} gehalten</div>
+    <div id="sqOn">${abschnittHtml(q.onenote)}</div>
     <ul class="ksliste">${st.map((s) => `<li><button class="kszeile ${s.info.ausfall ? "ausfall" : ""}" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
       <span class="ksdatum">${terminText(s)}</span>
       <span class="ksthema ${s.info.thema ? "" : "ohne"}">${esc(s.info.thema || "ohne Thema")}</span>
       ${s.info.ausfall ? `<span class="ksha">Ausfall</span>` : s === naechste ? `<span class="ksha">als Nächstes</span>` : istGehalten(s) ? `<span class="ksha" aria-label="gehalten">✓</span>` : s.info.fest ? `<span class="ksha">fest</span>` : ""}
     </button></li>`).join("") || `<li class="hinweis ksleer">Keine Termine.</li>`}</ul>
     <div class="klfuss"><button class="klein" id="sqEdit">Sequenz bearbeiten</button></div>`;
+  abschnittLinks(q.id).then(() => { const f = $("#sqOn", el); if (f && ansicht.seqId === q.id) f.innerHTML = abschnittHtml(sequenzVon(q.id)?.onenote); });
   $("#sqEdit", el).onclick = () => { ansicht.seqEdit = true; neuZeichnen(k); scrollTo(0, 0); };
   el.querySelectorAll("[data-stunde]").forEach((b) => (b.onclick = () => {
     ansicht.kalSeite = { stunde: b.dataset.stunde, datum: b.dataset.datum }; ansicht.kalRueck = k.id; ansicht.kalRueckTab = "planung";
@@ -264,6 +311,7 @@ function renderSequenzBearbeiten(el, k, q) {
   el.innerHTML = `<div class="karte">
       <label for="qTitel" style="margin-top:0">Titel</label><input id="qTitel" value="${esc(q.titel)}">
       <label for="qSp">Lehrplan-Schwerpunkt</label><select id="qSp">${spAuswahl(k, q.sp)}</select>
+      ${abschnittFeld(q.onenote)}
     </div>
     <div class="ksueber">Themen</div>
     <ul class="ksliste">${st.map((s, i) => `<li class="qzeile"><span class="ksdatum">${terminText(s)}${s.info.ausfall ? "<small>Ausfall</small>" : ""}</span>
@@ -281,6 +329,12 @@ function renderSequenzBearbeiten(el, k, q) {
       inhaltSetzen(s, i);
     });
     speichern();
+  };
+  abschnitteLaden(el);
+  $("#qOn", el).onchange = () => {
+    const ab = abschnittGewaehlt(el);
+    if (ab) q.onenote = ab; else delete q.onenote;
+    speichern(); abschnittLinks(q.id);
   };
   el.querySelectorAll("[data-n]").forEach((f) => (f.onchange = () => {
     const s = st[f.dataset.n], i = inhaltVon(s.info), t = f.value.trim();

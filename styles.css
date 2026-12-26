@@ -725,3 +725,10 @@ input[type=checkbox] { accent-color: var(--haupt); }
 .qweg { flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--nebentext); }
 .toastknopf { display: block; margin: 8px auto 0; background: transparent; color: inherit; border: 1px solid currentColor; }
 .dseq { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-top: 16px; padding: 8px 16px; border-radius: var(--radius); background: var(--weich); color: var(--text); font-size: 14px; }
+.sqon { display: flex; align-items: center; gap: 16px; padding: 16px; margin-bottom: 16px; border-radius: var(--radius); background: var(--weich); color: var(--text); text-decoration: none; }
+.sqontext { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sqontext b, .sqontext span { display: block; }
+.sqontext span { font-size: 14px; }
+.sqon .spfeil { font-size: 22px; }
+.sqonweb { display: inline-block; margin: -8px 0 16px; padding: 4px 16px; font-size: 14px; color: var(--aktiv-text); }
+.dseq a { color: var(--aktiv-text); font-weight: 600; }

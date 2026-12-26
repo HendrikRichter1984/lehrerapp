@@ -57,6 +57,8 @@ Hinweis: Im Repository liegen nur die Programmdateien. Deine Daten, Schlüssel u
 - **Klasse bearbeiten** und **Stundenplan bearbeiten** stehen in der Klasse unter *Stunden* ganz unten.
 - **Planung (in der Klasse):** *+ Neue Sequenz* legt eine Reihe auf die nächsten freien Termine. Mehrere Themen lassen sich
   untereinander einfügen, je Zeile eins.
+- **OneNote-Abschnitt einer Sequenz:** beim Anlegen oder unter *Sequenz bearbeiten* auswählen. Danach öffnet ein Tipp den Abschnitt
+  in OneNote, und seine Seiten stehen in den Stunden der Sequenz als Entwurf zur Auswahl.
 - **Ausfall:** Stunde öffnen → *Stunde fällt aus* → *Speichern*. Das Thema und alle folgenden rücken nach.
   Feste Termine (z. B. Klassenarbeiten) bleiben stehen, die nächste leere Stunde fängt die Verschiebung auf.
 - In der Klasse erscheinen deine OneNote-Seiten. **KI-Zuordnung** → Vorschlag prüfen,

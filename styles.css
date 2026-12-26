@@ -280,7 +280,7 @@ details.lpband > summary .hinweis { margin-left: auto; }
 .hinweis.klein { font-size: 12px; }
 /* Monatsansicht: Termintitel im Tagesfeld */
 .kmt { display: block; width: 100%; max-width: 100%; font-size: 12px; line-height: 1.35; padding: 0 8px; border-radius: var(--radius); margin-top: 4px; text-align: left;
-  background: var(--bg); color: var(--text); border-left: 2px solid var(--nebentext); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  background: var(--bg); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kmt i { font-style: normal; font-size: 11px; }
 .kmehr { display: block; font-size: 11px; color: var(--nebentext); margin-top: 0; padding-left: 8px; }
 @media (max-width: 600px) {

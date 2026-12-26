@@ -629,3 +629,32 @@ details.lpband > .lpbinhalt { display: none; }
 .lpkgruppe li, .lpwissen li { padding: 4px 0; line-height: 1.45; }
 .lpwissen { background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; padding: 10px 14px 10px 32px; }
 .lppflicht { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--gelb-hell); color: var(--gelb); white-space: nowrap; }
+
+/* v1.1.0: Oberstufe als Wochenraster, Mo–Fr nebeneinander */
+body.osbreit main { max-width: 1500px; }
+.oswoche { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.oswoche .ostag { margin: 0; display: flex; flex-direction: column; min-width: 0; }
+.ostag > .ostagkopf { display: flex; padding: 10px 12px; gap: 4px 8px; }
+.oswoche .osinhalt { flex: 1; }
+.oswoche .osber { padding: 6px 10px 8px; }
+.oswoche .osoutlook { flex-direction: column; gap: 0; overflow-wrap: anywhere; }
+.oswoche .osstunde { overflow-wrap: anywhere; }
+.oswoche .osneuleiste { flex-wrap: wrap; }
+.oswoche .osneuleiste button { flex: 1 1 40%; }
+.oswoche .tdaktion { flex-wrap: wrap; }
+.oswoche.schmal { gap: 3px; margin: 0 -10px; }
+.osspalte { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 3px; min-width: 0; min-height: 150px; padding: 0 3px 6px; border-radius: 9px; text-align: left; overflow: hidden; }
+.osspkopf { display: flex; flex-direction: column; align-items: center; margin: 0 -3px 2px; padding: 5px 0 4px; font-size: 11px; line-height: 1.25; color: var(--grau); }
+.osspkopf b { font-size: 14px; color: var(--text); }
+.osspalte.heute .osspkopf b { color: var(--blau); }
+.osspalte.gewaehlt { border-color: var(--blau); box-shadow: 0 0 0 1px var(--blau); }
+.osspalte.f-ferien .osspkopf { background: var(--ferien-bg); }
+.osspalte.f-feiertag .osspkopf { background: var(--feiertag-bg); }
+.osspalte.f-schulfrei .osspkopf { background: var(--schulfrei-bg); }
+.osspfrei { font-size: 10px; line-height: 1.2; color: var(--grau); text-align: center; overflow-wrap: anywhere; hyphens: auto; }
+.oschip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; flex: none; border-left: 3px solid var(--osf); padding: 1px 0 1px 4px; font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+.oschip small { display: block; font-size: 10px; color: var(--grau); }
+.oschip.weg { text-decoration: line-through; color: var(--grau); }
+.osdetail { margin-top: 12px; }
+.oswoche .ostagname { flex-wrap: wrap; gap: 0 8px; min-width: 0; }
+@media (max-width: 1000px) { .oswoche .ostagname b { font-size: 15px; } .oswoche .ostagname span { font-size: 12px; } }

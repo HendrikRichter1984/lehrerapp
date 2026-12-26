@@ -45,7 +45,8 @@ function renderStart(v) {
   const heute = new Date();
   const frei = typeof freiGrund === "function" ? freiGrund(dISO(heute)) : null;
   const kalInfo = frei || "";
-  const kachel = (tab, titel, info, extra = "") => `<button class="kachel ${extra}" data-ziel="${tab}">${symbol(tab)}<span class="ktname">${titel}</span>${extra === "zweizeilig" ? "" : `<span class="ktinfo">${info ? esc(info) : "&nbsp;"}</span>`}</button>`;
+  const farbe = { unterricht: "voll", kalender: "kf-blau", oberstufe: "kf-orange", klassen: "kf-gruen", todo: "kf-rosa", lehrplan: "kf-violett" };
+  const kachel = (tab, titel, info, extra = "") => `<button class="kachel ${extra} ${farbe[tab] || ""}" data-ziel="${tab}">${symbol(tab)}<span class="ktname">${titel}</span>${extra === "zweizeilig" ? "" : `<span class="ktinfo">${info ? esc(info) : "&nbsp;"}</span>`}</button>`;
   v.innerHTML = `
     <div class="kacheln">
       ${kachel("unterricht", "Aktueller Unterricht", "", "zweizeilig")}

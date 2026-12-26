@@ -11,6 +11,7 @@
   --f-haupt: #2B4C7E;
   --f-akzent: #F2B441;
   --f-fehler: #B3372B;
+  --f-graublau: #CDD7E4;   /* nur Kalenderhintergrund */
 
   /* Klassen (Fläche / Schrift) */
   --k-blau: #DCEBFA;    --k-blau-text: #174A7C;
@@ -32,6 +33,7 @@
   --weich: var(--k-blau);           /* ruhige Hervorhebung */
   --rand: var(--k-blau);            /* feine Trennlinien */
   --meldung: var(--f-text);
+  --kal-grund: var(--f-graublau);
 
   /* To-Do-Kategorien: dieselben fünf Farben als Punkt, Linie und Schrift */
   --kat-blau: var(--k-blau-text); --kat-gruen: var(--k-gruen-text); --kat-orange: var(--k-orange-text); --kat-violett: var(--k-violett-text); --kat-rosa: var(--k-rosa-text);
@@ -41,12 +43,12 @@
 /* Verwendung (dunkel): dieselbe Palette, nur anders verteilt */
 html[data-design="dunkel"] {
   --bg: var(--f-text); --karte: var(--f-text); --text: var(--f-grund); --nebentext: var(--k-blau);
-  --aktiv-text: var(--k-blau); --fehler-text: var(--k-rosa); --weich: var(--f-haupt); --rand: var(--f-nebentext); --meldung: var(--f-haupt);
+  --aktiv-text: var(--k-blau); --fehler-text: var(--k-rosa); --weich: var(--f-haupt); --rand: var(--f-nebentext); --meldung: var(--f-haupt); --kal-grund: var(--f-haupt);
   --kat-blau: var(--k-blau); --kat-gruen: var(--k-gruen); --kat-orange: var(--k-orange); --kat-violett: var(--k-violett); --kat-rosa: var(--k-rosa);
 }
 @media (prefers-color-scheme: dark) { html:not([data-design]) {
   --bg: var(--f-text); --karte: var(--f-text); --text: var(--f-grund); --nebentext: var(--k-blau);
-  --aktiv-text: var(--k-blau); --fehler-text: var(--k-rosa); --weich: var(--f-haupt); --rand: var(--f-nebentext); --meldung: var(--f-haupt);
+  --aktiv-text: var(--k-blau); --fehler-text: var(--k-rosa); --weich: var(--f-haupt); --rand: var(--f-nebentext); --meldung: var(--f-haupt); --kal-grund: var(--f-haupt);
   --kat-blau: var(--k-blau); --kat-gruen: var(--k-gruen); --kat-orange: var(--k-orange); --kat-violett: var(--k-violett); --kat-rosa: var(--k-rosa);
 } }
 
@@ -758,11 +760,6 @@ details.utag:not([open]) > summary { border-bottom: 0; }
   .kmonat:not(.ohnewe) .beides .kmstd { display: none; }
 }
 
-/* v1.5.4: Kalender auf der Hauptfarbe der Kopfleiste, die Tagesfelder heben sich hell davon ab */
-body:has(#kInhaltKal) { background: var(--haupt); }
-body:has(#kInhaltKal) :is(.kalkopf, .kmonat.kopf) { background: var(--haupt); }
-body:has(#kInhaltKal) :is(.kaltitel, .kmkopf, #kStatus) { color: var(--auf-haupt); }
+/* Kalender: eigener Hintergrund, die Tagesfelder heben sich davon ab */
+body:has(#kInhaltKal), body:has(#kInhaltKal) :is(.kalkopf, .kmonat.kopf) { background: var(--kal-grund); }
 body:has(#kInhaltKal) .kmtag.anders { background: var(--bg); }
-/* Heute behält den blauen Rahmen. Im hellen Design sitzt er innen im Feld, weil er außen auf dem Blau unsichtbar wäre */
-html[data-design="hell"] body:has(#kInhaltKal) :is(.kmtag, .ktag).heute { border-color: var(--rand); box-shadow: none; outline: 2px solid var(--aktiv-text); outline-offset: -4px; }
-@media not all and (prefers-color-scheme: dark) { html:not([data-design]) body:has(#kInhaltKal) :is(.kmtag, .ktag).heute { border-color: var(--rand); box-shadow: none; outline: 2px solid var(--aktiv-text); outline-offset: -4px; } }

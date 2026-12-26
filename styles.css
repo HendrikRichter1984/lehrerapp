@@ -763,6 +763,6 @@ body:has(#kInhaltKal) { background: var(--haupt); }
 body:has(#kInhaltKal) :is(.kalkopf, .kmonat.kopf) { background: var(--haupt); }
 body:has(#kInhaltKal) :is(.kaltitel, .kmkopf, #kStatus) { color: var(--auf-haupt); }
 body:has(#kInhaltKal) .kmtag.anders { background: var(--bg); }
-/* Heute: gefülltes Datum statt Rahmen, denn ein Rand in der Hauptfarbe ließe das Feld kleiner wirken */
-body:has(#kInhaltKal) :is(.kmtag, .ktag).heute { box-shadow: none; border-color: var(--rand); }
-:is(.kmtag.heute .kmnr, .ktag.heute .ktagkopf > :first-child) { padding: 0 6px; border-radius: var(--radius); background: var(--aktiv-text); color: var(--bg); }
+/* Heute behält den blauen Rahmen. Im hellen Design sitzt er innen im Feld, weil er außen auf dem Blau unsichtbar wäre */
+html[data-design="hell"] body:has(#kInhaltKal) :is(.kmtag, .ktag).heute { border-color: var(--rand); box-shadow: none; outline: 2px solid var(--aktiv-text); outline-offset: -4px; }
+@media not all and (prefers-color-scheme: dark) { html:not([data-design]) body:has(#kInhaltKal) :is(.kmtag, .ktag).heute { border-color: var(--rand); box-shadow: none; outline: 2px solid var(--aktiv-text); outline-offset: -4px; } }

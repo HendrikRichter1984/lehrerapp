@@ -12,6 +12,7 @@
   --f-akzent: #F2B441;
   --f-fehler: #B3372B;
   --f-graublau: #CDD7E4;   /* nur Kalenderhintergrund */
+  --f-hellgelb: #FBE89C;   /* nur freie Tage im Kalender */
 
   /* Klassen (Fläche / Schrift) */
   --k-blau: #DCEBFA;    --k-blau-text: #174A7C;
@@ -34,6 +35,7 @@
   --rand: var(--k-blau);            /* feine Trennlinien */
   --meldung: var(--f-text);
   --kal-grund: var(--f-graublau);
+  --heute-rahmen: var(--aktiv-text);
 
   /* To-Do-Kategorien: dieselben fünf Farben als Punkt, Linie und Schrift */
   --kat-blau: var(--k-blau-text); --kat-gruen: var(--k-gruen-text); --kat-orange: var(--k-orange-text); --kat-violett: var(--k-violett-text); --kat-rosa: var(--k-rosa-text);
@@ -763,3 +765,11 @@ details.utag:not([open]) > summary { border-bottom: 0; }
 /* Kalender: eigener Hintergrund, die Tagesfelder heben sich davon ab */
 body:has(#kInhaltKal), body:has(#kInhaltKal) :is(.kalkopf, .kmonat.kopf) { background: var(--kal-grund); }
 body:has(#kInhaltKal) .kmtag.anders { background: var(--bg); }
+
+/* v1.5.8: Ferien, Feiertage und schulfreie Tage als gelbe Felder. Schrift und Marken nutzen darauf auch im dunklen Design die hellen Werte */
+:is(.ktag, .kmtag):is(.f-ferien, .f-feiertag, .f-schulfrei) {
+  --bg: var(--f-grund); --karte: var(--f-weiss); --text: var(--f-text); --nebentext: var(--f-nebentext); --aktiv-text: var(--f-haupt); --weich: var(--k-blau); --rand: var(--k-blau);
+  background: var(--f-hellgelb); color: var(--text);
+}
+:is(.ktag, .kmtag).heute.frei { border-color: var(--heute-rahmen); box-shadow: 0 0 0 1px var(--heute-rahmen); }
+.lg:is(.f-ferien, .f-feiertag, .f-schulfrei) { background: var(--f-hellgelb); }

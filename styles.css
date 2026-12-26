@@ -15,6 +15,18 @@
   --f-hellgelb: #FBE89C;   /* nur freie Tage im Kalender */
 
   /* Klassen (Fläche / Schrift) */
+  /* Klassenfarben: Ethik in Blautönen, Sport in Rottönen */
+  --k-b1: #DCEBFA; --k-b1-text: #174A7C;
+  --k-b2: #B5DBF6; --k-b2-text: #0F4168;
+  --k-b3: #BFD0F6; --k-b3-text: #21397F;
+  --k-b4: #92BFEA; --k-b4-text: #0A2C52;
+  --k-b5: #B1C3D9; --k-b5-text: #1F3B5C;
+  --k-r1: #FCE0DE; --k-r1-text: #7D1F1F;
+  --k-r2: #F9BFB5; --k-r2-text: #701C0E;
+  --k-r3: #F8C5CD; --k-r3-text: #7A162E;
+  --k-r4: #F09C96; --k-r4-text: #520D0D;
+  --k-r5: #DFBABA; --k-r5-text: #5C2026;
+  /* Kategorien und Startseite */
   --k-blau: #DCEBFA;    --k-blau-text: #174A7C;
   --k-gruen: #E2F0DC;   --k-gruen-text: #2F5A1E;
   --k-orange: #FBE9D2;  --k-orange-text: #7A4508;
@@ -60,6 +72,16 @@ html[data-design="dunkel"] {
 .kf-orange { --kl-flaeche: var(--k-orange); --kl-schrift: var(--k-orange-text); }
 .kf-violett { --kl-flaeche: var(--k-violett); --kl-schrift: var(--k-violett-text); }
 .kf-rosa { --kl-flaeche: var(--k-rosa); --kl-schrift: var(--k-rosa-text); }
+.kf-b1 { --kl-flaeche: var(--k-b1); --kl-schrift: var(--k-b1-text); }
+.kf-b2 { --kl-flaeche: var(--k-b2); --kl-schrift: var(--k-b2-text); }
+.kf-b3 { --kl-flaeche: var(--k-b3); --kl-schrift: var(--k-b3-text); }
+.kf-b4 { --kl-flaeche: var(--k-b4); --kl-schrift: var(--k-b4-text); }
+.kf-b5 { --kl-flaeche: var(--k-b5); --kl-schrift: var(--k-b5-text); }
+.kf-r1 { --kl-flaeche: var(--k-r1); --kl-schrift: var(--k-r1-text); }
+.kf-r2 { --kl-flaeche: var(--k-r2); --kl-schrift: var(--k-r2-text); }
+.kf-r3 { --kl-flaeche: var(--k-r3); --kl-schrift: var(--k-r3-text); }
+.kf-r4 { --kl-flaeche: var(--k-r4); --kl-schrift: var(--k-r4-text); }
+.kf-r5 { --kl-flaeche: var(--k-r5); --kl-schrift: var(--k-r5-text); }
 .klchip { display: inline-block; padding: 0 8px; border-radius: var(--radius); font-weight: 600; background: var(--kl-flaeche, var(--weich)); color: var(--kl-schrift, var(--text)); }
 
 * { box-sizing: border-box; }

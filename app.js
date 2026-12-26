@@ -342,12 +342,14 @@ async function klassenFormular(el, klasse = null) {
   el.innerHTML = `<div class="karte">
     <h3>${klasse ? "Klasse bearbeiten" : "Neue Klasse"}</h3>
     <label>Name</label><input id="fName" placeholder="z. B. 6b" value="${esc(k.name)}">
+    <label for="fFach">Fach</label>
+    <select id="fFach">${Object.entries(FAECHER).map(([id, f]) => `<option value="${id}" ${id === fachVon(k) ? "selected" : ""}>${f.name}</option>`).join("")}</select>
     <label>Zweig</label>
     <select id="fZweig"><option value="sek">Sekundarschulzweig</option><option value="gym">Gymnasialzweig</option></select>
     <label>Schuljahrgang</label>
     <select id="fJg">${[5, 6, 7, 8, 9, 10, 11, 12].map((j) => `<option ${j == k.jahrgang ? "selected" : ""}>${j}</option>`).join("")}</select>
     <label>Schuljahr</label><input id="fSj" value="${esc(k.schuljahr)}">
-    ${farbwahlHtml(k)}
+    <div id="fFarbBox">${farbwahlHtml(k)}</div>
     <label>OneNote-Abschnitt (Stundenentwürfe dieser Klasse)</label>
     <select id="fOn"><option value="">– später verknüpfen –</option></select>
     <div class="hinweis" id="fOnHinweis"></div>
@@ -357,6 +359,7 @@ async function klassenFormular(el, klasse = null) {
       ${klasse ? `<button class="gefahr" id="fLoeschen">Klasse löschen</button>` : ""}
     </div></div>`;
   $("#fZweig", el).value = k.zweig;
+  $("#fFach", el).onchange = (e) => ($("#fFarbBox", el).innerHTML = farbwahlHtml(k, e.target.value));
   const sel = $("#fOn", el);
   if (k.onenoteSection) sel.innerHTML += `<option value="${esc(k.onenoteSection.id)}" selected>${esc(k.onenoteSection.label)}</option>`;
   $("#fAbbrechen", el).onclick = () => (el.innerHTML = klasse ? "" : "", render());
@@ -365,7 +368,7 @@ async function klassenFormular(el, klasse = null) {
     if (!name) return toast("Bitte einen Namen eingeben.");
     const opt = sel.selectedOptions[0];
     const neu = {
-      ...k, id: k.id || uid(), name, zweig: $("#fZweig", el).value, jahrgang: Number($("#fJg", el).value), farbe: $("[name=fFarbe]:checked", el)?.value || k.farbe,
+      ...k, id: k.id || uid(), name, fach: $("#fFach", el).value, zweig: $("#fZweig", el).value, jahrgang: Number($("#fJg", el).value), farbe: $("[name=fFarbe]:checked", el)?.value || k.farbe,
       schuljahr: $("#fSj", el).value.trim(), onenoteSection: sel.value ? { id: sel.value, label: opt.textContent } : null
     };
     const i = daten.klassen.findIndex((x) => x.id === neu.id);

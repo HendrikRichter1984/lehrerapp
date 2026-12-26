@@ -724,3 +724,4 @@ input[type=checkbox] { accent-color: var(--haupt); }
 .qzeile input { flex: 1; min-width: 0; }
 .qweg { flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--nebentext); }
 .toastknopf { display: block; margin: 8px auto 0; background: transparent; color: inherit; border: 1px solid currentColor; }
+.dseq { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-top: 16px; padding: 8px 16px; border-radius: var(--radius); background: var(--weich); color: var(--text); font-size: 14px; }

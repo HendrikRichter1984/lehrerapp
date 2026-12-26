@@ -105,7 +105,7 @@ function renderUnterricht(v) {
       ${st.length ? `<ul class="uliste">${st.map((s) => `<li><button class="uzeile ${s.info.ausfall ? "ausfall" : ""}" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
           <span class="unr">${esc(String(s.nr || s.von))}.</span>
           <span class="uklasse">${stundenChip(s)}</span>
-          <span class="uthema">${s.info.ausfall ? "Ausfall" : s.info.thema ? esc(s.info.thema) : "–"}</span>
+          <span class="uthema">${s.info.ausfall ? "Ausfall" : esc(stundenThema(s)) || "–"}</span>
           ${s.info.ha ? `<span class="ksha">HA</span>` : ""}
         </button></li>`).join("")}</ul>` : fi ? "" : `<div class="hinweis uleer">kein Unterricht</div>`}
       ${typeof todosAm === "function" && todosAm(iso).length ? `<ul class="uliste">${todosAm(iso).map((t) => `<li>${todoKalHtml(t, "uzeile")}</li>`).join("")}</ul>` : ""}

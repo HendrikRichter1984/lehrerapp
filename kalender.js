@@ -220,7 +220,7 @@ function lehrplanAbgleichen(s) {
   const onenoteZaehlt = info.onenote && daten.zuordnungen[info.onenote.id]?.bestaetigt;
   if (!s.klasseId || !info.sp || info.ausfall || onenoteZaehlt) { delete daten.zuordnungen[zid]; return; }
   daten.zuordnungen[zid] = {
-    klasseId: s.klasseId, titel: info.thema || "Unterrichtsstunde", datum: ausISO(s.datum).toISOString(),
+    klasseId: s.klasseId, titel: info.thema || sequenzVon(info.seq)?.titel || "Unterrichtsstunde", datum: ausISO(s.datum).toISOString(),
     quelle: "kalender", schwerpunkte: [{ id: info.sp, status: info.spStatus || "behandelt", anteil: 100 }],
     kompetenzen: [], wissen: [], kompetenzbereiche: [], dauer: stundenGewicht(s), bestaetigt: true
   };
@@ -469,7 +469,7 @@ function stundeHtml(s) {
   return `<button class="kev u ${klassenFarbKlasse(kl)} ${i.ausfall ? "ausfall" : ""}" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
     <span class="kzeit">${s.nr ? esc(s.nr) + ". · " : ""}${esc(s.von)}${s.bis ? "–" + esc(s.bis) : ""}</span>
     <span class="ktitel">${esc(stundenName(s))}${kl ? ` <span class="badge ${kl.zweig}">${kl.zweig === "sek" ? "Sek" : "Gym"}</span>` : ""}${s.raum ? ` <span class="hinweis">${esc(s.raum)}</span>` : ""}${art}${i.ausfall ? ` <span class="badge rot">Ausfall</span>` : ""}</span>
-    <span class="kthema">${i.thema ? esc(i.thema) : `<i>noch kein Inhalt</i>`} ${symbole}</span>
+    <span class="kthema">${esc(stundenThema(s)) || `<i>noch kein Inhalt</i>`} ${symbole}</span>
   </button>`;
 }
 function terminHtml(e) {
@@ -512,7 +512,7 @@ function monatsZelle(x, ev, monat) {
   const iso = dISO(x), fi = freiInfo(iso), frei = fi && fi.name;
   const st = k.anzeigen.unterricht ? stundenAm(x).filter((s) => !s.info.ausfall) : [];
   const te = termineAm(ev, x);
-  const offen = st.filter((s) => !s.info.thema).length;
+  const offen = st.filter((s) => !stundenThema(s)).length;
   // Fortlaufend: kleine Lücke entlang der Monatsgrenze (oben bei den ersten 7 Tagen, links am 1.)
   const grenze = monat == null ? `${x.getDate() <= 7 ? " mgo" : ""}${x.getDate() === 1 && wochentag(x) !== 1 ? " mgl" : ""}` : "";
   const monatKlasse = (monat == null ? (x.getMonth() % 2 ? "mung" : "") : (x.getMonth() !== monat ? "anders" : "")) + grenze;
@@ -692,6 +692,7 @@ async function renderStundeDetail(v, key, datumIso) {
     <div class="zeile zwischen"><button class="klein" id="dZurueck">← ${ansicht.kalRueck === "__unterricht" ? "Aktueller Unterricht" : ansicht.kalRueck ? "Klasse" : "Kalender"}</button></div>
     <h2>${kl ? klassenChip(kl) : esc(stundenName(s))}${kl ? ` <span class="badge ${kl.zweig}">${kl.zweig === "sek" ? "Sek" : "Gym"}</span>` : ""}</h2>
     <div class="hinweis">${TAGE_LANG[wochentag(d) - 1]}, ${langDatum(d)} · ${s.nr ? esc(s.nr) + ". Stunde · " : ""}${esc(s.von)}${s.bis ? "–" + esc(s.bis) : ""}${s.raum ? " · Raum " + esc(s.raum) : ""}</div>
+    ${sequenzVon(i.seq) ? `<div class="dseq"><span>Sequenz</span><b>${esc(sequenzVon(i.seq).titel)}</b><span>${esc(sequenzPlatz(s))}</span></div>` : ""}
     <div class="karte" style="margin-top:16px">
       <label>Thema der Stunde</label><input id="dThema" value="${esc(i.thema || "")}" placeholder="z. B. Was ist Glück?">
       <label>Notizen / Ablauf</label><textarea id="dNotiz" style="min-height:110px">${esc(i.notizen || "")}</textarea>
@@ -1052,12 +1053,12 @@ function renderKlassenStunden(el, k) {
   const vergangen = alle.filter((s) => s.datum <= heuteIso).reverse();
   const kommend = alle.filter((s) => s.datum > heuteIso).slice(0, 5);
   const gehalten = vergangen.filter((s) => !s.info.ausfall);
-  const ohne = gehalten.filter((s) => !s.info.thema).reduce((n, x) => n + stundenGewicht(x), 0);
+  const ohne = gehalten.filter((s) => !stundenThema(s)).reduce((n, x) => n + stundenGewicht(x), 0);
   const zeile = (s) => {
     const d = ausISO(s.datum), i = s.info;
     return `<li><button class="kszeile ${i.ausfall ? "ausfall" : ""}" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
       <span class="ksdatum">${TAGE[wochentag(d) - 1]} ${kurzDatum(d)}</span>
-      <span class="ksthema ${i.thema ? "" : "ohne"}">${i.ausfall ? "Ausfall" : i.thema ? esc(i.thema) : "–"}</span>
+      <span class="ksthema ${i.thema ? "" : "ohne"}">${i.ausfall ? "Ausfall" : esc(stundenThema(s)) || "–"}</span>
       ${i.ha ? `<span class="ksha" title="${esc(i.ha)}">HA</span>` : ""}
     </button></li>`;
   };

@@ -24,6 +24,25 @@ function inhaltSetzen(s, inhalt) {
   lehrplanAbgleichen(s);
 }
 
+// ---------- Anzeige in Stunden, Wochenansicht und Kalender ----------
+// Platz in der Sequenz („2 von 5“); ausgefallene Stunden zählen nicht mit
+const _platz = { stand: null, je: {} };
+function sequenzPlatz(s) {
+  const k = klasseVon(s.klasseId), id = s.info.seq;
+  if (!k || !id || s.info.ausfall) return "";
+  if (_platz.stand !== daten.geaendert) { _platz.stand = daten.geaendert; _platz.je = {}; }
+  const je = (_platz.je[k.id] = _platz.je[k.id] || sequenzStunden(k));
+  const liste = (je[id] || []).filter((x) => !x.info.ausfall), n = terminFinden(liste, s.key);
+  return n < 0 ? "" : `${n + 1} von ${liste.length}`;
+}
+// Eigenes Thema der Stunde, sonst die Sequenz, zu der sie gehört
+function stundenThema(s) {
+  if (s.info.thema) return s.info.thema;
+  const q = sequenzVon(s.info.seq); if (!q) return "";
+  const platz = sequenzPlatz(s);
+  return q.titel + (platz ? ` (${platz})` : "");
+}
+
 // ---------- Verschieben ----------
 // umzuege = [[von, nach], …]: Inhalte und zugehörige Aufgaben wandern gemeinsam
 function umziehen(umzuege) {

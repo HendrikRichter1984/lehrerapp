@@ -3,7 +3,7 @@
 // Je Tag (Mo–Fr): Termine · Unterricht (aus dem Stundenplan) + Sitzungen · Aufgaben Oberstufe (mit To Do verbunden) · Privat
 "use strict";
 
-const APP_VERSION_V10 = "1.4.0";
+const APP_VERSION_V10 = "1.4.1";
 // Outlook-Termine der angezeigten Woche (werden nachgeladen)
 const OS_OUTLOOK = { woche: null, ev: null, status: "" };
 SYMBOL.oberstufe = '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c1.5 1.4 3.5 2.1 5.5 2.1s4-.7 5.5-2.1v-4.2"/><path d="M21.5 9.5v5"/>';
@@ -68,7 +68,7 @@ function renderOberstufe(v) {
   const tagHtml = (d) => {
     const iso = dISO(d), fi = freiInfo(iso);
     const st = daten.kalender ? stundenAm(d) : [];
-    const unterricht = st.map((s) => `<li class="osstunde ${s.info.ausfall ? "ausfall" : ""}"><span>${esc(String(s.nr || s.von))}.</span> ${stundenChip(s)}${s.info.thema ? ` <i>${esc(s.info.thema)}</i>` : ""}</li>`).join("")
+    const unterricht = st.map((s) => `<li class="osstunde ${s.info.ausfall ? "ausfall" : ""}"><span>${esc(String(s.nr || s.von))}.</span> ${stundenChip(s)}${stundenThema(s) ? ` <i>${esc(stundenThema(s))}</i>` : ""}</li>`).join("")
       + (o.sitzungen[iso] || []).map((e) => textZeile("unterricht", iso, e)).join("");
     const ev = OS_OUTLOOK.woche === dISO(basis) && OS_OUTLOOK.ev ? termineAm(OS_OUTLOOK.ev, d) : [];
     return `<article class="ostag ${iso === heuteIso ? "heute" : ""} ${fi ? "frei f-" + fi.typ : ""}">

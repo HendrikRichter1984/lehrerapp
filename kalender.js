@@ -105,6 +105,18 @@ function freiInfo(iso) {
   if (fe) return { typ: "ferien", name: fe[2] };
   return null;
 }
+// Im Kalender steht der Ferienname nur am ersten (sichtbaren) Ferientag; Feiertage und eigene freie Tage immer
+function nameZeigen(iso, fi) {
+  if (!fi) return false;
+  const wochentagsNur = !kal().anzeigen.wochenende;
+  if (fi.typ !== "ferien") return true;
+  const fe = FERIEN_ST.find(([a, b]) => iso >= a && iso <= b);
+  for (let d = ausISO(fe[0]); dISO(d) <= fe[1]; d = plusTage(d, 1)) {
+    if (wochentagsNur && wochentag(d) > 5) continue;
+    if (freiInfo(dISO(d)).typ === "ferien") return dISO(d) === iso;
+  }
+  return false;
+}
 const KURZ = { Weihnachtsferien: "Weihn.", Herbstferien: "Herbst", Winterferien: "Winter", Osterferien: "Ostern",
   Pfingstferien: "Pfingsten", Sommerferien: "Sommer", "1. Weihnachtstag": "1. Weihn.", "2. Weihnachtstag": "2. Weihn.",
   "Tag der Deutschen Einheit": "Einheit", "Heilige Drei Könige": "Hl. 3 Kön.", "Christi Himmelfahrt": "Himmelf.",
@@ -493,7 +505,7 @@ function tageHtml(von, anzahl, ev, gross) {
       ...(typeof todosAm === "function" ? todosAm(iso).map((t) => ({ s: "~", h: todoKalHtml(t) })) : [])
     ].sort((a, b) => a.s.localeCompare(b.s)).map((x) => x.h).join("");
     return `<div class="ktag ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : we ? "wochenende" : ""}">
-      <div class="ktagkopf"><b>${TAGE[wochentag(d) - 1]} ${kurzDatum(d)}</b>${fi ? `<span class="kfrei">${esc(frei)}</span>` : ""}</div>
+      <div class="ktagkopf"><b>${TAGE[wochentag(d) - 1]} ${kurzDatum(d)}</b>${nameZeigen(iso, fi) ? `<span class="kfrei">${esc(frei)}</span>` : ""}</div>
       ${eintraege || `<div class="hinweis kleer">${ev === undefined ? "" : fi ? "unterrichtsfrei" : "–"}</div>`}
     </div>`;
   }).join("");
@@ -515,8 +527,7 @@ function monatsZelle(x, ev, monat) {
   const offen = st.filter((s) => !stundenThema(s)).length;
   const monatKlasse = monat == null ? (x.getMonth() % 2 ? "mung" : "") : (x.getMonth() !== monat ? "anders" : "");
   const td = typeof todosAm === "function" ? todosAm(iso).length : 0;
-  // Ferien nur am Anfang jeder Woche und jedes Monats benennen
-  const name = fi && wochentag(x) <= 5 && (fi.typ !== "ferien" || !freiInfo(dISO(plusTage(x, -1))) || wochentag(x) === 1 || x.getDate() === 1);
+  const name = nameZeigen(iso, fi) && (fi.typ === "ferien" || wochentag(x) <= 5);
   const nummer = monat == null && x.getDate() === 1 ? `<span class="kmnr manfang">1. ${MONATE[x.getMonth()].slice(0, 3)}</span>` : `<span class="kmnr">${x.getDate()}</span>`;
   return `<button class="kmtag ${monatKlasse} ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : wochentag(x) > 5 ? "wochenende" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
       <span class="kmoben">${nummer}${te.length > MONAT_MAX ? `<span class="kmehr">+${te.length - MONAT_MAX}<span> weitere</span></span>` : ""}</span>

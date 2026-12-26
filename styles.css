@@ -394,11 +394,7 @@ html[data-design="dunkel"] { color-scheme: dark; }
 .kalkopf { position: relative; }
 .endlos .kalkopf { position: sticky; }
 .kalkopf .kmenu { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 10; margin: 0; border-color: var(--nebentext); }
-/* v0.7.2: Monatsgrenzen in der fortlaufenden Ansicht leicht abgesetzt */
 .kmwoche { align-items: start; }
-.kmwoche .kmtag { height: 100%; box-sizing: border-box; }
-.kmwoche .kmtag.mgo { margin-top: 8px; height: calc(100% - 9px); }
-.kmwoche .kmtag.mgl { margin-left: 8px; }
 /* v0.8: Aktueller Unterricht */
 .kachel.breit { width: 100%; height: auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; margin-bottom: 16px; padding: 16px; }
 .kachel.breit > span { flex: 1; min-width: 0; }
@@ -743,3 +739,21 @@ details[open] > summary > .ukurz { visibility: hidden; }
 details[open] > summary > .upfeil { transform: rotate(90deg); }
 details.utag:not([open]) > summary { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .upfeil { transition: none; } }
+
+/* v1.5.3: Monatsansicht – jedes Tagesfeld gleich groß: Datum, Infozeile und genau drei Terminzeilen */
+.kmtag { --kmz: 20px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 20px 18px repeat(3, var(--kmz)); gap: 4px; align-content: start; justify-items: stretch;
+  box-sizing: border-box; width: 100%; min-height: 0; height: calc(20px + 18px + 3 * var(--kmz) + 4 * 4px + 10px); padding: 4px; }
+.kmtag.f-feiertag:not(.heute) { padding: 2px; }
+.kmtag.f-schulfrei:not(.heute) { padding: 3px; }
+.kmoben, .kminfo { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.kmoben .kmehr { margin-left: auto; padding: 0; }
+.kminfo .kmp { flex: none; line-height: 16px; }
+.kminfo .kmp.f { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kmtag .kmt { margin: 0; line-height: var(--kmz); }
+@media (max-width: 600px) {
+  .kmtag { --kmz: 16px; grid-template-rows: 18px 16px repeat(3, var(--kmz)); gap: 2px; height: calc(18px + 16px + 3 * var(--kmz) + 4 * 2px + 10px); }
+  .kminfo { gap: 2px; }
+  .kminfo .kmp { font-size: 10px; padding: 0 2px; line-height: 14px; }
+  .kminfo .kmp.f { padding: 0; text-overflow: clip; }
+  .kmonat:not(.ohnewe) .beides .kmstd { display: none; }
+}

@@ -513,17 +513,15 @@ function monatsZelle(x, ev, monat) {
   const st = k.anzeigen.unterricht ? stundenAm(x).filter((s) => !s.info.ausfall) : [];
   const te = termineAm(ev, x);
   const offen = st.filter((s) => !stundenThema(s)).length;
-  // Fortlaufend: kleine Lücke entlang der Monatsgrenze (oben bei den ersten 7 Tagen, links am 1.)
-  const grenze = monat == null ? `${x.getDate() <= 7 ? " mgo" : ""}${x.getDate() === 1 && wochentag(x) !== 1 ? " mgl" : ""}` : "";
-  const monatKlasse = (monat == null ? (x.getMonth() % 2 ? "mung" : "") : (x.getMonth() !== monat ? "anders" : "")) + grenze;
+  const monatKlasse = monat == null ? (x.getMonth() % 2 ? "mung" : "") : (x.getMonth() !== monat ? "anders" : "");
+  const td = typeof todosAm === "function" ? todosAm(iso).length : 0;
+  // Ferien nur am Anfang jeder Woche und jedes Monats benennen
+  const name = fi && wochentag(x) <= 5 && (fi.typ !== "ferien" || !freiInfo(dISO(plusTage(x, -1))) || wochentag(x) === 1 || x.getDate() === 1);
   const nummer = monat == null && x.getDate() === 1 ? `<span class="kmnr manfang">1. ${MONATE[x.getMonth()].slice(0, 3)}</span>` : `<span class="kmnr">${x.getDate()}</span>`;
   return `<button class="kmtag ${monatKlasse} ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : wochentag(x) > 5 ? "wochenende" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
-      ${nummer}
-      ${typeof todosAm === "function" && todosAm(iso).length ? `<span class="kmp td">☐ ${todosAm(iso).length}</span>` : ""}
-      ${st.length ? `<span class="kmp u" title="${offen ? offen + " ohne Inhalt" : ""}">${st.reduce((n, y) => n + stundenGewicht(y), 0)} Std.</span>` : ""}
+      <span class="kmoben">${nummer}${te.length > MONAT_MAX ? `<span class="kmehr">+${te.length - MONAT_MAX}<span> weitere</span></span>` : ""}</span>
+      <span class="kminfo ${td && st.length ? "beides" : ""}">${td ? `<span class="kmp td">☐ ${td}</span>` : ""}${st.length ? `<span class="kmp u" title="${offen ? offen + " ohne Inhalt" : ""}">${st.reduce((n, y) => n + stundenGewicht(y), 0)}<span class="kmstd"> Std.</span></span>` : ""}${name ? `<span class="kmp f" title="${esc(frei)}">${esc(kurzName(frei))}</span>` : ""}</span>
       ${te.slice(0, MONAT_MAX).map((e) => `<span class="kmt" title="${esc((e.ganztag ? "ganztägig" : e.von + "–" + e.bis) + " · " + e.titel)}">${e.ganztag ? "" : `<i>${esc(e.von)}</i> `}${esc(e.titel)}</span>`).join("")}
-      ${te.length > MONAT_MAX ? `<span class="kmehr">+${te.length - MONAT_MAX}<span> weitere</span></span>` : ""}
-      ${fi && wochentag(x) <= 5 && (fi.typ !== "ferien" || !freiInfo(dISO(plusTage(x, -1))) || wochentag(x) === 1 || x.getDate() === 1) ? `<span class="kmp f" title="${esc(frei)}">${esc(kurzName(frei))}</span>` : ""}
     </button>`;
 }
 function monatHtml(d, von, bis, ev) {

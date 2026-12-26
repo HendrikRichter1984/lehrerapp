@@ -103,7 +103,7 @@ function renderUnterricht(v) {
       <div class="utagkopf"><b>${TAGE_LANG[wochentag(d) - 1]}</b><span class="hinweis">${kurzDatum(d)}</span>${fi ? `<span class="kfrei">${esc(fi.name)}</span>` : ""}</div>
       ${st.length ? `<ul class="uliste">${st.map((s) => `<li><button class="uzeile ${s.info.ausfall ? "ausfall" : ""}" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
           <span class="unr">${esc(String(s.nr || s.von))}.</span>
-          <span class="uklasse">${esc(stundenName(s))}</span>
+          <span class="uklasse">${stundenChip(s)}</span>
           <span class="uthema">${s.info.ausfall ? "Ausfall" : s.info.thema ? esc(s.info.thema) : "–"}</span>
           ${s.info.ha ? `<span class="ksha">HA</span>` : ""}
         </button></li>`).join("")}</ul>` : fi ? "" : `<div class="hinweis uleer">kein Unterricht</div>`}
@@ -132,7 +132,6 @@ function renderUnterricht(v) {
 }
 
 // ---------- Lehrplan: Jahrgänge einklappbar ----------
-const LP_FARBEN = ["#5b7fa6", "#6b9080", "#c8775a", "#8e6c8a", "#b8952a", "#4a8f99"];
 function lpTitelTeilen(t) {
   const i = t.indexOf(":");
   return i > 0 ? [t.slice(0, i).trim(), t.slice(i + 1).trim()] : [t, ""];
@@ -140,7 +139,7 @@ function lpTitelTeilen(t) {
 renderLehrplan = function (v) {
   const zweig = ansicht.lpZweig || "sek";
   const lp = LEHRPLAENE[zweig];
-  const farbe = (bereich) => LP_FARBEN[Math.max(0, lp.kompetenzbereiche.indexOf(bereich)) % LP_FARBEN.length];
+  const farbe = () => "var(--aktiv-text)";   // Bereiche stehen immer mit Namen da; bunte Farben gehören den Klassen
 
   // Einzelner Schwerpunkt als eigene, ruhige Seite
   if (ansicht.lpSp) {

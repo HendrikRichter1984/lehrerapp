@@ -33,7 +33,7 @@ function vorherigerSchultag(iso) {
 // Darstellung im Kalender und bei „Aktueller Unterricht“
 function todoKalHtml(t, klasse = "kev td") {
   const kl = t.klasseId ? daten.klassen.find((k) => k.id === t.klasseId) : null;
-  return `<button class="${klasse} todoeintrag" data-todo="${esc(t.id)}"><span class="tdkasten">☐</span><span class="tdtext">${esc(t.text)}</span>${kl ? `<span class="hinweis">${esc(kl.name)}</span>` : ""}</button>`;
+  return `<button class="${klasse} todoeintrag" data-todo="${esc(t.id)}"><span class="tdkasten">☐</span><span class="tdtext">${esc(t.text)}</span>${kl ? klassenChip(kl) : ""}</button>`;
 }
 function todoOeffnen(id) {
   ansicht.todoEdit = id; aktTab = "todo"; aktKlasse = null; ansicht.kalSeite = null;
@@ -62,12 +62,15 @@ function todoFormularLesen(el) {
 
 // ---------- To-Do-Ansicht ----------
 // Farben der Kategorien (gedeckt, elegant)
-const KAT_FARBEN = ["#5b7fa6", "#6b9080", "#c8775a", "#8e6c8a", "#b8952a", "#4a8f99"];
+const KAT_FARBEN = FARBNAMEN.map(([id]) => id);
+// Früher gespeicherte Farbwerte auf die heutigen Farben abbilden
+const KAT_FARBEN_ALT = { "#5b7fa6": "blau", "#6b9080": "gruen", "#c8775a": "orange", "#8e6c8a": "violett", "#b8952a": "orange", "#4a8f99": "blau" };
+const katFarbId = (f) => KAT_FARBEN_ALT[f] || (KAT_FARBEN.includes(f) ? f : KAT_FARBEN[0]);
 function katFarbe(id) {
   const k = kategorien().find((x) => x.id === id);
   if (!k) return "var(--rand)";
   if (!k.farbe) k.farbe = KAT_FARBEN[kategorien().indexOf(k) % KAT_FARBEN.length];
-  return k.farbe;
+  return `var(--kat-${katFarbId(k.farbe)})`;
 }
 
 renderTodo = function (v) {
@@ -87,7 +90,7 @@ renderTodo = function (v) {
       <div class="tdaktion"><button class="klein gefahr" data-weg="${t.id}">Löschen</button><span></span><button class="klein" data-tdabbr>Abbrechen</button><button class="klein primary" data-tdok="${t.id}">Speichern</button></div></li>`;
     const datum = t.faellig ? `<span class="tdpill ${ueberfaellig(t) ? "rot" : t.faellig === heuteIso() ? "blau" : ""}">${esc(faelligText(t))}</span>` : "";
     const kat = !filterKat && t.kategorie && kategorieName(t.kategorie) ? `<span class="tdkatname">${esc(kategorieName(t.kategorie))}</span>` : "";
-    const kl = t.klasseId ? `<span class="tdklasse">${esc(klName(t.klasseId))}</span>` : "";
+    const kl = t.klasseId ? `<span class="tdklasse">${klassenChip(daten.klassen.find((k) => k.id === t.klasseId))}</span>` : "";
     return `<li class="tdk ${t.erledigt ? "erledigt" : ""}" style="--kf:${farbe}">
       <button class="tdrund" data-haken="${t.id}" aria-label="${t.erledigt ? "wieder öffnen" : "erledigt"}">${t.erledigt ? "✓" : ""}</button>
       <button class="tdkern" data-edit="${t.id}"><span class="tdtitel">${esc(t.text)}</span>
@@ -111,7 +114,7 @@ renderTodo = function (v) {
       <button class="tdkatset ${ansicht.todoKatEdit ? "aktiv" : ""}" id="tdKatSet" aria-label="Kategorien bearbeiten" title="Kategorien bearbeiten"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
     ${ansicht.todoKatEdit ? `<div class="tdpanel">
       <h3>Kategorien</h3>
-      ${kategorien().map((k) => `<div class="tdkatz"><span class="tdfarbwahl">${KAT_FARBEN.map((f) => `<button style="background:${f}" class="${katFarbe(k.id) === f ? "aktiv" : ""}" data-katfarbe="${esc(k.id)}" data-f="${f}" aria-label="Farbe"></button>`).join("")}</span>
+      ${kategorien().map((k) => `<div class="tdkatz"><span class="tdfarbwahl">${KAT_FARBEN.map((f) => `<button style="background:var(--kat-${f})" class="${katFarbe(k.id) === `var(--kat-${f})` ? "aktiv" : ""}" data-katfarbe="${esc(k.id)}" data-f="${f}" title="${farbName(f)}" aria-label="Farbe ${farbName(f)}"></button>`).join("")}</span>
         <input value="${esc(k.name)}" data-katname="${esc(k.id)}"><button class="tdx" data-katweg="${esc(k.id)}" aria-label="löschen">✕</button></div>`).join("")}
       <div class="tdkatz neu"><input id="tdKatNeu" placeholder="Neue Kategorie"><button class="klein primary" id="tdKatPlus">Anlegen</button></div>
       <div class="tdaktion"><span></span><button class="klein" id="tdKatFertig">Fertig</button></div>
@@ -123,7 +126,7 @@ renderTodo = function (v) {
     </div>
     ${gruppen || `<div class="tdleer">${offen.length ? "Hier ist nichts offen." : "Alles erledigt."}</div>`}
     ${erledigt.length ? `<details class="tderledigt"><summary>Erledigt <span>${erledigt.length}</span></summary><ul>${erledigt.map(karte).join("")}</ul>
-      <div class="tdaktion"><span></span><button class="klein" id="tdAufr">Erledigte löschen</button></div></details>` : ""}`;
+      <div class="tdaktion"><span></span><button class="klein gefahr" id="tdAufr">Erledigte löschen</button></div></details>` : ""}`;
 
   if ($("#tdNeuAuf")) $("#tdNeuAuf").onclick = () => { ansicht.todoNeuOffen = true; renderTodo(v); $(".tfText", $("#tdNeu")).focus(); };
   if ($("#tdNeuZu")) $("#tdNeuZu").onclick = () => { ansicht.todoNeuOffen = false; renderTodo(v); };
@@ -194,7 +197,7 @@ renderStundeDetail = async function (v, key, datumIso) {
     if (box.innerHTML) { box.innerHTML = ""; return; }
     const vorschlag = $("#dMat", v).value.trim() ? "Material vorbereiten: " + $("#dMat", v).value.trim() : ($("#dThema", v).value.trim() ? "Vorbereiten: " + $("#dThema", v).value.trim() : "");
     box.innerHTML = `<div class="vorschlag">${todoFormularHtml({ text: vorschlag, faellig: vorherigerSchultag(datumIso) }, false)}
-      <div class="zeile" style="margin-top:6px"><button class="klein primary" id="dTodoOk" type="button">Aufgabe anlegen</button><button class="klein" id="dTodoAbbr" type="button">Abbrechen</button></div></div>`;
+      <div class="zeile" style="margin-top:8px"><button class="klein primary" id="dTodoOk" type="button">Aufgabe anlegen</button><button class="klein" id="dTodoAbbr" type="button">Abbrechen</button></div></div>`;
     $(".tfText", box).focus();
     $("#dTodoAbbr", v).onclick = () => (box.innerHTML = "");
     $("#dTodoOk", v).onclick = () => {

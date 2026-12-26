@@ -325,7 +325,7 @@ function renderKlassen(v) {
     const a = abdeckung(k);
     return `<div class="karte">
       <div class="zeile zwischen">
-        <div><strong>${esc(k.name)}</strong> <span class="badge ${k.zweig}">${k.zweig === "sek" ? "Sek" : "Gym"}</span>
+        <div>${klassenChip(k)} <span class="badge ${k.zweig}">${k.zweig === "sek" ? "Sek" : "Gym"}</span>
         <span class="hinweis">Jg. ${esc(k.jahrgang)} · ${esc(k.schuljahr || "")}</span></div>
         <button class="klein" data-oeffnen="${k.id}">Öffnen</button>
       </div>
@@ -354,10 +354,11 @@ async function klassenFormular(el, klasse = null) {
     <label>Schuljahrgang</label>
     <select id="fJg">${[5, 6, 7, 8, 9, 10, 11, 12].map((j) => `<option ${j == k.jahrgang ? "selected" : ""}>${j}</option>`).join("")}</select>
     <label>Schuljahr</label><input id="fSj" value="${esc(k.schuljahr)}">
+    ${farbwahlHtml(k)}
     <label>OneNote-Abschnitt (Stundenentwürfe dieser Klasse)</label>
     <select id="fOn"><option value="">– später verknüpfen –</option></select>
     <div class="hinweis" id="fOnHinweis"></div>
-    <div class="zeile" style="margin-top:14px">
+    <div class="zeile" style="margin-top:16px">
       <button class="primary" id="fSpeichern">Speichern</button>
       <button id="fAbbrechen">Abbrechen</button>
       ${klasse ? `<button class="gefahr" id="fLoeschen">Klasse löschen</button>` : ""}
@@ -371,7 +372,7 @@ async function klassenFormular(el, klasse = null) {
     if (!name) return toast("Bitte einen Namen eingeben.");
     const opt = sel.selectedOptions[0];
     const neu = {
-      ...k, id: k.id || uid(), name, zweig: $("#fZweig", el).value, jahrgang: Number($("#fJg", el).value),
+      ...k, id: k.id || uid(), name, zweig: $("#fZweig", el).value, jahrgang: Number($("#fJg", el).value), farbe: $("[name=fFarbe]:checked", el)?.value || k.farbe,
       schuljahr: $("#fSj", el).value.trim(), onenoteSection: sel.value ? { id: sel.value, label: opt.textContent } : null
     };
     const i = daten.klassen.findIndex((x) => x.id === neu.id);
@@ -479,7 +480,7 @@ function textFormular(k) {
     <label>Titel / Thema</label><input id="tTitel" placeholder="z. B. Was ist Glück?">
     <label>Datum</label><input id="tDatum" type="date" value="${new Date().toISOString().slice(0, 10)}">
     <label>Stundenentwurf (Text)</label><textarea id="tText" placeholder="Stundenverlauf, Ziele, Material …"></textarea>
-    <div class="zeile" style="margin-top:10px"><button class="primary" id="tOk">Hinzufügen</button><button id="tAbbr">Abbrechen</button></div></div>`;
+    <div class="zeile" style="margin-top:8px"><button class="primary" id="tOk">Hinzufügen</button><button id="tAbbr">Abbrechen</button></div></div>`;
   $("#tAbbr").onclick = () => (el.innerHTML = "");
   $("#tOk").onclick = () => {
     const titel = $("#tTitel").value.trim(), text = $("#tText").value.trim();
@@ -512,12 +513,12 @@ async function renderSeiten(k) {
   const spTitel = (id) => lp.index[id]?.obj.titel || id;
   ul.innerHTML = eintraege.map((s) => {
     const z = daten.zuordnungen[s.id];
-    let info = `<span class="badge">nicht zugeordnet</span>`;
+    let info = `<span class="badge offen">nicht zugeordnet</span>`;
     if (z?.bestaetigt) info = (z.schwerpunkte || []).length
       ? z.schwerpunkte.map((x) => `<div class="hinweis"><span class="status ${x.status}"></span>${esc(kurzTitel(spTitel(x.id)))}${x.anteil != null ? ` · ${x.anteil} %` : ""}</div>`).join("") +
         `<div class="hinweis">${(z.kompetenzen || []).length} Kompetenzen · ${(z.wissen || []).length} Wissensbestände · ${fmtStd(Number(z.dauer) || 1)} Std.</div>`
       : `<span class="badge">ohne Lehrplanbezug</span>`;
-    else if (z?.vorschlag) info = `<span class="badge">Vorschlag wartet auf Bestätigung</span>`;
+    else if (z?.vorschlag) info = `<span class="badge offen">Vorschlag wartet auf Bestätigung</span>`;
     return `<li data-sid="${esc(s.id)}">
       <div class="zeile zwischen"><div><strong>${esc(s.title || "(ohne Titel)")}</strong>
         <span class="hinweis">${esc(datum(s.createdDateTime))}${s.manuell ? " · eingefügt" : ""}</span></div>
@@ -565,9 +566,9 @@ function zeigeVorschlag(k, s, li) {
   $(".vs", li).innerHTML = `<div class="vorschlag">
     <div><strong>${v.manuell ? "Zuordnung bearbeiten" : "KI-Vorschlag"}:</strong> ${esc(v.thema || "")}</div>
     ${v.hinweis ? `<div class="hinweis">${esc(v.hinweis)}</div>` : ""}
-    <div class="zeile" style="margin-top:6px"><span class="hinweis">Dauer:</span>
+    <div class="zeile" style="margin-top:8px"><span class="hinweis">Dauer:</span>
       <select data-dauer style="width:auto;padding:4px">${[1, 2, 3].map((d) => `<option value="${d}" ${d === dauer ? "selected" : ""}>${d === 1 ? "1 Stunde" : d + " Stunden"}</option>`).join("")}</select></div>
-    <div style="margin-top:6px">${sps.map((sp) => {
+    <div style="margin-top:8px">${sps.map((sp) => {
       const g = gewaehlt[sp.id];
       const nK = sp.kompetenzen.filter((x) => kSet.has(x.id)).length, nW = sp.wissen.filter((x) => wSet.has(x.id)).length;
       return `<div class="spv" data-spblock="${sp.id}">

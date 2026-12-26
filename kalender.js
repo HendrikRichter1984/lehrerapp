@@ -448,7 +448,7 @@ function oneNoteLinks(o) {
       ${app ? `<a class="btn klein primary" href="${esc(app)}">In OneNote öffnen</a>` : ""}
       ${web ? `<a class="btn klein" href="${esc(web)}" target="_blank" rel="noopener">Im Browser öffnen</a>` : ""}
     </div>
-    ${app ? "" : `<div class="hinweis" style="margin-top:6px">Für den Link zur OneNote-App bitte mit Microsoft anmelden und die Stunde neu öffnen.</div>`}`;
+    ${app ? "" : `<div class="hinweis" style="margin-top:8px">Für den Link zur OneNote-App bitte mit Microsoft anmelden und die Stunde neu öffnen.</div>`}`;
 }
 // Holt beide Links von Microsoft; true, wenn ein App-Link dazugekommen ist
 async function ladeOneNoteLinks(o) {
@@ -466,7 +466,7 @@ function stundeHtml(s) {
   const i = s.info, kl = klasseVon(s.klasseId);
   const symbole = [i.ha ? "📝" : "", i.onenote ? "📓" : "", i.sp ? "🎯" : ""].join("");
   const art = s.art === "vertretung" ? ` <span class="badge">Vertretung</span>` : s.art === "zusatz" ? ` <span class="badge">Zusatz</span>` : "";
-  return `<button class="kev u ${i.ausfall ? "ausfall" : ""}" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
+  return `<button class="kev u ${klassenFarbKlasse(kl)} ${i.ausfall ? "ausfall" : ""}" data-stunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
     <span class="kzeit">${s.nr ? esc(s.nr) + ". · " : ""}${esc(s.von)}${s.bis ? "–" + esc(s.bis) : ""}</span>
     <span class="ktitel">${esc(stundenName(s))}${kl ? ` <span class="badge ${kl.zweig}">${kl.zweig === "sek" ? "Sek" : "Gym"}</span>` : ""}${s.raum ? ` <span class="hinweis">${esc(s.raum)}</span>` : ""}${art}${i.ausfall ? ` <span class="badge rot">Ausfall</span>` : ""}</span>
     <span class="kthema">${i.thema ? esc(i.thema) : `<i>noch kein Inhalt</i>`} ${symbole}</span>
@@ -688,9 +688,9 @@ async function renderStundeDetail(v, key, datumIso) {
   }
   v.innerHTML = `
     <div class="zeile zwischen"><button class="klein" id="dZurueck">← ${ansicht.kalRueck === "__unterricht" ? "Aktueller Unterricht" : ansicht.kalRueck ? "Klasse" : "Kalender"}</button></div>
-    <h2>${esc(stundenName(s))}${kl ? ` <span class="badge ${kl.zweig}">${kl.zweig === "sek" ? "Sek" : "Gym"}</span>` : ""}</h2>
+    <h2>${kl ? klassenChip(kl) : esc(stundenName(s))}${kl ? ` <span class="badge ${kl.zweig}">${kl.zweig === "sek" ? "Sek" : "Gym"}</span>` : ""}</h2>
     <div class="hinweis">${TAGE_LANG[wochentag(d) - 1]}, ${langDatum(d)} · ${s.nr ? esc(s.nr) + ". Stunde · " : ""}${esc(s.von)}${s.bis ? "–" + esc(s.bis) : ""}${s.raum ? " · Raum " + esc(s.raum) : ""}</div>
-    <div class="karte" style="margin-top:12px">
+    <div class="karte" style="margin-top:16px">
       <label>Thema der Stunde</label><input id="dThema" value="${esc(i.thema || "")}" placeholder="z. B. Was ist Glück?">
       <label>Notizen / Ablauf</label><textarea id="dNotiz" style="min-height:110px">${esc(i.notizen || "")}</textarea>
       <label>Hausaufgaben</label><input id="dHa" value="${esc(i.ha || "")}">
@@ -708,7 +708,7 @@ async function renderStundeDetail(v, key, datumIso) {
       <select id="dSp"><option value="">– keiner –</option>${spOptionen}</select>
       <label>Stand</label>
       <select id="dSpSt"><option value="behandelt" ${i.spStatus !== "angerissen" ? "selected" : ""}>behandelt</option><option value="angerissen" ${i.spStatus === "angerissen" ? "selected" : ""}>angerissen</option></select>
-      <div class="hinweis" style="margin-top:6px" id="dSpHinweis">Die Stunde zählt dann in der Lehrplan-Auswertung der Klasse mit.</div>
+      <div class="hinweis" style="margin-top:8px" id="dSpHinweis">Die Stunde zählt dann in der Lehrplan-Auswertung der Klasse mit.</div>
     </div>` : ""}
     <div class="karte">
       ${s.art === "plan"
@@ -824,7 +824,7 @@ function renderStundenplan(v) {
   const zellen = (tag, nr) => k.plan.filter((p) => Number(p.tag) === tag && Number(p.nr) === Number(nr) && (!ab || p.woche === "AB" || p.woche === w));
   const zeilen = k.zeiten.map((z) => `<tr><th><b>${z.nr}.</b><span class="hinweis">${esc(z.von)}</span></th>${[1, 2, 3, 4, 5].map((t) => {
     const e = zellen(t, z.nr);
-    return `<td><button class="pzelle ${e.length ? "voll" : ""}" data-tag="${t}" data-nr="${z.nr}">${e.length ? e.map((p) => `<span>${esc(klasseVon(p.klasseId)?.name || p.bezeichnung || "?")}${ab && p.woche === "AB" ? " <i>A+B</i>" : ""}${p.raum ? `<small>${esc(p.raum)}</small>` : ""}</span>`).join("") : "+"}</button></td>`;
+    return `<td><button class="pzelle ${e.length ? "voll" : ""} ${e.length === 1 ? klassenFarbKlasse(klasseVon(e[0].klasseId)) : ""}" data-tag="${t}" data-nr="${z.nr}">${e.length ? e.map((p) => `<span class="${e.length > 1 ? "klchip " + klassenFarbKlasse(klasseVon(p.klasseId)) : ""}">${esc(klasseVon(p.klasseId)?.name || p.bezeichnung || "?")}${ab && p.woche === "AB" ? " <i>A+B</i>" : ""}${p.raum ? `<small>${esc(p.raum)}</small>` : ""}</span>`).join("") : "+"}</button></td>`;
   }).join("")}</tr>`).join("");
   const sj = Object.keys(SCHULJAHRE_ST).map((x) => `<option value="${x}">${x}</option>`).join("");
   v.innerHTML = `
@@ -837,14 +837,14 @@ function renderStundenplan(v) {
         <div><label>Erster Unterrichtstag</label><input type="date" id="pStart" value="${esc(k.start || "")}"></div>
         <div><label>Letzter Unterrichtstag</label><input type="date" id="pEnde" value="${esc(k.ende || "")}"></div>
       </div>
-      <label class="chk" style="margin-top:10px"><input type="checkbox" id="pDoppel" ${k.doppelstunden !== false ? "checked" : ""}> Zwei Stunden hintereinander als Doppelstunde zusammenfassen</label>
-      <label class="chk" style="margin-top:6px"><input type="checkbox" id="pAB" ${ab ? "checked" : ""}> Mein Plan hat A- und B-Wochen</label>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="pDoppel" ${k.doppelstunden !== false ? "checked" : ""}> Zwei Stunden hintereinander als Doppelstunde zusammenfassen</label>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="pAB" ${ab ? "checked" : ""}> Mein Plan hat A- und B-Wochen</label>
       <div id="pABBox" ${ab ? "" : "hidden"}>
         <div class="zweispaltig">
           <div><label>Die erste Schulwoche ist eine</label><select id="pStartW"><option value="A">A-Woche</option><option value="B">B-Woche</option></select></div>
           <div><label>Ferienwochen beim Wechsel</label><select id="pFerienZ"><option value="0">nicht mitzählen</option><option value="1">mitzählen</option></select></div>
         </div>
-        <div class="hinweis" style="margin-top:6px">Stimmt der Wechsel einmal nicht, kannst du ihn unten ab einer bestimmten Woche korrigieren.</div>
+        <div class="hinweis" style="margin-top:8px">Stimmt der Wechsel einmal nicht, kannst du ihn unten ab einer bestimmten Woche korrigieren.</div>
       </div>
     </div>
 
@@ -865,7 +865,7 @@ function renderStundenplan(v) {
 
     <div class="karte">
       <details><summary><b>Schulfreie Tage</b> <span class="hinweis">(bewegliche Ferientage, Projekttage …)</span></summary>
-        <div class="hinweis" style="margin-top:6px">Ferien und Feiertage in Sachsen-Anhalt sind schon hinterlegt.</div>
+        <div class="hinweis" style="margin-top:8px">Ferien und Feiertage in Sachsen-Anhalt sind schon hinterlegt.</div>
         <ul class="liste">${k.frei.slice().sort((a, b) => a.datum.localeCompare(b.datum)).map((f) => `<li class="zeile zwischen"><span>${langDatum(ausISO(f.datum))} · ${esc(f.titel)}</span><button class="klein gefahr" data-freiweg="${esc(f.datum)}">✕</button></li>`).join("") || `<li class="hinweis">Keine eigenen freien Tage.</li>`}</ul>
         <div class="zeile"><input type="date" id="pFreiD" style="width:auto"><input id="pFreiT" placeholder="Bezeichnung" style="flex:1;min-width:120px"><button class="klein" id="pFreiPlus">Hinzufügen</button></div>
       </details>
@@ -873,7 +873,7 @@ function renderStundenplan(v) {
 
     ${ab ? `<div class="karte">
       <details><summary><b>A/B-Wechsel korrigieren</b></summary>
-        <div class="hinweis" style="margin-top:6px">Ab der Woche mit diesem Montag gilt:</div>
+        <div class="hinweis" style="margin-top:8px">Ab der Woche mit diesem Montag gilt:</div>
         <ul class="liste">${Object.entries(k.wochenWechsel).sort().map(([m, b]) => `<li class="zeile zwischen"><span>ab ${langDatum(ausISO(m))}: ${b}-Woche</span><button class="klein gefahr" data-wwweg="${m}">✕</button></li>`).join("") || `<li class="hinweis">Keine Korrekturen.</li>`}</ul>
         <div class="zeile"><input type="date" id="pWwD" style="width:auto"><select id="pWwB" style="width:auto"><option>A</option><option>B</option></select><button class="klein" id="pWwPlus">Festlegen</button></div>
       </details>
@@ -881,8 +881,8 @@ function renderStundenplan(v) {
 
     <div class="karte">
       <details id="pOutlookBox"><summary><b>Outlook-Kalender</b> <span class="hinweis">(${k.outlookKalender.length ? k.outlookKalender.length + " ausgewählt" : "Standardkalender"})</span></summary>
-        <div class="hinweis" style="margin-top:6px">Die App liest die Termine nur, sie ändert in Outlook nichts.</div>
-        <div id="pOutlook" style="margin-top:6px"><button class="klein" id="pOutlookLaden">Kalender laden</button></div>
+        <div class="hinweis" style="margin-top:8px">Die App liest die Termine nur, sie ändert in Outlook nichts.</div>
+        <div id="pOutlook" style="margin-top:8px"><button class="klein" id="pOutlookLaden">Kalender laden</button></div>
       </details>
     </div>`;
 
@@ -953,13 +953,13 @@ function planZelle(v, tag, nr, ab, woche) {
   const vorhanden = k.plan.filter((p) => Number(p.tag) === tag && Number(p.nr) === Number(nr) && (!ab || p.woche === "AB" || p.woche === woche));
   const p = vorhanden[0] || null;
   const z = zeitVon(nr);
-  box.innerHTML = `<div class="vorschlag" style="margin-top:12px">
+  box.innerHTML = `<div class="vorschlag" style="margin-top:16px">
     <b>${TAGE_LANG[tag - 1]}, ${nr}. Stunde</b> <span class="hinweis">${esc(z?.von || "")}–${esc(z?.bis || "")}</span>
     <label>Klasse</label><select id="zKl">${klassenOptionen(p ? p.klasseId : (klassenSortiert()[0]?.id || ""))}</select>
     <div id="zBezBox"><label>Bezeichnung</label><input id="zBez" value="${esc(p?.bezeichnung || "")}" placeholder="z. B. AG, Förderunterricht"></div>
     <label>Raum</label><input id="zRaum" value="${esc(p?.raum || "")}">
     ${ab ? `<label>Gilt in</label><select id="zW"><option value="${woche}">nur ${woche}-Woche</option><option value="AB">jeder Woche (A und B)</option></select>` : ""}
-    <div class="zeile" style="margin-top:10px"><button class="primary klein" id="zOk">Übernehmen</button>${p ? `<button class="klein gefahr" id="zWeg">Entfernen</button>` : ""}<button class="klein" id="zAbbr">Abbrechen</button></div>
+    <div class="zeile" style="margin-top:8px"><button class="primary klein" id="zOk">Übernehmen</button>${p ? `<button class="klein gefahr" id="zWeg">Entfernen</button>` : ""}<button class="klein" id="zAbbr">Abbrechen</button></div>
   </div>`;
   if (ab) $("#zW").value = p ? (p.woche === "AB" ? "AB" : woche) : woche;
   const bez = () => ($("#zBezBox").hidden = !!$("#zKl").value);

@@ -3,7 +3,7 @@
 // Je Tag (Mo–Fr): Termine · Unterricht (aus dem Stundenplan) + Sitzungen · Aufgaben Oberstufe (mit To Do verbunden) · Privat
 "use strict";
 
-const APP_VERSION_V10 = "1.1.1";
+const APP_VERSION_V10 = "1.2.0";
 // Outlook-Termine der angezeigten Woche (werden nachgeladen)
 const OS_OUTLOOK = { woche: null, ev: null, status: "" };
 SYMBOL.oberstufe = '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c1.5 1.4 3.5 2.1 5.5 2.1s4-.7 5.5-2.1v-4.2"/><path d="M21.5 9.5v5"/>';
@@ -17,7 +17,7 @@ function os() {
 // Kategorie „Oberstufe“ in To Do sicherstellen
 function osKategorie() {
   let k = kategorien().find((x) => x.id === "oberstufe");
-  if (!k) { k = { id: "oberstufe", name: "Oberstufe", farbe: "#c8775a" }; kategorien().unshift(k); }
+  if (!k) { k = { id: "oberstufe", name: "Oberstufe", farbe: "orange" }; kategorien().unshift(k); }
   return k.id;
 }
 const osTodosAm = (iso) => todos().filter((t) => t.kategorie === "oberstufe" && t.faellig === iso).sort((a, b) => (a.angelegt || "").localeCompare(b.angelegt || ""));
@@ -28,6 +28,8 @@ const OS_BEREICHE = {
   aufgaben: { titel: "Aufgaben", platzhalter: "z. B. Klausurplan Klasse 10 veröffentlichen" },
   privat: { titel: "Privat", platzhalter: "z. B. Lampe im Flur aufhängen" }
 };
+
+const OS_SYMBOL = { termine: "kalender", unterricht: "klassen", aufgaben: "todo", privat: "start" };
 
 // Schmal = Handy hochkant: Raster nur zum Überblicken, bearbeitet wird im Tag darunter
 const OS_SCHMAL = matchMedia("(max-width: 759px)");
@@ -56,16 +58,17 @@ function renderOberstufe(v) {
   // Raster: alle vier Bereiche immer da, damit die Zeilen über die Woche auf einer Höhe liegen.
   // Handy-Tagesansicht: leere Bereiche weglassen, sie lassen sich unten über kleine Knöpfe anlegen
   const bereich = (typ, iso, inhalt) => schmal && !inhalt && !istNeu(typ, iso) ? "" : `<div class="osber os-${typ}">
-      <div class="osberkopf"><span>${OS_BEREICHE[typ].titel}</span><button class="osplus" data-osneu="${typ}" data-iso="${iso}" aria-label="${OS_BEREICHE[typ].titel} hinzufügen">+</button></div>
+      <div class="osberkopf"><span>${symbol(OS_SYMBOL[typ])}${OS_BEREICHE[typ].titel}</span><button class="osplus" data-osneu="${typ}" data-iso="${iso}" aria-label="${OS_BEREICHE[typ].titel} hinzufügen">+</button></div>
       <ul>${inhalt}${istNeu(typ, iso) ? `<li>${eingabe(typ, iso)}</li>` : ""}</ul>
     </div>`;
+  // Symbol je Bereich, damit er auch ohne Farbe erkennbar ist
   const KURZ_OS = { termine: "Termin", unterricht: "Sitzung", aufgaben: "Aufgabe", privat: "Privat" };
-  const neuLeiste = (iso) => `<div class="osneuleiste">${Object.keys(KURZ_OS).map((typ) => `<button class="os-${typ}" data-osneu="${typ}" data-iso="${iso}"><i></i>${KURZ_OS[typ]}</button>`).join("")}</div>`;
+  const neuLeiste = (iso) => `<div class="osneuleiste">${Object.keys(KURZ_OS).map((typ) => `<button class="os-${typ}" data-osneu="${typ}" data-iso="${iso}">${symbol(OS_SYMBOL[typ])}${KURZ_OS[typ]}</button>`).join("")}</div>`;
 
   const tagHtml = (d) => {
     const iso = dISO(d), fi = freiInfo(iso);
     const st = daten.kalender ? stundenAm(d) : [];
-    const unterricht = st.map((s) => `<li class="osstunde ${s.info.ausfall ? "ausfall" : ""}"><span>${esc(String(s.nr || s.von))}.</span> ${esc(stundenName(s))}${s.info.thema ? ` <i>${esc(s.info.thema)}</i>` : ""}</li>`).join("")
+    const unterricht = st.map((s) => `<li class="osstunde ${s.info.ausfall ? "ausfall" : ""}"><span>${esc(String(s.nr || s.von))}.</span> ${stundenChip(s)}${s.info.thema ? ` <i>${esc(s.info.thema)}</i>` : ""}</li>`).join("")
       + (o.sitzungen[iso] || []).map((e) => textZeile("unterricht", iso, e)).join("");
     const ev = OS_OUTLOOK.woche === dISO(basis) && OS_OUTLOOK.ev ? termineAm(OS_OUTLOOK.ev, d) : [];
     return `<article class="ostag ${iso === heuteIso ? "heute" : ""} ${fi ? "frei f-" + fi.typ : ""}">
@@ -92,14 +95,14 @@ function renderOberstufe(v) {
     const chip = (typ, text, vor = "", kl = "") => `<span class="oschip os-${typ} ${kl}">${vor ? `<small>${esc(vor)}</small>` : ""}${esc(text)}</span>`;
     const zellen = {
       termine: ev.map((e) => chip("termine", e.titel, e.ganztag ? "" : e.von)).join("") + (o.termine[iso] || []).map((e) => chip("termine", e.text)).join(""),
-      unterricht: (daten.kalender ? stundenAm(d) : []).map((s) => chip("unterricht", stundenName(s), String(s.nr || s.von) + ".", s.info.ausfall ? "weg" : "")).join("")
+      unterricht: (daten.kalender ? stundenAm(d) : []).map((s) => chip("unterricht", stundenName(s), String(s.nr || s.von) + ".", (s.info.ausfall ? "weg " : "") + klassenFarbKlasse(klasseVon(s.klasseId)))).join("")
         + (o.sitzungen[iso] || []).map((e) => chip("unterricht", e.text)).join(""),
       aufgaben: osTodosAm(iso).map((t) => chip("aufgaben", t.text, "", t.erledigt ? "weg" : "")).join(""),
       privat: (o.privat[iso] || []).map((e) => chip("privat", e.text, "", e.erledigt ? "weg" : "")).join("")
     };
     return `<div role="button" tabindex="0" class="osspalte ${iso === heuteIso ? "heute" : ""} ${iso === ansicht.osTag ? "gewaehlt" : ""} ${fi ? "f-" + fi.typ : ""}" data-ostag="${iso}" aria-pressed="${iso === ansicht.osTag}">
       <span class="osspkopf"><b>${TAGE_LANG[wochentag(d) - 1].slice(0, 2)}</b><span>${d.getDate()}.${d.getMonth() + 1}.</span>${fi ? `<span class="osspfrei">${esc(fi.name)}</span>` : ""}</span>
-      ${Object.keys(zellen).map((typ) => `<span class="oszelle os-${typ} ${zellen[typ] ? "" : "leer"}">${zellen[typ]}</span>`).join("")}</div>`;
+      ${Object.keys(zellen).map((typ) => `<span class="oszelle os-${typ} ${zellen[typ] ? "" : "leer"}">${zellen[typ] ? symbol(OS_SYMBOL[typ]) : ""}${zellen[typ]}</span>`).join("")}</div>`;
   };
 
   v.innerHTML = `

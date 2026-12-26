@@ -128,7 +128,7 @@ kopfzeile = function () {
   _kopfzeileV5();
   if (aktTab === "klassen" && aktKlasse) {
     const k = daten.klassen.find((x) => x.id === aktKlasse), n = document.querySelector(".topbar .brandname");
-    if (k && n) n.insertAdjacentHTML("beforeend", ` <span class="badge kopfbadge">${k.zweig === "sek" ? "Sek" : "Gym"}</span>`);
+    if (k && n) n.innerHTML = klassenChip(k) + ` <span class="badge kopfbadge">${k.zweig === "sek" ? "Sek" : "Gym"}</span>`;
   }
 };
 

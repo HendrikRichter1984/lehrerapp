@@ -283,9 +283,9 @@ function renderSchuelerBogen(el, k, sid) {
         ${[...mi.alle].sort((a, b) => b.datum.localeCompare(a.datum)).map((e) => `<div class="punkt"><span class="hinweis">${esc(datumKurz(e.datum))}</span><span>${e.art === "mitarbeit" ? "Mitarbeit " + esc(e.wert) : e.art === "ha" ? "HA/Material vergessen" : "Notiz: " + esc(e.text)}</span><button class="klein" data-edel="${e.id}">✕</button></div>`).join("")}
       </details></div>
     <div class="karte"><strong>Beobachtungen</strong>
-      <div class="zeile" style="margin-top:6px"><input type="date" id="bDat" value="${heuteISO()}" style="width:auto"></div>
-      <textarea id="bText" placeholder="z. B. bringt sich in Diskussionen deutlich mehr ein" style="min-height:70px;margin-top:6px"></textarea>
-      <div class="zeile" style="margin-top:6px"><button class="primary klein" id="bAdd">Notiz speichern</button></div>
+      <div class="zeile" style="margin-top:8px"><input type="date" id="bDat" value="${heuteISO()}" style="width:auto"></div>
+      <textarea id="bText" placeholder="z. B. bringt sich in Diskussionen deutlich mehr ein" style="min-height:70px;margin-top:8px"></textarea>
+      <div class="zeile" style="margin-top:8px"><button class="primary klein" id="bAdd">Notiz speichern</button></div>
       ${mi.notizen.map((n) => `<div class="punkt"><span class="hinweis">${esc(datumKurz(n.datum))}</span><span>${esc(n.text)}</span><button class="klein" data-edel="${n.id}">✕</button></div>`).join("")}
     </div>`;
   $("#bZur").onclick = () => { ansicht.schuelerId = null; neuZeichnen(k); };
@@ -461,7 +461,7 @@ async function pdfUebersicht(k) {
   doc.setFontSize(9);
   doc.text(`${k.schuljahr || ""} · ${sys === "punkte" ? "Punkte 0–15" : "Noten 1–6"} · schriftlich ${kdat.bewertung.anteilSchriftlich} % / mündlich ${100 - kdat.bewertung.anteilSchriftlich} % · Stand ${new Date().toLocaleDateString("de-DE")}`, 14, 21);
   doc.autoTable({ startY: 26, head: [kopf], body: zeilen.map((z) => z.map((c) => (typeof c === "number" ? String(c).replace(".", ",") : c))),
-    styles: { fontSize: 7.5, cellPadding: 1.5 }, headStyles: { fillColor: [47, 93, 138], fontSize: 7 }, alternateRowStyles: { fillColor: [241, 242, 244] } });
+    styles: { fontSize: 7.5, cellPadding: 1.5 }, headStyles: { fillColor: FARBE_PDF.haupt, fontSize: 7 }, alternateRowStyles: { fillColor: FARBE_PDF.grund } });
   doc.save(`Notenuebersicht_${dateiname(k.name)}_${heuteISO()}.pdf`);
 }
 async function pdfBoegen(k, schuelerListe) {
@@ -477,7 +477,7 @@ async function pdfBoegen(k, schuelerListe) {
     doc.setFontSize(9); doc.text(`Ethik · Klasse ${k.name} · ${k.schuljahr || ""} · Stand ${new Date().toLocaleDateString("de-DE")}`, 14, 22);
     doc.autoTable({ startY: 28, head: [["Datum", "Leistung", "Art", "Gewicht", "Note"]],
       body: ls.map((l) => [datumKurz(l.datum), l.titel, l.typ === "schriftlich" ? "schriftlich" : "mündlich", String(l.gewicht).replace(".", ","), kdat.noten[l.id]?.[s.id] || "–"]),
-      styles: { fontSize: 9 }, headStyles: { fillColor: [47, 93, 138] } });
+      styles: { fontSize: 9 }, headStyles: { fillColor: FARBE_PDF.haupt } });
     let y = doc.lastAutoTable.finalY + 8;
     doc.setFontSize(10);
     doc.text(`Ø schriftlich: ${sn.s != null ? komma(sn.s) : "–"}    Ø mündlich: ${sn.m != null ? komma(sn.m) : "–"}    Gesamt: ${sn.ges != null ? komma(sn.ges) + " (" + gerundet(sn.ges, sys) + ")" : "–"}`, 14, y);
@@ -485,7 +485,7 @@ async function pdfBoegen(k, schuelerListe) {
     doc.text(`Mitarbeit: + ${mi.plus} · o ${mi.null} · – ${mi.minus}    Hausaufgaben/Material vergessen: ${mi.ha}×${mi.vorschlag ? "    Vorschlag mündl.: " + mi.vorschlag : ""}`, 14, y);
     doc.autoTable({ startY: y + 6, head: [["Datum", "Beobachtung / Notiz"]],
       body: mi.notizen.length ? [...mi.notizen].reverse().map((n) => [datumKurz(n.datum), n.text]) : [["", "keine Notizen"]],
-      styles: { fontSize: 9 }, columnStyles: { 0: { cellWidth: 24 } }, headStyles: { fillColor: [47, 93, 138] } });
+      styles: { fontSize: 9 }, columnStyles: { 0: { cellWidth: 24 } }, headStyles: { fillColor: FARBE_PDF.haupt } });
   });
   const name = schuelerListe.length === 1 ? `Bogen_${dateiname(nameVoll(schuelerListe[0]))}` : `Schuelerboegen_${dateiname(k.name)}`;
   doc.save(`${name}_${heuteISO()}.pdf`);

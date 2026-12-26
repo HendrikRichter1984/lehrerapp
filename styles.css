@@ -658,3 +658,35 @@ body.osbreit main { max-width: 1500px; }
 .osdetail { margin-top: 12px; }
 .oswoche .ostagname { flex-wrap: wrap; gap: 0 8px; min-width: 0; }
 @media (max-width: 1000px) { .oswoche .ostagname b { font-size: 15px; } .oswoche .ostagname span { font-size: 12px; } }
+
+/* v1.1.1: Bereiche auf gleicher Höhe, kräftige Farben */
+.os-termine { --osf: #0a6cff; --ost: #0050cc; --osb: rgba(10,108,255,.10); }
+.os-unterricht { --osf: #a100ff; --ost: #7a00c7; --osb: rgba(161,0,255,.09); }
+.os-aufgaben { --osf: #ff3d00; --ost: #c42e00; --osb: rgba(255,61,0,.10); }
+.os-privat { --osf: #00c853; --ost: #007a33; --osb: rgba(0,200,83,.12); }
+:where(html[data-design="dunkel"]) .os-termine { --osf: #3d94ff; --ost: #7db6ff; --osb: rgba(61,148,255,.18); }
+:where(html[data-design="dunkel"]) .os-unterricht { --osf: #c558ff; --ost: #d894ff; --osb: rgba(197,88,255,.18); }
+:where(html[data-design="dunkel"]) .os-aufgaben { --osf: #ff6a3d; --ost: #ff9a7a; --osb: rgba(255,106,61,.18); }
+:where(html[data-design="dunkel"]) .os-privat { --osf: #1fe070; --ost: #5cec98; --osb: rgba(31,224,112,.15); }
+@media (prefers-color-scheme: dark) {
+  :where(html:not([data-design])) .os-termine { --osf: #3d94ff; --ost: #7db6ff; --osb: rgba(61,148,255,.18); }
+  :where(html:not([data-design])) .os-unterricht { --osf: #c558ff; --ost: #d894ff; --osb: rgba(197,88,255,.18); }
+  :where(html:not([data-design])) .os-aufgaben { --osf: #ff6a3d; --ost: #ff9a7a; --osb: rgba(255,106,61,.18); }
+  :where(html:not([data-design])) .os-privat { --osf: #1fe070; --ost: #5cec98; --osb: rgba(31,224,112,.15); }
+}
+.osber { border-left-width: 5px; background: var(--osb); }
+.osberkopf { color: var(--ost); font-weight: 700; }
+.osber .osplus { color: var(--ost); }
+.oswoche { grid-template-rows: repeat(5, auto); gap: 0 10px; }
+.oswoche .ostag, .osspalte { display: grid; grid-row: 1 / span 5; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); }
+.oswoche .osinhalt { display: contents; }
+.oswoche .ostag > .ostagkopf { align-content: flex-start; }
+.oswoche .osber { min-height: 74px; }
+.oswoche.schmal { gap: 0 3px; }
+.osspalte { min-height: 0; padding: 0; gap: 0; border: 1px solid var(--rand); background: var(--karte); cursor: pointer; }
+.osspkopf { margin: 0; }
+.oszelle { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 4px 3px 5px; background: var(--osb); border-top: 1px solid var(--rand); }
+.oswoche .os-termine.osber, .oszelle.os-termine { border-top: 0; }
+.oszelle.leer { padding: 0; }
+.oschip { border-left-width: 4px; }
+.osoffen { background: rgba(255,61,0,.12); color: #c42e00; }

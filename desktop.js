@@ -1,0 +1,220 @@
+// LehrerApp v1.7 – PC-Ansicht (ab 1000 px Breite): Seitenleiste, Übersicht als Startseite, Klasse zweispaltig.
+// Am Handy bleibt alles wie bisher. In den Einstellungen lässt sich die klassische Ansicht zurückholen.
+"use strict";
+
+const APP_VERSION_V17 = "1.7.0";
+const PC_BREITE = matchMedia("(min-width: 1000px)");
+const PC_SCHLUESSEL = "lehrerapp.pcansicht";
+function pcAnsichtWahl() { try { return localStorage.getItem(PC_SCHLUESSEL) || "neu"; } catch { return "neu"; } }
+function pcAnsichtSetzen(w) { try { if (w === "neu") localStorage.removeItem(PC_SCHLUESSEL); else localStorage.setItem(PC_SCHLUESSEL, w); } catch {} }
+const istPC = () => PC_BREITE.matches && pcAnsichtWahl() !== "klassisch";
+
+// ---------- Seitenleiste ----------
+const PC_NAV = [["start", "Übersicht"], ["unterricht", "Unterricht"], ["kalender", "Kalender"], ["klassen", "Klassen"], ["todo", "To Do"], ["oberstufe", "Oberstufe"], ["lehrplan", "Lehrplan"]];
+function pcRahmen() {
+  const an = istPC();
+  document.documentElement.classList.toggle("pc", an);
+  let nav = $("#pcnav");
+  if (an && !nav) {
+    document.body.insertAdjacentHTML("afterbegin", `<aside class="pcnav" id="pcnav">
+      <div class="pcmarke"><span class="pclogo" aria-hidden="true">LA</span>LehrerApp</div>
+      <nav class="pcliste" aria-label="Hauptnavigation">${PC_NAV.map(([id, t]) => `<button data-pcziel="${id}">${symbol(id)}<span>${t}</span><b class="pczahl" hidden></b></button>`).join("")}</nav>
+      <div class="pcunten"><button data-pcziel="einstellungen">${symbol("einstellungen")}<span>Einstellungen</span></button><div id="pcKonto"></div></div>
+    </aside>`);
+    nav = $("#pcnav");
+    nav.querySelectorAll("[data-pcziel]").forEach((b) => (b.onclick = () => zeigeTab(b.dataset.pcziel)));
+  }
+  // Anmeldung und Abgleich-Status wandern in die Seitenleiste
+  const konto = $("#account");
+  if (an && konto.parentElement.id !== "pcKonto") $("#pcKonto").appendChild(konto);
+  if (!an && konto.parentElement.id === "pcKonto") $(".topbar").appendChild(konto);
+  if (!nav) return;
+  nav.hidden = !an;
+  nav.querySelectorAll("[data-pcziel]").forEach((b) => b.classList.toggle("aktiv", b.dataset.pcziel === aktTab));
+  const ueber = todos().filter(ueberfaellig).length, z = nav.querySelector('[data-pcziel="todo"] .pczahl');
+  z.hidden = !ueber; z.textContent = ueber;
+}
+PC_BREITE.addEventListener("change", () => render());
+
+// ---------- Übersicht (Startseite am PC) ----------
+function pcStundeOeffnen(key, datumIso) {
+  ansicht.kalSeite = { stunde: key, datum: datumIso }; ansicht.kalRueck = null; ansicht.kalRueckTab = null;
+  aktTab = "kalender"; aktKlasse = null; render(); scrollTo(0, 0);
+}
+function pcKlasseOeffnen(id, tab) {
+  aktTab = "klassen"; aktKlasse = id; _letzteKlasse = id;
+  ansicht.klasseTab = tab; ansicht.schuelerId = null; ansicht.seqId = ansicht.seqEdit = null;
+  render(); scrollTo(0, 0);
+}
+function pcHeuteHtml(stunden, termine, jetzt) {
+  const hhmm = `${pad2(jetzt.getHours())}:${pad2(jetzt.getMinutes())}`;
+  let naechsteGefunden = false;
+  const zeilen = [
+    ...stunden.map((s) => ({ art: "stunde", zeit: s.von || "99", s })),
+    ...termine.map((e) => ({ art: "termin", zeit: e.ganztag ? "" : e.von, e }))
+  ].sort((a, b) => a.zeit.localeCompare(b.zeit));
+  if (!zeilen.length) return `<div class="hinweis">Heute stehen keine Stunden und Termine an.</div>`;
+  return zeilen.map((z) => {
+    if (z.art === "termin") {
+      const e = z.e;
+      return `<div class="pczeile"><div class="pczeit"><b>${e.ganztag ? "ganztags" : esc(e.von)}</b>${e.ganztag ? "" : `<span>bis ${esc(e.bis)}</span>`}</div>
+        <span class="pcmarke-termin">Termin</span>
+        <div class="pctext"><b>${esc(e.titel)}</b><span>Outlook${e.ort ? " · " + esc(e.ort) : ""}</span></div></div>`;
+    }
+    const s = z.s, vorbei = (s.bis || s.von) < hhmm, thema = stundenThema(s), q = sequenzVon(s.info.seq);
+    let status = "";
+    if (s.info.ausfall) status = `<span class="pcstatus">fällt aus</span>`;
+    else if (vorbei) status = `<span class="pcstatus">gehalten ✓</span>`;
+    else if (!naechsteGefunden) { naechsteGefunden = true; status = `<span class="pcbald">als Nächstes</span>`; }
+    const unter = [q && !s.info.thema ? "" : q ? `Sequenz „${esc(q.titel)}“` : "", s.raum ? esc(s.raum) : "", s.info.onenote ? "OneNote verknüpft" : ""].filter(Boolean).join(" · ");
+    return `<button class="pczeile ${vorbei || s.info.ausfall ? "vorbei" : ""} ${status.includes("pcbald") ? "bald" : ""}" data-pcstunde="${esc(s.key)}" data-datum="${esc(s.datum)}">
+      <div class="pczeit"><b>${esc(String(s.nr))}.</b><span>${esc(s.von)}–${esc(s.bis)}</span></div>
+      ${stundenChip(s)}
+      <div class="pctext"><b class="${thema ? "" : "ohne"}">${thema ? esc(thema) : "noch kein Inhalt"}</b>${unter ? `<span>${unter}</span>` : ""}</div>
+      ${status}</button>`;
+  }).join("");
+}
+function renderPcStart(v) {
+  const jetzt = new Date(), iso = dISO(jetzt);
+  const frei = freiGrund(iso);
+  const wbMon = wochentag(jetzt) > 5 ? plusTage(montagVon(jetzt), 7) : montagVon(jetzt);
+  const wb = brauchtAB() ? wochenBuchstabe(wbMon) : null;
+  const kopf = [`KW ${kalenderwoche(jetzt)}`, wb ? `${wb}-Woche` : "", frei || ""].filter(Boolean).join(" · ");
+  const stunden = stundenAm(jetzt);
+  const naechste = naechsteStunde();
+
+  // Aufgaben: Überfälliges zuerst, dann nach Fälligkeit, ohne Datum zuletzt
+  const offen = todos().filter((t) => !t.erledigt).sort((a, b) => (a.faellig || "9999").localeCompare(b.faellig || "9999"));
+  const aufgaben = offen.slice(0, 6).map((t) => {
+    const kl = t.klasseId ? klasseVon(t.klasseId) : null, f = faelligText(t);
+    return `<li class="pcaufgabe"><input type="checkbox" id="pcT${esc(t.id)}" data-pchaken="${esc(t.id)}">
+      <label for="pcT${esc(t.id)}">${esc(t.text)}<span>${f ? (ueberfaellig(t) ? `<b class="pcfrist">${esc(f)}</b>` : esc(f)) : ""}${kl ? " " + klassenChip(kl) : ""}</span></label></li>`;
+  }).join("");
+
+  // Diese Woche: Mo–Fr (am Wochenende die nächste Woche)
+  const tage = [0, 1, 2, 3, 4].map((i) => {
+    const d = plusTage(wbMon, i), di = dISO(d), fr = freiGrund(di);
+    const st = stundenAm(d).filter((s) => !s.info.ausfall);
+    return `<button class="pctag ${di === iso ? "heute" : ""} ${fr ? "frei" : ""}" data-pctag="${di}">
+      <b>${TAGE[i]} ${d.getDate()}.${di === iso ? " · heute" : ""}</b>
+      ${fr ? `<span class="hinweis">${esc(fr)}</span>` : st.map((s) => `<span class="pcchip ${klassenFarbKlasse(klasseVon(s.klasseId))}">${esc(String(s.nr))} · ${esc(stundenName(s))}</span>`).join("")}
+    </button>`;
+  }).join("");
+
+  // Lehrplan-Stand: nur Ethikklassen, für die es einen Lehrplan gibt
+  const lp = klassenSortiert().filter((k) => fachVon(k) === "ethik" && LEHRPLAENE?.[k.zweig]).map((k) => {
+    const a = abdeckung(k), p = a.n ? Math.round(((a.b + a.a / 2) / a.n) * 100) : 0;
+    return `<button class="pclp" data-pclp="${esc(k.id)}"><span class="pclpkopf">${klassenChip(k)}<span class="hinweis">${a.b} von ${a.n} behandelt${a.a ? ` · ${a.a} angerissen` : ""}</span></span>
+      <span class="fortschritt"><span class="g" style="width:${p}%"></span></span></button>`;
+  }).join("");
+
+  v.innerHTML = `
+    <div class="pckopfzeile">
+      <div><div class="hinweis">${esc(kopf)}</div><h1>${esc(jetzt.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }))}</h1></div>
+      <div class="zeile"><button id="pcNeuTodo">+ Aufgabe</button>${naechste ? `<button class="primary" id="pcNaechste">Nächste Stunde öffnen</button>` : ""}</div>
+    </div>
+    <div class="pcraster">
+      <section class="karte pcbreit"><div class="pckarte-kopf"><h2>Heute im Unterricht</h2><button class="link" id="pcWoche">Woche ansehen</button></div>
+        <div id="pcHeute">${pcHeuteHtml(stunden, [], jetzt)}</div><div class="hinweis" id="pcOutlook"></div></section>
+      <section class="karte"><div class="pckarte-kopf"><h2>Aufgaben</h2><button class="link" id="pcAlleTodo">Alle ${offen.length}</button></div>
+        ${aufgaben ? `<ul class="pcaufgaben">${aufgaben}</ul>` : `<div class="hinweis">Nichts offen.</div>`}</section>
+      <section class="karte pcbreit"><div class="pckarte-kopf"><h2>${wbMon > jetzt ? "Nächste Woche" : "Diese Woche"}</h2></div><div class="pcwoche">${tage}</div></section>
+      <section class="karte"><div class="pckarte-kopf"><h2>Lehrplan-Stand</h2></div>${lp || `<div class="hinweis">Noch keine Ethikklasse angelegt.</div>`}</section>
+    </div>`;
+
+  const binden = () => v.querySelectorAll("[data-pcstunde]").forEach((b) => (b.onclick = () => pcStundeOeffnen(b.dataset.pcstunde, b.dataset.datum)));
+  binden();
+  $("#pcNeuTodo", v).onclick = () => { zeigeTab("todo"); ansicht.todoNeuOffen = true; render(); };
+  $("#pcAlleTodo", v).onclick = () => zeigeTab("todo");
+  $("#pcWoche", v).onclick = () => zeigeTab("unterricht");
+  if (naechste) $("#pcNaechste", v).onclick = () => pcStundeOeffnen(naechste.s.key, naechste.s.datum);
+  v.querySelectorAll("[data-pchaken]").forEach((c) => (c.onchange = () => {
+    const t = todos().find((x) => x.id === c.dataset.pchaken); if (!t) return;
+    t.erledigt = true; t.erledigtAm = new Date().toISOString(); speichern(); toast("Erledigt"); render();
+  }));
+  v.querySelectorAll("[data-pctag]").forEach((b) => (b.onclick = () => {
+    ansicht.kalSeite = null; ansicht.kalDatum = b.dataset.pctag; ansicht.kalModus = "tag"; aktTab = "kalender"; aktKlasse = null; render(); scrollTo(0, 0);
+  }));
+  v.querySelectorAll("[data-pclp]").forEach((b) => (b.onclick = () => pcKlasseOeffnen(b.dataset.pclp, "lehrplan")));
+
+  // Outlook-Termine von heute nachladen (nur lesen)
+  const von = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
+  outlookTermine(von, plusTage(von, 1)).then((ev) => {
+    if (aktTab !== "start" || !$("#pcHeute")) return;
+    if (ev === null) { $("#pcOutlook").textContent = outlookFehler === "anmelden" ? "Outlook-Termine erscheinen, sobald du dich mit Microsoft anmeldest." : ""; return; }
+    $("#pcHeute").innerHTML = pcHeuteHtml(stunden, termineAm(ev, jetzt), new Date());
+    binden();
+  });
+}
+
+// ---------- Klasse zweispaltig: links die Stunden, rechts Planung, Schüler oder Lehrplan ----------
+const _renderKlasseV17 = renderKlasse;
+renderKlasse = async function (v, k) {
+  if (!k || !istPC()) return _renderKlasseV17(v, k);
+  if (_letzteKlasse !== k.id) { ansicht.klasseTab = "schueler"; ansicht.schuelerId = null; ansicht.seqId = ansicht.seqEdit = null; _letzteKlasse = k.id; }
+  if (!ansicht.klasseTab || ansicht.klasseTab === "stunden") ansicht.klasseTab = "schueler";
+  const r = await _renderKlasseV17(v, k);
+  if (aktKlasse !== k.id || $(".pczwei", v)) return r;
+
+  const rechts = document.createElement("div");
+  rechts.className = "pcrechts";
+  while (v.firstChild) rechts.appendChild(v.firstChild);
+  const reiter = $(".ktabs", rechts);
+  if (reiter) { $('[data-ktab="stunden"]', reiter)?.remove(); reiter.classList.remove("vier"); }
+
+  v.innerHTML = `<div class="pczwei"><section class="karte pclinks">
+      <div class="pckarte-kopf"><h2>Stunden</h2><div class="zeile"><button class="klein" id="pcPlan">Stundenplan</button><button class="klein" id="pcKlBearb">Klasse bearbeiten</button></div></div>
+      <div id="pcBearbForm"></div><div id="pcStunden" class="pcstd"></div></section></div>`;
+  $(".pczwei", v).appendChild(rechts);
+  renderKlassenStunden($("#pcStunden", v), k);
+  $("#pcPlan", v).onclick = zumStundenplan;
+  $("#pcKlBearb", v).onclick = () => klassenFormular($("#pcBearbForm", v), k);
+
+  // Gehaltene Stunden ohne Inhalt zu einer Zeile zusammenfassen
+  const gehalten = $$("#pcStunden .ksblock", v)[1];
+  if (gehalten) {
+    const ohne = [...gehalten.querySelectorAll("li")].filter((li) => li.querySelector(".ksthema.ohne") && !li.querySelector(".kszeile.ausfall"));
+    ohne.forEach((li) => li.classList.add("pcohne"));
+    if (ohne.length === gehalten.querySelectorAll("li").length) gehalten.classList.add("nurohne");
+    if (ohne.length) {
+      gehalten.insertAdjacentHTML("beforeend", `<button class="pcnachtragen" id="pcOhne">${ohne.length} Stunde${ohne.length === 1 ? "" : "n"} ohne Inhalt – anzeigen und nachtragen</button>`);
+      $("#pcOhne", v).onclick = (e) => { $("#pcStunden", v).classList.add("alle"); e.target.remove(); };
+    }
+  }
+  return r;
+};
+const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+
+// ---------- Einbindung ----------
+const _renderV17 = render;
+render = function () {
+  pcRahmen();
+  const start = istPC() && aktTab === "start";
+  document.body.classList.toggle("pcstart", start);
+  if (start) {
+    if (typeof endlosAufraeumen === "function") { endlosAufraeumen(); $("#view").classList.remove("endlos"); }
+    renderAccount(); kopfzeile();
+    return renderPcStart($("#view"));
+  }
+  return _renderV17();
+};
+
+const _renderEinstellungenV17 = renderEinstellungen;
+renderEinstellungen = function (v) {
+  _renderEinstellungenV17(v);
+  v.querySelectorAll(".hinweis").forEach((h) => { if (/^Version /.test(h.textContent)) h.textContent = "Version " + APP_VERSION_V17; });
+  const akt = pcAnsichtWahl() === "klassisch" ? "klassisch" : "neu";
+  const karte = `<div class="karte">
+    <strong>Ansicht am PC</strong>
+    <div class="segment breit pcwahl">${[["neu", "Neu mit Seitenleiste"], ["klassisch", "Klassisch"]].map(([w, t]) =>
+      `<button data-pcansicht="${w}" class="${w === akt ? "aktiv" : ""}">${t}</button>`).join("")}</div>
+    <div class="hinweis">Gilt nur für breite Bildschirme (ab 1000 px) auf diesem Gerät. „Klassisch“ zeigt die App wie bis Version 1.6.</div>
+  </div>`;
+  const erste = v.querySelector(":scope > .karte");
+  if (erste) erste.insertAdjacentHTML("afterend", karte); else v.insertAdjacentHTML("afterbegin", karte);
+  v.querySelectorAll("button[data-pcansicht]").forEach((b) => (b.onclick = () => {
+    pcAnsichtSetzen(b.dataset.pcansicht);
+    toast(b.dataset.pcansicht === "klassisch" ? "Klassische Ansicht" : "Neue PC-Ansicht");
+    render();
+  }));
+};

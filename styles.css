@@ -799,3 +799,96 @@ body:has(#kInhaltKal) .kmtag.anders { background: var(--bg); }
 .klspalte { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .klspalte h2 { margin: 0; font-size: 18px; }
 .klkacheln > .klkachel.neu { grid-column: 1 / -1; min-height: 80px; }
+
+/* ============================================================
+   PC-ANSICHT (v1.7) – nur ab 1000 px und wenn nicht „Klassisch“ gewählt
+   ============================================================ */
+.pcnav { display: none; }
+html.pc body { padding-left: 248px; }
+html.pc .pcnav { display: flex; flex-direction: column; gap: 20px; position: fixed; inset: 0 auto 0 0; width: 248px; box-sizing: border-box;
+  padding: 20px 14px; background: var(--f-haupt); color: var(--f-weiss); z-index: 7; overflow-y: auto; }
+html.pc .pcnav[hidden] { display: none; }
+.pcmarke { display: flex; align-items: center; gap: 10px; padding: 4px 10px; font-size: 18px; font-weight: 700; }
+.pclogo { width: 34px; height: 34px; border-radius: 9px; background: var(--f-akzent); color: var(--f-text); display: grid; place-items: center; font-size: 15px; }
+.pcliste, .pcunten { display: flex; flex-direction: column; gap: 2px; }
+.pcunten { margin-top: auto; }
+.pcnav button[data-pcziel] { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--k-blau); font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; }
+.pcnav button[data-pcziel]:hover { background: rgba(255,255,255,.08); color: var(--f-weiss); }
+.pcnav button[data-pcziel].aktiv { background: rgba(255,255,255,.16); color: var(--f-weiss); font-weight: 600; }
+.pcnav .sym { width: 20px; height: 20px; flex: none; }
+.pczahl { margin-left: auto; background: var(--f-akzent); color: var(--f-text); font-size: 12px; border-radius: 999px; padding: 1px 8px; }
+.pcnav :focus-visible { outline: 2px solid var(--f-weiss); outline-offset: 2px; }
+#pcKonto .account { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 6px 0; font-size: 13px; color: var(--k-blau); }
+#pcKonto .account span { display: block; overflow-wrap: anywhere; }
+#pcKonto .account button { color: var(--f-weiss); }
+html.pc .zahnrad, html.pc #btnHeim { display: none; }
+
+/* Kopfzeile wird zur Seitenüberschrift */
+html.pc .topbar { background: inherit; color: var(--text); min-height: 64px; padding: 16px 32px 4px; }
+html.pc .topbar .brand { font-size: 24px; }
+html.pc .topbar :focus-visible { outline-color: var(--aktiv-text); }
+html.pc .heim.zurueck { border: 1px solid var(--rand); background: var(--karte); }
+html.pc body.pcstart .topbar { display: none; }
+html.pc main { max-width: 1280px; padding: 12px 32px 40px; }
+html.pc body.osbreit main { max-width: 1500px; }
+
+/* Übersicht */
+.pckopfzeile { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 16px 0 20px; }
+.pckopfzeile h1 { margin: 4px 0 0; font-size: 30px; letter-spacing: -.01em; }
+.pckopfzeile .zeile button { padding: 10px 16px; font-weight: 600; }
+.pcraster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.pcraster .karte { margin: 0; padding: 20px 22px; }
+.pcbreit { grid-column: span 2; }
+.pckarte-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.pckarte-kopf h2 { margin: 0; font-size: 17px; }
+button.link { border: 0; background: none; padding: 4px 0; color: var(--aktiv-text); font-size: 14px; font-weight: 500; text-decoration: underline; cursor: pointer; }
+#pcHeute { display: flex; flex-direction: column; gap: 10px; }
+.pczeile { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; padding: 12px 16px; border-radius: 12px;
+  border: 2px solid transparent; background: var(--bg); color: var(--text); text-align: left; font: inherit; }
+button.pczeile { cursor: pointer; }
+.pczeile.vorbei { opacity: .7; }
+.pczeile.bald { border-color: var(--aktiv-text); background: var(--karte); }
+.pczeit { width: 92px; flex: none; display: flex; flex-direction: column; font-size: 13px; color: var(--nebentext); }
+.pczeit b { color: var(--text); font-size: 14px; }
+.pctext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pctext b { font-size: 15px; }
+.pctext b.ohne { font-weight: 500; color: var(--nebentext); font-style: italic; }
+.pctext span { font-size: 13px; color: var(--nebentext); }
+.pcstatus { font-size: 13px; color: var(--nebentext); white-space: nowrap; }
+.pcbald { font-size: 12px; font-weight: 700; background: var(--akzent); color: var(--auf-akzent); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.pcmarke-termin { font-size: 14px; font-weight: 700; border-radius: 999px; padding: 4px 12px; background: var(--k-orange); color: var(--k-orange-text); }
+.pcaufgaben { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.pcaufgabe { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.pcaufgabe input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--haupt); flex: none; }
+.pcaufgabe label { display: flex; flex-direction: column; gap: 4px; margin: 0; font-weight: 400; cursor: pointer; }
+.pcaufgabe label > span { font-size: 13px; color: var(--nebentext); }
+.pcfrist { background: var(--akzent); color: var(--auf-akzent); border-radius: 999px; padding: 1px 8px; font-size: 12px; }
+.pcwoche { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.pctag { display: flex; flex-direction: column; gap: 6px; align-items: stretch; padding: 10px; border-radius: 10px; border: 2px solid transparent;
+  background: var(--bg); color: var(--text); text-align: left; font: inherit; cursor: pointer; min-height: 96px; }
+.pctag b { font-size: 13px; }
+.pctag.heute { border-color: var(--aktiv-text); background: var(--karte); }
+.pctag.heute b { color: var(--aktiv-text); }
+.pctag.frei { background: var(--f-hellgelb); color: var(--f-text); }
+.pcchip { font-size: 12px; font-weight: 600; border-radius: 6px; padding: 3px 6px; background: var(--kl-flaeche, var(--weich)); color: var(--kl-schrift, var(--text));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pclp { display: block; width: 100%; border: 0; background: none; padding: 6px 0; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+.pclpkopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pclp .fortschritt { height: 8px; margin: 6px 0 4px; border: 0; background: var(--rand); }
+
+/* Klasse zweispaltig */
+.pczwei { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
+.pclinks { margin: 0; padding: 20px 22px; }
+.pclinks .zeile { gap: 6px; }
+.pcrechts > .karte:last-child { margin-bottom: 0; }
+.pcrechts > .ktabs { margin-top: 0; }
+.pcstd:not(.alle) li.pcohne, .pcstd:not(.alle) .nurohne .ksmehr { display: none; }
+#pcOutlook:not(:empty) { margin-top: 10px; }
+.pcnachtragen { width: 100%; margin-top: 8px; padding: 12px 14px; border: 1px dashed var(--rand); border-radius: 10px; background: var(--karte);
+  color: var(--aktiv-text); font-weight: 600; text-align: left; cursor: pointer; }
+@media (max-width: 1180px) { .pcraster { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pcbreit { grid-column: span 2; } .pcraster > :nth-child(3) { order: 4; } }
+
+/* Dunkel: Kacheln und Flächen gedämpft */
+html.pc[data-design="dunkel"] .pctag.frei { background: var(--f-haupt); color: var(--f-grund); }
+@media (prefers-color-scheme: dark) { html.pc:not([data-design]) .pctag.frei { background: var(--f-haupt); color: var(--f-grund); } }

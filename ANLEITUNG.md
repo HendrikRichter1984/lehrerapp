@@ -80,3 +80,9 @@ Hinweis: Im Repository liegen nur die Programmdateien. Deine Daten, Schlüssel u
 
 Neue ZIP entpacken und die Dateien im GitHub-Repository ersetzen (*Add file → Upload files*).
 Die App aktualisiert sich beim nächsten Öffnen. Deine Daten bleiben erhalten.
+
+## PC-Ansicht (ab Version 1.7)
+
+Auf breiten Bildschirmen (ab 1000 px, z. B. Surface) zeigt die App links eine Seitenleiste, als Startseite eine Übersicht
+(heutiger Unterricht, Aufgaben, Woche, Lehrplan-Stand) und Klassen zweispaltig: links die Stunden, rechts Planung, Schüler oder Lehrplan.
+Am Handy bleibt alles wie bisher. Zurück zur alten Darstellung: **Einstellungen → Ansicht am PC → Klassisch**.

@@ -824,6 +824,20 @@ html.pc .pcnav[hidden] { display: none; }
 #pcKonto .account button { color: var(--f-weiss); }
 html.pc .zahnrad, html.pc #btnHeim { display: none; }
 
+/* v1.8: Gespräche */
+.kev.g { border-left-color: var(--kat-violett); background: var(--karte); }
+button.kev[data-gesp], button.kev[data-termin], button.pczeile { cursor: pointer; }
+.gplus { font-size: 12px; font-weight: 600; color: var(--aktiv-text); white-space: nowrap; }
+.pcmarke-termin.g { background: var(--k-violett); color: var(--k-violett-text); }
+.gkopf { display: flex; gap: 12px; margin-bottom: 16px; }
+.gkopf button { flex: none; }
+.gkopf input { flex: 1; min-width: 0; }
+.gkarte { --kf: var(--kat-violett); }
+.gtext { white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; }
+.gergebnis { min-height: 90px; }
+.gwann { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 16px; }
+.gkachel { grid-column: 1 / -1; }
+
 /* v1.7.2: Seitenleiste zuklappen – es bleiben nur die Symbole */
 .pcklappen { display: grid; place-items: center; width: 36px; height: 36px; flex: none; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--k-blau); cursor: pointer; }
 .pcklappen:hover { background: rgba(255,255,255,.08); color: var(--f-weiss); }

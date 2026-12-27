@@ -64,6 +64,8 @@ Hinweis: Im Repository liegen nur die Programmdateien. Deine Daten, Schlüssel u
 - In der Klasse erscheinen deine OneNote-Seiten. **KI-Zuordnung** → Vorschlag prüfen,
   bei Bedarf anpassen → **Bestätigen**. Nur bestätigte Zuordnungen zählen für die Abdeckung.
 - **Text einfügen:** Stunden ohne OneNote erfassen (oder zum Ausprobieren vor der Microsoft-Einrichtung).
+- **Gespräche:** *+ Gespräch* hält kurz fest, mit wem, worum es ging und was vereinbart wurde. Outlook-Termine bis heute lassen sich im
+  Kalender (Tag oder Woche) antippen und protokollieren. Alle Gespräche stehen auch im Kalender der App, in Outlook wird nichts geändert.
 - **Lehrplan:** Übersicht beider Fachlehrpläne.
 
 ## Gut zu wissen

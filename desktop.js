@@ -2,7 +2,7 @@
 // Am Handy bleibt alles wie bisher. In den Einstellungen lässt sich die klassische Ansicht zurückholen.
 "use strict";
 
-const APP_VERSION_V17 = "1.7.3";
+const APP_VERSION_V17 = "1.8.0";
 const PC_BREITE = matchMedia("(min-width: 1000px)");
 const PC_SCHLUESSEL = "lehrerapp.pcansicht";
 function pcAnsichtWahl() { try { return localStorage.getItem(PC_SCHLUESSEL) || "neu"; } catch { return "neu"; } }
@@ -10,7 +10,7 @@ function pcAnsichtSetzen(w) { try { if (w === "neu") localStorage.removeItem(PC_
 const istPC = () => PC_BREITE.matches && pcAnsichtWahl() !== "klassisch";
 
 // ---------- Seitenleiste ----------
-const PC_NAV = [["start", "Übersicht"], ["unterricht", "Unterricht"], ["kalender", "Kalender"], ["klassen", "Klassen"], ["todo", "To Do"], ["oberstufe", "Oberstufe"], ["lehrplan", "Lehrplan"]];
+const PC_NAV = [["start", "Übersicht"], ["unterricht", "Unterricht"], ["kalender", "Kalender"], ["klassen", "Klassen"], ["todo", "To Do"], ["gespraeche", "Gespräche"], ["oberstufe", "Oberstufe"], ["lehrplan", "Lehrplan"]];
 // Zugeklappt bleiben nur die Symbole stehen; die Wahl merkt sich das Gerät
 const PC_LEISTE = "lehrerapp.seitenleisteZu";
 const pcLeisteZu = () => lsGet(PC_LEISTE, false) === true;
@@ -140,9 +140,10 @@ function pcHeuteHtml(stunden, termine, jetzt) {
   return zeilen.map((z) => {
     if (z.art === "termin") {
       const e = z.e;
-      return `<div class="pczeile"><div class="pczeit"><b>${e.ganztag ? "ganztags" : esc(e.von)}</b>${e.ganztag ? "" : `<span>bis ${esc(e.bis)}</span>`}</div>
-        <span class="pcmarke-termin">Termin</span>
-        <div class="pctext"><b>${esc(e.titel)}</b><span>Outlook${e.ort ? " · " + esc(e.ort) : ""}</span></div></div>`;
+      const attr = gespAttribut(e), tag = attr ? "button" : "div", g = e.gespraech;
+      return `<${tag} class="pczeile" ${attr}><div class="pczeit"><b>${e.ganztag ? "ganztags" : esc(e.von)}</b>${e.ganztag || !e.bis ? "" : `<span>bis ${esc(e.bis)}</span>`}</div>
+        <span class="pcmarke-termin ${e.eigen ? "g" : ""}">${e.eigen ? "Gespräch" : "Termin"}</span>
+        <div class="pctext"><b>${esc(e.titel)}</b><span>${g ? esc(g.ergebnis) || "protokolliert" : "Outlook" + (e.ort ? " · " + esc(e.ort) : "")}</span></div>${attr && !g ? `<span class="gplus">+ Protokoll</span>` : ""}</${tag}>`;
     }
     const s = z.s, vorbei = (s.bis || s.von) < hhmm, thema = stundenThema(s), q = sequenzVon(s.info.seq);
     let status = "";
@@ -187,11 +188,11 @@ function renderPcStart(v) {
   v.innerHTML = `
     <div class="pckopfzeile">
       <div><div class="hinweis">${esc(kopf)}</div><h1>${esc(jetzt.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }))}</h1></div>
-      <div class="zeile"><button id="pcNeuTodo">+ Aufgabe</button>${naechste ? `<button class="primary" id="pcNaechste">Nächste Stunde öffnen</button>` : ""}</div>
+      <div class="zeile"><button id="pcNeuGesp">+ Gespräch</button><button id="pcNeuTodo">+ Aufgabe</button>${naechste ? `<button class="primary" id="pcNaechste">Nächste Stunde öffnen</button>` : ""}</div>
     </div>
     <div class="pcraster">
       <section class="karte pcbreit"><div class="pckarte-kopf"><h2>Heute im Unterricht</h2><button class="link" id="pcWoche">Woche ansehen</button></div>
-        <div id="pcHeute">${pcHeuteHtml(stunden, [], jetzt)}</div><div class="hinweis" id="pcOutlook"></div></section>
+        <div id="pcHeute">${pcHeuteHtml(stunden, kalTermineAm([], jetzt), jetzt)}</div><div class="hinweis" id="pcOutlook"></div></section>
       <section class="karte"><div class="pckarte-kopf"><h2>Aufgaben</h2><button class="link" id="pcAlleTodo">Alle ${offen.length}</button></div>
         ${aufgaben ? `<ul class="pcaufgaben">${aufgaben}</ul>` : `<div class="hinweis">Nichts offen.</div>`}</section>
       <section class="karte pcbreit"><div class="pckarte-kopf"><h2>${wbMon > jetzt ? "Nächste Woche" : "Diese Woche"}</h2></div><div class="pcwoche">${tage}</div></section>
@@ -204,7 +205,8 @@ function renderPcStart(v) {
     </div>`;
   pcMonatZeichnen(v);
 
-  const binden = () => v.querySelectorAll("[data-pcstunde]").forEach((b) => (b.onclick = () => pcStundeOeffnen(b.dataset.pcstunde, b.dataset.datum)));
+  const binden = () => { gespBinden(v); v.querySelectorAll("[data-pcstunde]").forEach((b) => (b.onclick = () => pcStundeOeffnen(b.dataset.pcstunde, b.dataset.datum))); };
+  $("#pcNeuGesp", v).onclick = () => gespOeffnen({ vorgabe: gespVorschlag() });
   binden();
   $("#pcNeuTodo", v).onclick = () => { zeigeTab("todo"); ansicht.todoNeuOffen = true; render(); };
   $("#pcAlleTodo", v).onclick = () => zeigeTab("todo");
@@ -221,7 +223,7 @@ function renderPcStart(v) {
   outlookTermine(von, plusTage(von, 1)).then((ev) => {
     if (aktTab !== "start" || !$("#pcHeute")) return;
     if (ev === null) { $("#pcOutlook").textContent = outlookFehler === "anmelden" ? "Outlook-Termine erscheinen, sobald du dich mit Microsoft anmeldest." : ""; return; }
-    $("#pcHeute").innerHTML = pcHeuteHtml(stunden, termineAm(ev, jetzt), new Date());
+    $("#pcHeute").innerHTML = pcHeuteHtml(stunden, kalTermineAm(ev, jetzt), new Date());
     binden();
   });
 }

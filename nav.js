@@ -4,7 +4,7 @@
 const NAV = { stapel: [], aus: false, still: 0 };
 // Die App setzt die Scrollposition selbst, der Browser soll sie bei Zurück nicht überschreiben
 try { history.scrollRestoration = "manual"; } catch {}
-const NAV_FELDER = ["klasseTab", "schuelerId", "kalSeite", "kalRueck", "kalRueckTab", "seqId", "seqEdit", "planRueck", "todoEdit", "todoKlasse", "lpSp", "lpZweig"];
+const NAV_FELDER = ["klasseTab", "schuelerId", "kalSeite", "kalRueck", "kalRueckTab", "seqId", "seqEdit", "planRueck", "todoEdit", "todoKlasse", "lpSp", "lpZweig", "gespSeite", "gespRueck"];
 
 function navZustand() {
   const z = { aktTab, aktKlasse: aktKlasse || null, kalModus: ansicht.kalModus || null, kalDatum: ansicht.kalDatum || null };
@@ -14,7 +14,7 @@ function navZustand() {
 // Nur das, was eine eigene „Seite“ ausmacht, zählt für den Verlauf
 function navSchluessel(z) {
   return JSON.stringify([z.aktTab, z.aktTab === "klassen" ? z.aktKlasse : null, z.aktTab === "klassen" && z.aktKlasse ? z.klasseTab : null,
-    z.aktTab === "klassen" && z.aktKlasse ? [z.schuelerId, z.seqId, z.seqEdit] : null, z.aktTab === "kalender" ? [z.kalSeite, z.kalSeite ? null : z.kalModus || "monat"] : null, z.aktTab === "todo" ? z.todoEdit : null, z.aktTab === "lehrplan" ? z.lpSp : null]);
+    z.aktTab === "klassen" && z.aktKlasse ? [z.schuelerId, z.seqId, z.seqEdit] : null, z.aktTab === "kalender" ? [z.kalSeite, z.kalSeite ? null : z.kalModus || "monat"] : null, z.aktTab === "todo" ? z.todoEdit : null, z.aktTab === "lehrplan" ? z.lpSp : null, z.aktTab === "gespraeche" && z.gespSeite ? z.gespSeite.id || "neu" : null]);
 }
 function navPruefen() {
   if (NAV.aus) return;

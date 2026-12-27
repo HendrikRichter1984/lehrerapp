@@ -338,6 +338,7 @@ async function renderKalender(v) {
           ${menuOffen ? `<div class="kmenu">
       <div class="kmenuzeile">
         <button class="klein" id="kNeu">+ Stunde eintragen</button>
+        <button class="klein" id="kGesp">+ Gespräch</button>
         <button class="klein" id="kPlan">Stundenplan</button>
         <button class="klein" id="kHeute2">Heute</button>
       </div>
@@ -369,6 +370,7 @@ async function renderKalender(v) {
   if (menuOffen) {
     $("#kHeute2").onclick = heute;
     $("#kPlan").onclick = () => { z.kalSeite = "plan"; z.kalMenu = false; ansicht.planRueck = null; renderKalender(v); };
+    $("#kGesp").onclick = () => { z.kalMenu = false; gespOeffnen({ vorgabe: gespVorschlag(modus === "tag" ? z.kalDatum : null) }); };
     $("#kNeu").onclick = () => { z.kalSeite = "neu"; z.kalMenu = false; renderKalender(v); };
     $("#fOutlook").onchange = (e) => { k.anzeigen.outlook = e.target.checked; speichern(); renderKalender(v); };
     $("#fUnterricht").onchange = (e) => { k.anzeigen.unterricht = e.target.checked; speichern(); renderKalender(v); };
@@ -487,19 +489,21 @@ function stundeHtml(s) {
   </button>`;
 }
 function terminHtml(e) {
-  return `<div class="kev o"><span class="kzeit">${e.ganztag ? "ganztägig" : esc(e.von) + "–" + esc(e.bis)}</span>
-    <span class="ktitel">${esc(e.titel)}</span>${e.ort ? `<span class="hinweis">${esc(e.ort)}</span>` : ""}</div>`;
+  const attr = gespAttribut(e), tag = attr ? "button" : "div", g = e.gespraech;
+  return `<${tag} class="kev ${e.eigen ? "g" : "o"}" ${attr}><span class="kzeit">${e.ganztag ? "ganztägig" : esc(gespZeit(e))}</span>
+    <span class="ktitel">${g ? "💬 " : ""}${esc(e.titel)}</span>${e.ort ? `<span class="hinweis">${esc(e.ort)}</span>` : ""}${g
+      ? (g.ergebnis ? `<span class="kthema">${esc(g.ergebnis)}</span>` : "") : attr ? `<span class="gplus">+ Protokoll</span>` : ""}</${tag}>`;
 }
 function tageHtml(von, anzahl, ev, gross) {
   const k = kal(), heute = dISO(new Date());
   let tage = [];
   for (let i = 0; i < anzahl; i++) tage.push(plusTage(von, i));
-  if (anzahl === 7 && !k.anzeigen.wochenende) tage = tage.filter((d) => wochentag(d) <= 5 || termineAm(ev, d).length || (k.anzeigen.unterricht && stundenAm(d).length));
+  if (anzahl === 7 && !k.anzeigen.wochenende) tage = tage.filter((d) => wochentag(d) <= 5 || kalTermineAm(ev, d).length || (k.anzeigen.unterricht && stundenAm(d).length));
   const spalten = tage.map((d) => {
     const iso = dISO(d), fi = freiInfo(iso), frei = fi && fi.name;
     const we = wochentag(d) > 5;
     const st = k.anzeigen.unterricht ? stundenAm(d) : [];
-    const te = termineAm(ev, d);
+    const te = kalTermineAm(ev, d);
     const eintraege = [
       ...te.filter((e) => e.ganztag).map((e) => ({ s: "", h: terminHtml(e) })),
       ...te.filter((e) => !e.ganztag).map((e) => ({ s: e.von, h: terminHtml(e) })),
@@ -525,7 +529,7 @@ function monatsZelle(x, ev, monat) {
   const k = kal(), heute = dISO(new Date());
   const iso = dISO(x), fi = freiInfo(iso), frei = fi && fi.name;
   const st = k.anzeigen.unterricht ? stundenAm(x).filter((s) => !s.info.ausfall) : [];
-  const te = termineAm(ev, x);
+  const te = kalTermineAm(ev, x);
   const offen = st.filter((s) => !stundenThema(s)).length;
   const monatKlasse = monat == null ? (x.getMonth() % 2 ? "mung" : "") : (x.getMonth() !== monat ? "anders" : "");
   const td = k.anzeigen.aufgaben && typeof todosAm === "function" ? todosAm(iso).length : 0; // Aufgaben nur auf Wunsch (Menü ⋯)
@@ -534,7 +538,7 @@ function monatsZelle(x, ev, monat) {
   return `<button class="kmtag ${monatKlasse} ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : wochentag(x) > 5 ? "wochenende" : ""}" data-tag="${iso}" title="${esc(frei || "")}">
       <span class="kmoben">${nummer}${te.length > MONAT_MAX ? `<span class="kmehr">+${te.length - MONAT_MAX}<span> weitere</span></span>` : ""}</span>
       <span class="kminfo ${td && st.length ? "beides" : ""}">${td ? `<span class="kmp td">☐ ${td}</span>` : ""}${st.length ? `<span class="kmp u" title="${offen ? offen + " ohne Inhalt" : ""}">${st.reduce((n, y) => n + stundenGewicht(y), 0)}<span class="kmstd"> Std.</span></span>` : ""}${name ? `<span class="kmp f" title="${esc(frei)}">${esc(kurzName(frei))}</span>` : ""}</span>
-      ${te.slice(0, MONAT_MAX).map((e) => `<span class="kmt" title="${esc((e.ganztag ? "ganztägig" : e.von + "–" + e.bis) + " · " + e.titel)}">${e.ganztag ? "" : `<i>${esc(e.von)}</i> `}${esc(e.titel)}</span>`).join("")}
+      ${te.slice(0, MONAT_MAX).map((e) => `<span class="kmt" title="${esc((e.ganztag ? "ganztägig" : gespZeit(e)) + " · " + e.titel)}">${e.gespraech ? "💬 " : ""}${e.ganztag ? "" : `<i>${esc(e.von)}</i> `}${esc(e.titel)}</span>`).join("")}
     </button>`;
 }
 function monatHtml(d, von, bis, ev) {
@@ -669,6 +673,7 @@ function endlosMonatSpringen(r) {
 }
 
 function bindeKalInhalt(v, el) {
+  gespBinden(el);
   el.querySelectorAll("[data-todo]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); todoOeffnen(b.dataset.todo); }));
   el.querySelectorAll("[data-stunde]").forEach((b) => (b.onclick = () => {
     ansicht.kalSeite = { stunde: b.dataset.stunde, datum: b.dataset.datum }; renderKalender(v); scrollTo(0, 0);

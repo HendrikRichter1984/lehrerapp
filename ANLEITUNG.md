@@ -84,5 +84,5 @@ Die App aktualisiert sich beim nächsten Öffnen. Deine Daten bleiben erhalten.
 ## PC-Ansicht (ab Version 1.7)
 
 Auf breiten Bildschirmen (ab 1000 px, z. B. Surface) zeigt die App links eine Seitenleiste, als Startseite eine Übersicht
-(heutiger Unterricht, Aufgaben, Woche, Lehrplan-Stand) und Klassen zweispaltig: links die Stunden, rechts Planung, Schüler oder Lehrplan.
+(heutiger Unterricht, Aufgaben, Woche, kleiner Monatskalender) und Klassen zweispaltig: links die Stunden, rechts Planung, Schüler oder Lehrplan.
 Am Handy bleibt alles wie bisher. Zurück zur alten Darstellung: **Einstellungen → Ansicht am PC → Klassisch**.

@@ -2,7 +2,7 @@
 // Am Handy bleibt alles wie bisher. In den Einstellungen lässt sich die klassische Ansicht zurückholen.
 "use strict";
 
-const APP_VERSION_V17 = "1.7.0";
+const APP_VERSION_V17 = "1.7.1";
 const PC_BREITE = matchMedia("(min-width: 1000px)");
 const PC_SCHLUESSEL = "lehrerapp.pcansicht";
 function pcAnsichtWahl() { try { return localStorage.getItem(PC_SCHLUESSEL) || "neu"; } catch { return "neu"; } }
@@ -41,10 +41,30 @@ function pcStundeOeffnen(key, datumIso) {
   ansicht.kalSeite = { stunde: key, datum: datumIso }; ansicht.kalRueck = null; ansicht.kalRueckTab = null;
   aktTab = "kalender"; aktKlasse = null; render(); scrollTo(0, 0);
 }
-function pcKlasseOeffnen(id, tab) {
-  aktTab = "klassen"; aktKlasse = id; _letzteKlasse = id;
-  ansicht.klasseTab = tab; ansicht.schuelerId = null; ansicht.seqId = ansicht.seqEdit = null;
-  render(); scrollTo(0, 0);
+function pcTagOeffnen(datumIso) {
+  ansicht.kalSeite = null; ansicht.kalDatum = datumIso; ansicht.kalModus = "tag"; aktTab = "kalender"; aktKlasse = null; render(); scrollTo(0, 0);
+}
+// Kleiner Monatskalender: immer sechs Wochen, damit die Höhe beim Blättern gleich bleibt
+function pcMonatZeichnen(v) {
+  const heute = new Date(), heuteIso = dISO(heute);
+  const erster = ansicht.pcMonat ? ausISO(ansicht.pcMonat) : new Date(heute.getFullYear(), heute.getMonth(), 1);
+  const start = montagVon(erster);
+  let h = `<span class="pcmkw">KW</span>${TAGE.map((t) => `<span class="pcmwt">${t}</span>`).join("")}`;
+  for (let i = 0; i < 42; i++) {
+    const d = plusTage(start, i), iso = dISO(d), fi = freiInfo(iso);
+    if (i % 7 === 0) h += `<span class="pcmkw">${kalenderwoche(d)}</span>`;
+    const name = `${TAGE_LANG[wochentag(d) - 1]}, ${d.getDate()}. ${MONATE[d.getMonth()]}${fi ? ` · ${fi.name}` : ""}`;
+    h += `<button class="pcmtag ${d.getMonth() !== erster.getMonth() ? "anders" : ""} ${fi ? "frei" : wochentag(d) > 5 ? "we" : ""} ${iso === heuteIso ? "heute" : ""}"
+      data-pcmtag="${iso}" title="${esc(name)}" aria-label="${esc(name)}" ${iso === heuteIso ? 'aria-current="date"' : ""}>${d.getDate()}</button>`;
+  }
+  $("#pcmTitel", v).textContent = `${MONATE[erster.getMonth()]} ${erster.getFullYear()}`;
+  const raster = $("#pcmRaster", v);
+  raster.innerHTML = h;
+  raster.querySelectorAll("[data-pcmtag]").forEach((b) => (b.onclick = () => pcTagOeffnen(b.dataset.pcmtag)));
+  const blaettern = (r) => { ansicht.pcMonat = dISO(new Date(erster.getFullYear(), erster.getMonth() + r, 1)); pcMonatZeichnen(v); };
+  $("#pcmZur", v).onclick = () => blaettern(-1);
+  $("#pcmVor", v).onclick = () => blaettern(1);
+  $("#pcmTitel", v).onclick = () => { ansicht.pcMonat = null; pcMonatZeichnen(v); };
 }
 function pcHeuteHtml(stunden, termine, jetzt) {
   const hhmm = `${pad2(jetzt.getHours())}:${pad2(jetzt.getMinutes())}`;
@@ -101,13 +121,6 @@ function renderPcStart(v) {
     </button>`;
   }).join("");
 
-  // Lehrplan-Stand: nur Ethikklassen, für die es einen Lehrplan gibt
-  const lp = klassenSortiert().filter((k) => fachVon(k) === "ethik" && LEHRPLAENE?.[k.zweig]).map((k) => {
-    const a = abdeckung(k), p = a.n ? Math.round(((a.b + a.a / 2) / a.n) * 100) : 0;
-    return `<button class="pclp" data-pclp="${esc(k.id)}"><span class="pclpkopf">${klassenChip(k)}<span class="hinweis">${a.b} von ${a.n} behandelt${a.a ? ` · ${a.a} angerissen` : ""}</span></span>
-      <span class="fortschritt"><span class="g" style="width:${p}%"></span></span></button>`;
-  }).join("");
-
   v.innerHTML = `
     <div class="pckopfzeile">
       <div><div class="hinweis">${esc(kopf)}</div><h1>${esc(jetzt.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }))}</h1></div>
@@ -119,8 +132,13 @@ function renderPcStart(v) {
       <section class="karte"><div class="pckarte-kopf"><h2>Aufgaben</h2><button class="link" id="pcAlleTodo">Alle ${offen.length}</button></div>
         ${aufgaben ? `<ul class="pcaufgaben">${aufgaben}</ul>` : `<div class="hinweis">Nichts offen.</div>`}</section>
       <section class="karte pcbreit"><div class="pckarte-kopf"><h2>${wbMon > jetzt ? "Nächste Woche" : "Diese Woche"}</h2></div><div class="pcwoche">${tage}</div></section>
-      <section class="karte"><div class="pckarte-kopf"><h2>Lehrplan-Stand</h2></div>${lp || `<div class="hinweis">Noch keine Ethikklasse angelegt.</div>`}</section>
+      <section class="karte pcmonat" aria-label="Monatskalender">
+        <div class="pcmkopf"><button class="kpfeil" id="pcmZur" aria-label="voriger Monat">‹</button>
+          <h2 aria-live="polite"><button id="pcmTitel" title="Zum aktuellen Monat"></button></h2>
+          <button class="kpfeil" id="pcmVor" aria-label="nächster Monat">›</button></div>
+        <div class="pcmraster" id="pcmRaster"></div></section>
     </div>`;
+  pcMonatZeichnen(v);
 
   const binden = () => v.querySelectorAll("[data-pcstunde]").forEach((b) => (b.onclick = () => pcStundeOeffnen(b.dataset.pcstunde, b.dataset.datum)));
   binden();
@@ -132,10 +150,7 @@ function renderPcStart(v) {
     const t = todos().find((x) => x.id === c.dataset.pchaken); if (!t) return;
     t.erledigt = true; t.erledigtAm = new Date().toISOString(); speichern(); toast("Erledigt"); render();
   }));
-  v.querySelectorAll("[data-pctag]").forEach((b) => (b.onclick = () => {
-    ansicht.kalSeite = null; ansicht.kalDatum = b.dataset.pctag; ansicht.kalModus = "tag"; aktTab = "kalender"; aktKlasse = null; render(); scrollTo(0, 0);
-  }));
-  v.querySelectorAll("[data-pclp]").forEach((b) => (b.onclick = () => pcKlasseOeffnen(b.dataset.pclp, "lehrplan")));
+  v.querySelectorAll("[data-pctag]").forEach((b) => (b.onclick = () => pcTagOeffnen(b.dataset.pctag)));
 
   // Outlook-Termine von heute nachladen (nur lesen)
   const von = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
@@ -191,6 +206,7 @@ render = function () {
   pcRahmen();
   const start = istPC() && aktTab === "start";
   document.body.classList.toggle("pcstart", start);
+  if (!start) ansicht.pcMonat = null;   // die Übersicht beginnt wieder beim aktuellen Monat
   if (start) {
     if (typeof endlosAufraeumen === "function") { endlosAufraeumen(); $("#view").classList.remove("endlos"); }
     renderAccount(); kopfzeile();

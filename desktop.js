@@ -2,7 +2,7 @@
 // Am Handy bleibt alles wie bisher. In den Einstellungen lässt sich die klassische Ansicht zurückholen.
 "use strict";
 
-const APP_VERSION_V17 = "1.7.2";
+const APP_VERSION_V17 = "1.7.3";
 const PC_BREITE = matchMedia("(min-width: 1000px)");
 const PC_SCHLUESSEL = "lehrerapp.pcansicht";
 function pcAnsichtWahl() { try { return localStorage.getItem(PC_SCHLUESSEL) || "neu"; } catch { return "neu"; } }
@@ -62,27 +62,72 @@ function pcStundeOeffnen(key, datumIso) {
 function pcTagOeffnen(datumIso) {
   ansicht.kalSeite = null; ansicht.kalDatum = datumIso; ansicht.kalModus = "tag"; aktTab = "kalender"; aktKlasse = null; render(); scrollTo(0, 0);
 }
-// Kleiner Monatskalender: immer sechs Wochen, damit die Höhe beim Blättern gleich bleibt
-function pcMonatZeichnen(v) {
-  const heute = new Date(), heuteIso = dISO(heute);
-  const erster = ansicht.pcMonat ? ausISO(ansicht.pcMonat) : new Date(heute.getFullYear(), heute.getMonth(), 1);
-  const start = montagVon(erster);
-  let h = `<span class="pcmkw">KW</span>${TAGE.map((t) => `<span class="pcmwt">${t}</span>`).join("")}`;
-  for (let i = 0; i < 42; i++) {
-    const d = plusTage(start, i), iso = dISO(d), fi = freiInfo(iso);
-    if (i % 7 === 0) h += `<span class="pcmkw">${kalenderwoche(d)}</span>`;
-    const name = `${TAGE_LANG[wochentag(d) - 1]}, ${d.getDate()}. ${MONATE[d.getMonth()]}${fi ? ` · ${fi.name}` : ""}`;
-    h += `<button class="pcmtag ${d.getMonth() !== erster.getMonth() ? "anders" : ""} ${fi ? "frei" : wochentag(d) > 5 ? "we" : ""} ${iso === heuteIso ? "heute" : ""}"
+// Kleiner Monatskalender: Wochen laufen fortlaufend, sechs sind sichtbar; Titel und Hervorhebung folgen dem Scrollen
+const PCM_BLOCK = 52; // so viele Wochen kommen am Rand jeweils dazu
+function pcmWocheHtml(mon, heuteIso) {
+  let h = `<div class="pcmraster pcmwoche"><span class="pcmkw">${kalenderwoche(mon)}</span>`;
+  for (let i = 0; i < 7; i++) {
+    const d = plusTage(mon, i), iso = dISO(d), fi = freiInfo(iso);
+    const name = `${TAGE_LANG[i]}, ${d.getDate()}. ${MONATE[d.getMonth()]} ${d.getFullYear()}${fi ? ` · ${fi.name}` : ""}`;
+    h += `<button class="pcmtag anders ${fi ? "frei" : i > 4 ? "we" : ""} ${iso === heuteIso ? "heute" : ""}" tabindex="-1"
       data-pcmtag="${iso}" title="${esc(name)}" aria-label="${esc(name)}" ${iso === heuteIso ? 'aria-current="date"' : ""}>${d.getDate()}</button>`;
   }
-  $("#pcmTitel", v).textContent = `${MONATE[erster.getMonth()]} ${erster.getFullYear()}`;
-  const raster = $("#pcmRaster", v);
-  raster.innerHTML = h;
-  raster.querySelectorAll("[data-pcmtag]").forEach((b) => (b.onclick = () => pcTagOeffnen(b.dataset.pcmtag)));
-  const blaettern = (r) => { ansicht.pcMonat = dISO(new Date(erster.getFullYear(), erster.getMonth() + r, 1)); pcMonatZeichnen(v); };
+  return h + "</div>";
+}
+function pcMonatZeichnen(v) {
+  const box = $("#pcmWochen", v), titel = $("#pcmTitel", v), heute = new Date(), heuteIso = dISO(heute);
+  const wochen = (von, n) => Array.from({ length: n }, (_, i) => pcmWocheHtml(plusTage(von, 7 * i), heuteIso)).join("");
+  const abstand = (a, b) => Math.round((b - a) / (7 * 86400000));
+  const monatsStart = (d, r = 0) => new Date(d.getFullYear(), d.getMonth() + r, 1);
+  // Beim Neuzeichnen der Übersicht bleibt die Stelle erhalten
+  const oben = ansicht.pcMonat ? ausISO(ansicht.pcMonat) : montagVon(monatsStart(heute));
+  let start = plusTage(oben, -7 * PCM_BLOCK), ende = plusTage(oben, 7 * PCM_BLOCK);
+  box.innerHTML = wochen(start, 2 * PCM_BLOCK);
+  const hoehe = box.firstElementChild.offsetHeight;
+
+  let gezeigt = "", monat = null, ziel = null, zielZeit = 0;
+  // Als aktueller Monat gilt der Monat, der die Mitte des Fensters füllt
+  const stand = () => {
+    const mon = plusTage(start, 7 * Math.round(box.scrollTop / hoehe));
+    ansicht.pcMonat = dISO(mon);
+    monat = monatsStart(plusTage(mon, 17));
+    const kennung = dISO(monat).slice(0, 7);
+    if (kennung === gezeigt) return;
+    box.querySelectorAll(".pcmtag:not(.anders)").forEach((b) => { b.classList.add("anders"); b.tabIndex = -1; });
+    box.querySelectorAll(`[data-pcmtag^="${kennung}"]`).forEach((b) => { b.classList.remove("anders"); b.tabIndex = 0; });
+    titel.textContent = `${MONATE[monat.getMonth()]} ${monat.getFullYear()}`;
+    gezeigt = kennung;
+  };
+  const erweitern = (mon) => {
+    while (abstand(start, mon) < 8) {
+      const pos = box.scrollTop;
+      start = plusTage(start, -7 * PCM_BLOCK);
+      box.insertAdjacentHTML("afterbegin", wochen(start, PCM_BLOCK));
+      box.scrollTop = pos + PCM_BLOCK * hoehe;
+      gezeigt = "";
+    }
+    while (abstand(mon, ende) < 16) {
+      box.insertAdjacentHTML("beforeend", wochen(ende, PCM_BLOCK));
+      ende = plusTage(ende, 7 * PCM_BLOCK);
+      gezeigt = "";
+    }
+  };
+  const zuMonat = (m) => {
+    ziel = m; zielZeit = Date.now();
+    const mon = montagVon(m);
+    erweitern(mon);
+    box.scrollTo({ top: abstand(start, mon) * hoehe, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  // Schnelle Klicks zählen ab dem angesteuerten Monat, auch wenn die Bewegung noch läuft
+  const blaettern = (r) => zuMonat(monatsStart(ziel && Date.now() - zielZeit < 800 ? ziel : monat, r));
+
+  box.scrollTop = PCM_BLOCK * hoehe;
+  stand();
+  box.addEventListener("scroll", () => { erweitern(plusTage(start, 7 * Math.round(box.scrollTop / hoehe))); stand(); }, { passive: true });
+  box.onclick = (e) => { const b = e.target.closest("[data-pcmtag]"); if (b) pcTagOeffnen(b.dataset.pcmtag); };
   $("#pcmZur", v).onclick = () => blaettern(-1);
   $("#pcmVor", v).onclick = () => blaettern(1);
-  $("#pcmTitel", v).onclick = () => { ansicht.pcMonat = null; pcMonatZeichnen(v); };
+  titel.onclick = () => zuMonat(monatsStart(heute));
 }
 function pcHeuteHtml(stunden, termine, jetzt) {
   const hhmm = `${pad2(jetzt.getHours())}:${pad2(jetzt.getMinutes())}`;
@@ -154,7 +199,8 @@ function renderPcStart(v) {
         <div class="pcmkopf"><button class="kpfeil" id="pcmZur" aria-label="voriger Monat">‹</button>
           <h2 aria-live="polite"><button id="pcmTitel" title="Zum aktuellen Monat"></button></h2>
           <button class="kpfeil" id="pcmVor" aria-label="nächster Monat">›</button></div>
-        <div class="pcmraster" id="pcmRaster"></div></section>
+        <div class="pcmraster"><span class="pcmkw">KW</span>${TAGE.map((t) => `<span class="pcmwt">${t}</span>`).join("")}</div>
+        <div class="pcmwochen" id="pcmWochen"></div></section>
     </div>`;
   pcMonatZeichnen(v);
 

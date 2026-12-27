@@ -139,7 +139,7 @@ function kal() {
     daten.kalender = {
       zeiten: STANDARD_ZEITEN.map((z) => ({ ...z })), plan: [], start, ende, startWoche: "A",
       abFerienZaehlen: false, wochenWechsel: {}, frei: [], stunden: {}, extra: [],
-      outlookKalender: [], anzeigen: { outlook: true, unterricht: true }
+      outlookKalender: [], anzeigen: { outlook: true, unterricht: true, aufgaben: false }
     };
   }
   const k = daten.kalender;
@@ -344,6 +344,7 @@ async function renderKalender(v) {
       <div class="kmenuzeile">
         <label class="chk"><input type="checkbox" id="fOutlook" ${k.anzeigen.outlook ? "checked" : ""}> <span class="farbe o"></span>Outlook</label>
         <label class="chk"><input type="checkbox" id="fUnterricht" ${k.anzeigen.unterricht ? "checked" : ""}> <span class="farbe u"></span>Unterricht</label>
+        <label class="chk"><input type="checkbox" id="fAufgaben" ${k.anzeigen.aufgaben ? "checked" : ""}> Aufgaben</label>
         <label class="chk"><input type="checkbox" id="fWe" ${k.anzeigen.wochenende ? "checked" : ""}> Wochenende</label>
       </div>
       <div class="kmenuzeile legende"><span><i class="lg f-ferien"></i>Ferien</span><span><i class="lg f-feiertag"></i>Feiertag</span><span><i class="lg f-schulfrei"></i>schulfrei</span></div>
@@ -371,6 +372,7 @@ async function renderKalender(v) {
     $("#kNeu").onclick = () => { z.kalSeite = "neu"; z.kalMenu = false; renderKalender(v); };
     $("#fOutlook").onchange = (e) => { k.anzeigen.outlook = e.target.checked; speichern(); renderKalender(v); };
     $("#fUnterricht").onchange = (e) => { k.anzeigen.unterricht = e.target.checked; speichern(); renderKalender(v); };
+    $("#fAufgaben").onchange = (e) => { k.anzeigen.aufgaben = e.target.checked; speichern(); renderKalender(v); };
     $("#fWe").onchange = (e) => { k.anzeigen.wochenende = e.target.checked; speichern(); renderKalender(v); };
   }
 
@@ -502,7 +504,7 @@ function tageHtml(von, anzahl, ev, gross) {
       ...te.filter((e) => e.ganztag).map((e) => ({ s: "", h: terminHtml(e) })),
       ...te.filter((e) => !e.ganztag).map((e) => ({ s: e.von, h: terminHtml(e) })),
       ...st.map((s) => ({ s: s.von || "99", h: stundeHtml(s) })),
-      ...(typeof todosAm === "function" ? todosAm(iso).map((t) => ({ s: "~", h: todoKalHtml(t) })) : [])
+      ...(k.anzeigen.aufgaben && typeof todosAm === "function" ? todosAm(iso).map((t) => ({ s: "~", h: todoKalHtml(t) })) : [])
     ].sort((a, b) => a.s.localeCompare(b.s)).map((x) => x.h).join("");
     return `<div class="ktag ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : we ? "wochenende" : ""}">
       <div class="ktagkopf"><b>${TAGE[wochentag(d) - 1]} ${kurzDatum(d)}</b>${nameZeigen(iso, fi) ? `<span class="kfrei">${esc(frei)}</span>` : ""}</div>
@@ -526,7 +528,7 @@ function monatsZelle(x, ev, monat) {
   const te = termineAm(ev, x);
   const offen = st.filter((s) => !stundenThema(s)).length;
   const monatKlasse = monat == null ? (x.getMonth() % 2 ? "mung" : "") : (x.getMonth() !== monat ? "anders" : "");
-  const td = typeof todosAm === "function" ? todosAm(iso).length : 0;
+  const td = k.anzeigen.aufgaben && typeof todosAm === "function" ? todosAm(iso).length : 0; // Aufgaben nur auf Wunsch (Menü ⋯)
   const name = nameZeigen(iso, fi) && (fi.typ === "ferien" || wochentag(x) <= 5);
   const nummer = monat == null && x.getDate() === 1 ? `<span class="kmnr manfang">1. ${MONATE[x.getMonth()].slice(0, 3)}</span>` : `<span class="kmnr">${x.getDate()}</span>`;
   return `<button class="kmtag ${monatKlasse} ${iso === heute ? "heute" : ""} ${fi ? "frei f-" + fi.typ : wochentag(x) > 5 ? "wochenende" : ""}" data-tag="${iso}" title="${esc(frei || "")}">

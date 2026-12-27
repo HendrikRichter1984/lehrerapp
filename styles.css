@@ -824,6 +824,23 @@ html.pc .pcnav[hidden] { display: none; }
 #pcKonto .account button { color: var(--f-weiss); }
 html.pc .zahnrad, html.pc #btnHeim { display: none; }
 
+/* v1.7.2: Seitenleiste zuklappen – es bleiben nur die Symbole */
+.pcklappen { display: grid; place-items: center; width: 36px; height: 36px; flex: none; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--k-blau); cursor: pointer; }
+.pcklappen:hover { background: rgba(255,255,255,.08); color: var(--f-weiss); }
+.pcmarke .pcklappen { margin-left: auto; margin-right: -6px; }
+.pckontosym { display: none; position: relative; }
+html.pcschmal body { padding-left: 64px; }
+html.pcschmal .pcnav { width: 64px; padding: 20px 10px; }
+html.pcschmal .pcmarke { padding: 0; justify-content: center; }
+html.pcschmal .pcmarke .pcklappen { margin: 0; }
+html.pcschmal :is(.pclogo, .pcname, #pcKonto) { display: none; }
+html.pcschmal .pckontosym { display: grid; margin: 4px auto 0; }
+html.pcschmal .pcnav button[data-pcziel] { position: relative; justify-content: center; padding: 10px 0; }
+html.pcschmal .pcnav button[data-pcziel] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.pcschmal .pczahl { position: absolute; top: 2px; right: 2px; font-size: 11px; padding: 0 5px; }
+/* Punkt am Konto-Symbol: nicht angemeldet */
+.pcunten:has(#btnLogin) .pckontosym::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--f-akzent); }
+
 /* Kopfzeile wird zur Seitenüberschrift */
 html.pc .topbar { background: inherit; color: var(--text); min-height: 64px; padding: 16px 32px 4px; }
 html.pc .topbar .brand { font-size: 24px; }

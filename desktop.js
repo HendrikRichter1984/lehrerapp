@@ -2,7 +2,7 @@
 // Am Handy bleibt alles wie bisher. In den Einstellungen lässt sich die klassische Ansicht zurückholen.
 "use strict";
 
-const APP_VERSION_V17 = "1.7.1";
+const APP_VERSION_V17 = "1.7.2";
 const PC_BREITE = matchMedia("(min-width: 1000px)");
 const PC_SCHLUESSEL = "lehrerapp.pcansicht";
 function pcAnsichtWahl() { try { return localStorage.getItem(PC_SCHLUESSEL) || "neu"; } catch { return "neu"; } }
@@ -11,19 +11,37 @@ const istPC = () => PC_BREITE.matches && pcAnsichtWahl() !== "klassisch";
 
 // ---------- Seitenleiste ----------
 const PC_NAV = [["start", "Übersicht"], ["unterricht", "Unterricht"], ["kalender", "Kalender"], ["klassen", "Klassen"], ["todo", "To Do"], ["oberstufe", "Oberstufe"], ["lehrplan", "Lehrplan"]];
+// Zugeklappt bleiben nur die Symbole stehen; die Wahl merkt sich das Gerät
+const PC_LEISTE = "lehrerapp.seitenleisteZu";
+const pcLeisteZu = () => lsGet(PC_LEISTE, false) === true;
+const PC_LEISTE_SYMBOL = '<svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/></svg>';
+const PC_KONTO_SYMBOL = '<svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>';
+function pcLeisteStand() {
+  const nav = $("#pcnav"), zu = istPC() && pcLeisteZu();
+  document.documentElement.classList.toggle("pcschmal", zu);
+  if (!nav) return;
+  const k = $("#pcKlappen", nav), text = zu ? "Seitenleiste aufklappen" : "Seitenleiste zuklappen";
+  k.title = text; k.setAttribute("aria-label", text); k.setAttribute("aria-expanded", String(!zu));
+  // Zugeklappt nennt der Mauszeiger-Hinweis den Bereich
+  nav.querySelectorAll("[data-pcziel]").forEach((b) => (b.title = zu ? b.querySelector("span").textContent : ""));
+}
+function pcLeisteKlappen(zu) { lsSet(PC_LEISTE, zu); pcLeisteStand(); }
 function pcRahmen() {
   const an = istPC();
   document.documentElement.classList.toggle("pc", an);
   let nav = $("#pcnav");
   if (an && !nav) {
     document.body.insertAdjacentHTML("afterbegin", `<aside class="pcnav" id="pcnav">
-      <div class="pcmarke"><span class="pclogo" aria-hidden="true">LA</span>LehrerApp</div>
+      <div class="pcmarke"><span class="pclogo" aria-hidden="true">LA</span><span class="pcname">LehrerApp</span><button class="pcklappen" id="pcKlappen" aria-controls="pcnav">${PC_LEISTE_SYMBOL}</button></div>
       <nav class="pcliste" aria-label="Hauptnavigation">${PC_NAV.map(([id, t]) => `<button data-pcziel="${id}">${symbol(id)}<span>${t}</span><b class="pczahl" hidden></b></button>`).join("")}</nav>
-      <div class="pcunten"><button data-pcziel="einstellungen">${symbol("einstellungen")}<span>Einstellungen</span></button><div id="pcKonto"></div></div>
+      <div class="pcunten"><button data-pcziel="einstellungen">${symbol("einstellungen")}<span>Einstellungen</span></button><button class="pcklappen pckontosym" id="pcKontoAuf" title="Konto anzeigen" aria-label="Konto anzeigen">${PC_KONTO_SYMBOL}</button><div id="pcKonto"></div></div>
     </aside>`);
     nav = $("#pcnav");
     nav.querySelectorAll("[data-pcziel]").forEach((b) => (b.onclick = () => zeigeTab(b.dataset.pcziel)));
+    $("#pcKlappen", nav).onclick = () => pcLeisteKlappen(!pcLeisteZu());
+    $("#pcKontoAuf", nav).onclick = () => { pcLeisteKlappen(false); $("#pcKonto button")?.focus(); };
   }
+  pcLeisteStand();
   // Anmeldung und Abgleich-Status wandern in die Seitenleiste
   const konto = $("#account");
   if (an && konto.parentElement.id !== "pcKonto") $("#pcKonto").appendChild(konto);

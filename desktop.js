@@ -2,7 +2,7 @@
 // Am Handy bleibt alles wie bisher. In den Einstellungen lässt sich die klassische Ansicht zurückholen.
 "use strict";
 
-const APP_VERSION_V17 = "1.8.1";
+const APP_VERSION_V17 = "1.9.0";
 const PC_BREITE = matchMedia("(min-width: 1000px)");
 const PC_SCHLUESSEL = "lehrerapp.pcansicht";
 function pcAnsichtWahl() { try { return localStorage.getItem(PC_SCHLUESSEL) || "neu"; } catch { return "neu"; } }
@@ -10,7 +10,7 @@ function pcAnsichtSetzen(w) { try { if (w === "neu") localStorage.removeItem(PC_
 const istPC = () => PC_BREITE.matches && pcAnsichtWahl() !== "klassisch";
 
 // ---------- Seitenleiste ----------
-const PC_NAV = [["start", "Übersicht"], ["unterricht", "Unterricht"], ["kalender", "Kalender"], ["klassen", "Klassen"], ["todo", "To Do"], ["gespraeche", "Gespräche"], ["oberstufe", "Oberstufe"], ["lehrplan", "Lehrplan"]];
+const PC_NAV = [["start", "Übersicht"], ["unterricht", "Unterricht"], ["kalender", "Kalender"], ["klassen", "Klassen"], ["todo", "To Do"], ["gespraeche", "Gespräche"], ["ideen", "Ideenspeicher"], ["oberstufe", "Oberstufe"], ["lehrplan", "Lehrplan"]];
 // Zugeklappt bleiben nur die Symbole stehen; die Wahl merkt sich das Gerät
 const PC_LEISTE = "lehrerapp.seitenleisteZu";
 const pcLeisteZu = () => lsGet(PC_LEISTE, false) === true;
@@ -202,8 +202,10 @@ function renderPcStart(v) {
           <button class="kpfeil" id="pcmVor" aria-label="nächster Monat">›</button></div>
         <div class="pcmraster"><span class="pcmkw">KW</span>${TAGE.map((t) => `<span class="pcmwt">${t}</span>`).join("")}</div>
         <div class="pcmwochen" id="pcmWochen"></div></section>
+      <section class="karte pcbreit pcideen" id="pcIdeen">${ideenKastenHtml()}</section>
     </div>`;
   pcMonatZeichnen(v);
+  ideenKastenBinden($("#pcIdeen", v));
 
   const binden = () => { gespBinden(v); v.querySelectorAll("[data-pcstunde]").forEach((b) => (b.onclick = () => pcStundeOeffnen(b.dataset.pcstunde, b.dataset.datum))); };
   $("#pcNeuGesp", v).onclick = () => gespOeffnen({ vorgabe: gespVorschlag() });

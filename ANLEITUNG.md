@@ -66,6 +66,9 @@ Hinweis: Im Repository liegen nur die Programmdateien. Deine Daten, Schlüssel u
 - **Text einfügen:** Stunden ohne OneNote erfassen (oder zum Ausprobieren vor der Microsoft-Einrichtung).
 - **Gespräche:** *+ Gespräch* hält kurz fest, mit wem, worum es ging und was vereinbart wurde. Outlook-Termine bis heute lassen sich im
   Kalender (Tag oder Woche) antippen und protokollieren. Alle Gespräche stehen auch im Kalender der App, in Outlook wird nichts geändert.
+- **Ideenspeicher:** kurze Ideen als Text, Screenshots (am PC mit Strg+V einfügen), Handyfotos (Kamerasymbol auf der Kachel)
+  und Sprachnotizen bis 5 Minuten (Mikrofonsymbol). Bilder und Aufnahmen liegen als Dateien im App-Ordner
+  deines OneDrive und sind nicht in *Sicherung herunterladen* enthalten.
 - **Lehrplan:** Übersicht beider Fachlehrpläne.
 
 ## Gut zu wissen

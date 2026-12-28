@@ -147,6 +147,6 @@ zeigeTab = function (tab) {
 const _renderStartV18 = renderStart;
 renderStart = function (v) {
   _renderStartV18(v);
-  $(".kacheln", v).insertAdjacentHTML("beforeend", `<button class="kachel breit gkachel kf-b5" id="gKachel">${symbol("gespraeche")}<span class="ktname">Gespräche</span></button>`);
+  $(".kacheln", v).insertAdjacentHTML("beforeend", `<button class="kachel kf-b5" id="gKachel">${symbol("gespraeche")}<span class="ktname">Gespräche</span><span class="ktinfo">&nbsp;</span></button>`);
   $("#gKachel", v).onclick = () => zeigeTab("gespraeche");
 };

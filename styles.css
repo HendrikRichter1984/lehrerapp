@@ -790,6 +790,59 @@ button.osoutlook:hover { text-decoration: underline; }
 .osdetail h2 { margin: 0 0 8px; font-size: 18px; }
 .osdetail .osfeld { min-height: 48px; margin-bottom: 10px; border-radius: 0 0 var(--radius) var(--radius); }
 .osdetail .osleer { opacity: 1; }
+/* v1.9: Ideenspeicher */
+.kf-ideen { --kl-flaeche: var(--o-aufgaben); --kl-schrift: var(--o-aufgaben-titel); }
+.ideekachel { position: relative; display: grid; min-width: 0; }
+.ideeschnell { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+.ideeschnell button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--o-aufgaben-titel); color: var(--f-weiss); cursor: pointer; }
+.ideeschnell button:active { opacity: .8; }
+.ideeschnell .sym { width: 26px; height: 26px; }
+@media (max-width: 370px) { .ideekachel .kachel > .sym { visibility: hidden; } }
+.ideeton { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 6px 14px 6px 10px; border: 0; border-radius: 999px; background: var(--o-aufgaben-titel); color: var(--f-weiss); font-variant-numeric: tabular-nums; cursor: pointer; }
+.ideeton .sym { width: 20px; height: 20px; }
+.ideeton.laeuft { background: var(--o-termine-titel); }
+.ideekurz .ideeton { margin: 8px 8px 0; }
+.ideeaufnahme { width: min(300px, 86vw); padding: 24px; border: 0; border-radius: var(--radius); background: var(--karte); color: var(--text); text-align: center; }
+.ideeaufnahme[open] { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ideeaufnahme::backdrop { background: rgba(0,0,0,.6); }
+.ideeaufnahme button { width: 100%; padding: 14px; }
+.ideelampe { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--fehler); color: var(--auf-fehler); animation: ideepuls 1.4s ease-in-out infinite; }
+.ideelampe .sym { width: 42px; height: 42px; }
+.ideezeit { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@keyframes ideepuls { 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .ideelampe { animation: none; } }
+.pcraster > .pcmonat { grid-row: span 2; }
+.ideeneu { background: var(--o-aufgaben); border: 2px solid transparent; border-radius: var(--radius); padding: 10px; }
+.ideeneu.ziel { border-color: var(--o-aufgaben-titel); }
+.ideeneu textarea { display: block; width: 100%; box-sizing: border-box; min-height: 42px; max-height: 240px; resize: none; background: var(--f-weiss); color: var(--f-text); border: 1px solid var(--o-aufgaben-titel); }
+.ideeneu .hinweis { color: var(--f-text); }
+.ideeneu .btn { background: var(--f-weiss); color: var(--f-text); border-color: var(--o-aufgaben-titel); }
+.ideeknoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.ideeknoepfe > span { flex: 1; min-width: 0; }
+.ideeknoepfe .btn { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 38px; margin: 0; padding: 0 12px; font-size: 14px; cursor: pointer; }
+.ideeknoepfe .sym { width: 18px; height: 18px; }
+@media (pointer: coarse) { .ideeneu .ideeknoepfe > span { display: none; } .ideeneu .ideeknoepfe .btn { flex: 1; justify-content: center; } #ideeOk { flex: 1 1 100%; } }
+.ideevorschau { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ideevorschau > span { position: relative; }
+.ideevorschau .ideebild { width: auto; height: 90px; max-width: 220px; }
+.ideebild { display: grid; place-items: center; width: 100%; max-height: 260px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--weich); cursor: zoom-in; }
+.ideebild img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ideex { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--f-text); color: var(--f-weiss); font-size: 13px; line-height: 1; }
+.ideeinfo { margin-top: 8px; }
+.ideesuche { margin-top: 16px; width: 100%; box-sizing: border-box; }
+.ideenliste { columns: 260px; column-gap: 16px; margin-top: 16px; }
+.idee { break-inside: avoid; display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; padding: 12px; background: var(--karte); border: 1px solid var(--rand); border-radius: var(--radius); }
+.ideetext { white-space: pre-line; overflow-wrap: anywhere; cursor: text; }
+.ideetext a { color: var(--aktiv-text); }
+.ideenkurz { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.ideekurz { display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; background: var(--bg); }
+.ideekurz .ideebild { aspect-ratio: 16 / 9 !important; border-radius: 0; }
+.ideekurz > [data-ideeauf] { flex: 1; border: 0; border-radius: 0; background: none; color: var(--text); padding: 8px; font-size: 13px; line-height: 1.35; text-align: left; display: block; }
+.ideekurz > [data-ideeauf] > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.ideegross { max-width: 96vw; max-height: 96vh; padding: 0; border: 0; border-radius: var(--radius); background: var(--f-text); }
+.ideegross::backdrop { background: rgba(0,0,0,.7); }
+.ideegross img { display: block; max-width: 96vw; max-height: 96vh; }
+
 /* v1.8: Gespräche */
 .kev.g { border-left-color: var(--kat-violett); background: var(--karte); }
 button.kev[data-gesp], button.kev[data-termin], button.pczeile { cursor: pointer; }
@@ -802,7 +855,6 @@ button.kev[data-gesp], button.kev[data-termin], button.pczeile { cursor: pointer
 .gtext { white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; }
 .gergebnis { min-height: 90px; }
 .gwann { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 16px; }
-.gkachel { grid-column: 1 / -1; }
 
 /* v1.7.2: Seitenleiste zuklappen – es bleiben nur die Symbole */
 .pcklappen { display: grid; place-items: center; width: 36px; height: 36px; flex: none; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--k-blau); cursor: pointer; }
@@ -896,7 +948,7 @@ button.pczeile { cursor: pointer; }
 #pcOutlook:not(:empty) { margin-top: 10px; }
 .pcnachtragen { width: 100%; margin-top: 8px; padding: 12px 14px; border: 1px dashed var(--rand); border-radius: 10px; background: var(--karte);
   color: var(--aktiv-text); font-weight: 600; text-align: left; cursor: pointer; }
-@media (max-width: 1180px) { .pcraster { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pcbreit { grid-column: span 2; } .pcraster > :nth-child(3) { order: 4; } }
+@media (max-width: 1180px) { .pcraster { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pcbreit { grid-column: span 2; } .pcraster > :nth-child(3) { order: 4; } .pcraster > .pcmonat { grid-row: auto; } .pcraster > .pcideen { order: 5; } }
 
 /* Dunkel: Kacheln und Flächen gedämpft */
 html.pc[data-design="dunkel"] :is(.pctag, .pcmtag).frei { background: var(--f-haupt); color: var(--f-grund); }

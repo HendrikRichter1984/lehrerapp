@@ -2,7 +2,7 @@
 // Am Handy bleibt alles wie bisher. In den Einstellungen lässt sich die klassische Ansicht zurückholen.
 "use strict";
 
-const APP_VERSION_V17 = "1.8.0";
+const APP_VERSION_V17 = "1.8.1";
 const PC_BREITE = matchMedia("(min-width: 1000px)");
 const PC_SCHLUESSEL = "lehrerapp.pcansicht";
 function pcAnsichtWahl() { try { return localStorage.getItem(PC_SCHLUESSEL) || "neu"; } catch { return "neu"; } }

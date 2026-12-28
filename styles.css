@@ -27,6 +27,11 @@
   --k-r4: #F09C96; --k-r4-text: #520D0D;
   --k-r5: #DFBABA; --k-r5-text: #5C2026;
   /* Kategorien und Startseite */
+  /* Oberstufe: Zeilen in einer kühlen Farbfamilie (Feld und Titel) */
+  --o-termine: #D8E2F0;    --o-termine-titel: #33527F;
+  --o-unterricht: #D0E6EC; --o-unterricht-titel: #2A6478;
+  --o-aufgaben: #D0E9E2;   --o-aufgaben-titel: #2B6B62;
+  --o-privat: #DFEADB;     --o-privat-titel: #4F6B4C;
   --k-blau: #DCEBFA;    --k-blau-text: #174A7C;
   --k-gruen: #E2F0DC;   --k-gruen-text: #2F5A1E;
   --k-orange: #FBE9D2;  --k-orange-text: #7A4508;
@@ -559,64 +564,6 @@ html[data-design="dunkel"] { color-scheme: dark; }
 .tdkopf .tdkatset.aktiv { background: var(--weich); color: var(--aktiv-text); }
 /* v1.0: Oberstufenkoordination */
 .kachel.zweizeilig .ktname { hyphens: manual; }
-.osoffen { width: 100%; text-align: left; border: 0; border-radius: var(--radius); padding: 8px 16px; margin-bottom: 16px; background: var(--akzent); color: var(--auf-akzent); font-size: 14px; }
-.ostag { background: var(--karte); border: 1px solid var(--rand); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
-.ostag.heute { border-color: var(--aktiv-text); box-shadow: 0 0 0 1px var(--aktiv-text); }
-.ostag > header { display: flex; align-items: baseline; gap: 8px; padding: 16px 16px 8px; flex-wrap: wrap; }
-.ostag > header b { font-size: 17px; }
-.ostag > header span { color: var(--nebentext); font-size: 14px; }
-.ostag > header .kfrei { margin-left: auto; }
-.ostag.f-ferien > header { background: var(--bg); }
-.ostag.f-feiertag > header { background: var(--bg); }
-.ostag.f-schulfrei > header { background: var(--bg); }
-.osber { border-top: 1px solid var(--rand); padding: 8px 16px 8px 16px; border-left: 3px solid var(--osf); }
-.osberkopf { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; min-height: 26px; }
-.osplus { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--nebentext); font-size: 18px; line-height: 1; }
-.osber ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.osstunde { font-size: 14px; padding: 4px 0; }
-.osstunde span { color: var(--nebentext); display: inline-block; min-width: 34px; }
-.osstunde i { color: var(--nebentext); font-style: normal; }
-.osstunde i::before { content: "· "; }
-.osstunde.ausfall { text-decoration: line-through; color: var(--nebentext); }
-.ostext { border: 0; background: none; padding: 4px 0; text-align: left; font-size: 14px; border-radius: 0; width: 100%; overflow-wrap: anywhere; }
-.oshaken { display: flex; align-items: flex-start; gap: 8px; }
-.osrund { flex: none; width: 18px; height: 18px; margin-top: 4px; border-radius: 50%; border: 2px solid var(--nebentext); background: none; padding: 0; display: grid; place-items: center; font-size: 11px; color: var(--auf-haupt); }
-.oshaken.erledigt .osrund { background: var(--haupt); border-color: var(--haupt); }
-.oshaken.erledigt .ostext { text-decoration: line-through; color: var(--nebentext); }
-.oseingabe { padding: 4px 0 8px; }
-.oseingabe input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid var(--osf); border-radius: 0; background: none; padding: 8px 0; font-size: 15px; }
-.oseingabe input:focus { outline: none; }
-.osleer { font-size: 13px; color: var(--nebentext); }
-#osInhalt { touch-action: pan-y; }
-.osneuleiste { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 16px 16px; border-top: 1px solid var(--rand); }
-.osneuleiste button { display: inline-flex; align-items: center; gap: 8px; border-radius: var(--radius); padding: 4px 8px; font-size: 13px; color: var(--nebentext); background: none; }
-.osneuleiste button i { width: 7px; height: 7px; border-radius: 50%; background: var(--osf); }
-.osneuleiste button::before { content: "+"; margin-right: -4px; }
-.osneuleiste { flex-wrap: nowrap; gap: 4px; padding: 8px 8px 8px; }
-.osneuleiste button { flex: 1; min-width: 0; justify-content: center; padding: 4px 4px; font-size: 12px; gap: 4px; border-color: transparent; }
-.osneuleiste button::before { content: none; }
-/* v1.0.1: Outlook-Termine in der Oberstufen-Woche */
-.osoutlook { display: flex; gap: 8px; font-size: 14px; padding: 4px 0; align-items: baseline; }
-.oszeit { flex: none; min-width: 84px; color: var(--nebentext); font-size: 13px; font-variant-numeric: tabular-nums; }
-.osoutlook i { color: var(--nebentext); font-style: normal; font-size: 13px; }
-.osoutlook i::before { content: "· "; }
-.osstatus { margin: -4px 0 16px; }
-/* v1.0.2: Tage auf- und zuklappen */
-.ostag > header { padding: 0; }
-.ostagkopf { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; border: 0; border-radius: 0; background: none; padding: 16px 16px; text-align: left; }
-.ostagname { display: inline-flex; align-items: baseline; gap: 8px; }
-.ostagname b { font-size: 17px; }
-.ostagname span { color: var(--nebentext); font-size: 14px; }
-.ostagkopf .kfrei { margin-left: auto; }
-.ospfeil { margin-left: auto; color: var(--nebentext); font-size: 22px; line-height: 1; transition: transform .15s; }
-.ostagkopf .kfrei + .oszus + .ospfeil, .ostagkopf .kfrei + .ospfeil { margin-left: 8px; }
-.ostag.offen .ospfeil { transform: rotate(90deg); }
-.oszus { flex-basis: 100%; order: 3; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--nebentext); }
-.oszus span { display: inline-flex; align-items: center; gap: 8px; }
-.oszus i { width: 7px; height: 7px; border-radius: 50%; background: var(--osf); }
-.ostag.zu { margin-bottom: 8px; }
-.osalle { font-size: 15px; }
-.ostagkopf, .ostagname b { color: var(--text); }
 /* v1.0.3: Einstellungen als Zahnrad oben rechts */
 .account { display: flex; align-items: center; gap: 8px; }
 .heim.zahnrad { width: 38px; height: 38px; }
@@ -649,57 +596,7 @@ details.lpband > .lpbinhalt { display: none; }
 .lpwissen { background: var(--karte); border: 1px solid var(--rand); border-radius: var(--radius); padding: 8px 16px 8px 32px; }
 .lppflicht { font-size: 12px; padding: 0 8px; border-radius: var(--radius); background: var(--weich); color: var(--text); white-space: nowrap; }
 
-/* v1.1.0: Oberstufe als Wochenraster, Mo–Fr nebeneinander */
-body.osbreit main { max-width: 1500px; }
-.oswoche { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
-.oswoche .ostag { margin: 0; display: flex; flex-direction: column; min-width: 0; }
-.ostag > .ostagkopf { display: flex; padding: 8px 16px; gap: 4px 8px; }
-.oswoche .osinhalt { flex: 1; }
-.oswoche .osber { padding: 8px 8px 8px; }
-.oswoche .osoutlook { flex-direction: column; gap: 0; overflow-wrap: anywhere; }
-.oswoche .osstunde { overflow-wrap: anywhere; }
-.oswoche .osneuleiste { flex-wrap: wrap; }
-.oswoche .osneuleiste button { flex: 1 1 40%; }
-.oswoche .tdaktion { flex-wrap: wrap; }
-.oswoche.schmal { gap: 4px; margin: 0 -8px; }
-.osspalte { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 4px; min-width: 0; min-height: 150px; padding: 0 4px 8px; border-radius: var(--radius); text-align: left; overflow: hidden; }
-.osspkopf { display: flex; flex-direction: column; align-items: center; margin: 0 -4px 4px; padding: 8px 0 4px; font-size: 11px; line-height: 1.25; color: var(--nebentext); }
-.osspkopf b { font-size: 14px; color: var(--text); }
-.osspalte.heute .osspkopf b { color: var(--aktiv-text); }
-.osspalte.gewaehlt { border-color: var(--aktiv-text); box-shadow: 0 0 0 1px var(--aktiv-text); }
-.osspalte.f-ferien .osspkopf { background: var(--bg); }
-.osspalte.f-feiertag .osspkopf { background: var(--bg); }
-.osspalte.f-schulfrei .osspkopf { background: var(--bg); }
-.osspfrei { font-size: 10px; line-height: 1.2; color: var(--nebentext); text-align: center; overflow-wrap: anywhere; hyphens: auto; }
-.oschip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; flex: none; border-left: 3px solid var(--osf); padding: 0 0 0 4px; font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
-.oschip small { display: block; font-size: 10px; color: var(--nebentext); }
-.oschip.weg { text-decoration: line-through; color: var(--nebentext); }
-.osdetail { margin-top: 16px; }
-.oswoche .ostagname { flex-wrap: wrap; gap: 0 8px; min-width: 0; }
-@media (max-width: 1000px) { .oswoche .ostagname b { font-size: 15px; } .oswoche .ostagname span { font-size: 12px; } }
 
-/* v1.1.1: Bereiche auf gleicher Höhe, kräftige Farben */
-.os-termine { --osf: var(--haupt); }
-.os-unterricht, .os-privat { --osf: var(--nebentext); }
-.os-aufgaben { --osf: var(--akzent); }
-.osber { border-left-width: 4px; }
-.osberkopf { color: var(--text); font-weight: 700; }
-.osberkopf .sym, .osneuleiste .sym, .oszelle > .sym { width: 16px; height: 16px; flex: none; }
-.osberkopf > span { display: inline-flex; align-items: center; gap: 8px; }
-.oszelle > .sym { color: var(--nebentext); }
-.osber .osplus { color: var(--text); }
-.oswoche { grid-template-rows: repeat(5, auto); gap: 0 8px; }
-.oswoche .ostag, .osspalte { display: grid; grid-row: 1 / span 5; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); }
-.oswoche .osinhalt { display: contents; }
-.oswoche .ostag > .ostagkopf { align-content: flex-start; }
-.oswoche .osber { min-height: 74px; }
-.oswoche.schmal { gap: 0 4px; }
-.osspalte { min-height: 0; padding: 0; gap: 0; border: 1px solid var(--rand); background: var(--karte); cursor: pointer; }
-.osspkopf { margin: 0; }
-.oszelle { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 4px 4px 8px; border-top: 1px solid var(--rand); }
-.oswoche .os-termine.osber, .oszelle.os-termine { border-top: 0; }
-.oszelle.leer { padding: 0; }
-.oschip { border-left-width: 4px; }
 
 
 /* v1.2: Farbschema */
@@ -708,9 +605,6 @@ input, select, textarea { border-color: var(--nebentext); background: var(--kart
 .topbar :focus-visible { outline-color: var(--auf-haupt); }
 .badge.offen { background: var(--akzent); color: var(--auf-akzent); }
 .kev .badge, .klchip + .badge { background: var(--karte); color: var(--text); }
-.osstunde .klchip { min-width: 0; color: var(--kl-schrift, var(--text)); }
-.oschip.os-unterricht { background: var(--kl-flaeche, transparent); color: var(--kl-schrift, var(--text)); border-left-color: var(--kl-schrift, var(--osf)); }
-.oschip.os-unterricht small { color: inherit; }
 .farbwahl { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 0; padding: 0; }
 .farbwahl label { margin: 0; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--radius); background: var(--kl-flaeche); color: var(--kl-schrift); border: 2px solid transparent; cursor: pointer; }
 .farbwahl label:has(:checked) { border-color: var(--kl-schrift); font-weight: 600; }
@@ -824,6 +718,78 @@ html.pc .pcnav[hidden] { display: none; }
 #pcKonto .account button { color: var(--f-weiss); }
 html.pc .zahnrad, html.pc #btnHeim { display: none; }
 
+/* v1.8.1: Oberstufe – je Bereich eine durchgehend farbige Zeile, links einmal beschriftet */
+body.osbreit main { max-width: 1500px; }
+#osInhalt { touch-action: pan-y; }
+.osoffen { width: 100%; text-align: left; border: 0; border-radius: var(--radius); padding: 8px 16px; margin-bottom: 16px; background: var(--akzent); color: var(--auf-akzent); font-size: 14px; }
+.osstatus { margin: -4px 0 16px; }
+.os-termine { --osg: var(--o-termine); --oss: var(--o-termine-titel); }
+.os-unterricht { --osg: var(--o-unterricht); --oss: var(--o-unterricht-titel); }
+.os-aufgaben { --osg: var(--o-aufgaben); --oss: var(--o-aufgaben-titel); }
+.os-privat { --osg: var(--o-privat); --oss: var(--o-privat-titel); }
+.osraster { display: grid; grid-template-columns: 104px repeat(5, minmax(0, 1fr)); gap: 6px 2px; }
+.oskopf { display: flex; align-items: baseline; gap: 6px; padding: 2px 8px; border: 2px solid transparent; border-radius: 8px; line-height: 1.3; white-space: nowrap; overflow: hidden; background: var(--karte); color: var(--text); text-align: left; min-width: 0; }
+.oskopf b { font-size: 14px; }
+.osraster:not(.schmal) .oskopf { container-type: inline-size; }
+.oslang { font-style: normal; }
+@container (max-width: 150px) { .oslang { display: none; } }
+.oskopf span { font-size: 12px; color: var(--nebentext); }
+.oskopf .osfrei { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.oskopf.frei { background: var(--f-hellgelb); color: var(--f-text); }
+.oskopf.frei span { color: inherit; }
+.oskopf.heute { border-color: var(--heute-rahmen); }
+/* Die Flächen sind in beiden Designs hell, deshalb gelten darauf immer die hellen Werte */
+.oszeile, .osfeld { --bg: var(--f-grund); --karte: var(--f-weiss); --text: var(--f-text); --nebentext: var(--f-nebentext); --aktiv-text: var(--f-haupt); --rand: var(--oss);
+  background: var(--osg); color: var(--text); }
+.oszeile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 10px; border-radius: var(--radius) 0 0 var(--radius); background: var(--oss); color: var(--f-weiss); font-size: 13px; font-weight: 700; line-height: 1.25; }
+.oszeile .sym { width: 20px; height: 20px; flex: none; }
+.osfeld { min-width: 0; min-height: 84px; padding: 10px; cursor: pointer; }
+.osraster:not(.schmal) .osfeld:nth-child(6n) { border-radius: 0 var(--radius) var(--radius) 0; }
+.osfeld:hover:not(:has(button:hover, .oseingabe:hover)) { box-shadow: inset 0 0 0 2px var(--oss); }
+.osfeld:focus-visible { outline-offset: -2px; }
+.osfeld ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.osleer { display: block; padding: 4px 0; font-size: 13px; color: var(--oss); opacity: 0; }
+.osfeld:is(:hover, :focus-visible) .osleer { opacity: 1; }
+.osstunde, .ostext { width: 100%; border: 0; border-radius: 6px; background: none; color: var(--text); padding: 4px 0; text-align: left; font-size: 14px; overflow-wrap: anywhere; }
+.osstunde:hover, .ostext:hover { text-decoration: underline; }
+.osstunde .klchip { min-width: 0; color: var(--kl-schrift, var(--text)); }
+.osfeld .klchip, .oschip.stunde { box-shadow: inset 0 0 0 1px var(--kl-schrift, var(--oss)); }
+.osstunde i { font-style: normal; }
+.osstunde i::before, .osoutlook i::before { content: "· "; }
+.osstunde.ausfall { text-decoration: line-through; color: var(--nebentext); }
+.osnr { display: inline-block; min-width: 30px; color: var(--nebentext); }
+.osoutlook { display: flex; flex-direction: column; width: 100%; border: 0; border-radius: 6px; background: none; color: var(--text); text-align: left; font-size: 14px; padding: 4px 0; overflow-wrap: anywhere; }
+button.osoutlook:hover { text-decoration: underline; }
+.osherkunft { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 2px; font-size: 12px; color: var(--nebentext); }
+.osherkunft .klchip { min-width: 0; font-size: 12px; }
+.osoffen.ruhig { background: var(--weich); color: var(--text); }
+.osoutlook i { font-style: normal; font-size: 13px; color: var(--nebentext); }
+.oszeit { color: var(--nebentext); font-size: 13px; font-variant-numeric: tabular-nums; }
+.oshaken { display: flex; align-items: flex-start; gap: 8px; }
+.osrund { flex: none; width: 18px; height: 18px; margin-top: 5px; border-radius: 50%; border: 2px solid var(--oss); background: var(--karte); padding: 0; display: grid; place-items: center; font-size: 11px; color: var(--f-weiss); }
+.oshaken.erledigt .osrund { background: var(--oss); }
+.oshaken.erledigt .ostext { text-decoration: line-through; color: var(--nebentext); }
+.oseingabe { cursor: default; }
+.oseingabe input { width: 100%; box-sizing: border-box; border: 1px solid var(--oss); border-radius: 8px; background: var(--karte); color: var(--text); padding: 8px; font-size: 15px; }
+.oseingabe .tdaktion { flex-wrap: wrap; gap: 6px; }
+.oseingabe .tdaktion > span { display: none; }
+.oseingabe .tdaktion .primary { order: -1; }
+/* Handy: Zeilentitel über der farbigen Zeile, darunter der gewählte Tag */
+.osraster.schmal { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 2px; margin: 0 -8px; }
+.osraster.schmal .oskopf { justify-content: center; gap: 4px; padding: 4px 2px; margin-bottom: 6px; }
+.oskopf.gewaehlt { border-color: var(--aktiv-text); box-shadow: 0 0 0 1px var(--aktiv-text); }
+.osraster.schmal .oszeile, .osdetail .oszeile { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius) var(--radius) 0 0; font-size: 12px; }
+.osraster.schmal .oszeile .sym, .osdetail .oszeile .sym { width: 16px; height: 16px; }
+.osfeld.kurz { display: flex; flex-direction: column; gap: 4px; min-height: 30px; padding: 4px; margin-bottom: 8px; }
+.osfeld.kurz.gewaehlt { box-shadow: inset 0 0 0 2px var(--oss); }
+.oschip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; flex: none; border-radius: 4px; padding: 2px 4px; font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; background: var(--karte); }
+.oschip.stunde { background: var(--kl-flaeche, var(--karte)); color: var(--kl-schrift, var(--text)); }
+.oschip small { display: block; font-size: 10px; }
+.oschip.weg { text-decoration: line-through; color: var(--nebentext); }
+.osdetail { margin-top: 16px; }
+.osdetail h2 { margin: 0 0 8px; font-size: 18px; }
+.osdetail .osfeld { min-height: 48px; margin-bottom: 10px; border-radius: 0 0 var(--radius) var(--radius); }
+.osdetail .osleer { opacity: 1; }
 /* v1.8: Gespräche */
 .kev.g { border-left-color: var(--kat-violett); background: var(--karte); }
 button.kev[data-gesp], button.kev[data-termin], button.pczeile { cursor: pointer; }

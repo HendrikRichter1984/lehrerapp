@@ -687,6 +687,7 @@ function bindeKalInhalt(v, el) {
 }
 function zurueckZumKalender(v) {
   const r = ansicht.kalRueck; ansicht.kalSeite = null; ansicht.kalRueck = null;
+  if (r === "__oberstufe") { aktTab = "oberstufe"; aktKlasse = null; return render(); }
   if (r === "__unterricht") { aktTab = "unterricht"; aktKlasse = null; return render(); }
   if (r) { aktTab = "klassen"; aktKlasse = r; ansicht.klasseTab = ansicht.kalRueckTab || "stunden"; ansicht.kalRueckTab = null; document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === "klassen")); return render(); }
   renderKalender(v);
@@ -705,7 +706,7 @@ async function renderStundeDetail(v, key, datumIso) {
   // Liegen danach schon gehaltene Stunden mit Inhalt, ist Nachrücken nicht vorausgewählt
   const zwischenGehalten = kl && stundenDerKlasse(kl, plusTage(d, 1), new Date()).some((x) => belegt(x) && !x.info.ausfall);
   v.innerHTML = `
-    <div class="zeile zwischen"><button class="klein" id="dZurueck">← ${ansicht.kalRueck === "__unterricht" ? "Aktueller Unterricht" : ansicht.kalRueck ? "Klasse" : "Kalender"}</button></div>
+    <div class="zeile zwischen"><button class="klein" id="dZurueck">← ${ansicht.kalRueck === "__unterricht" ? "Aktueller Unterricht" : ansicht.kalRueck === "__oberstufe" ? "Oberstufe" : ansicht.kalRueck ? "Klasse" : "Kalender"}</button></div>
     <h2>${kl ? klassenChip(kl) : esc(stundenName(s))}${kl ? ` <span class="badge ${kl.zweig}">${kl.zweig === "sek" ? "Sek" : "Gym"}</span>` : ""}</h2>
     <div class="hinweis">${TAGE_LANG[wochentag(d) - 1]}, ${langDatum(d)} · ${s.nr ? esc(s.nr) + ". Stunde · " : ""}${esc(s.von)}${s.bis ? "–" + esc(s.bis) : ""}${s.raum ? " · Raum " + esc(s.raum) : ""}</div>
     ${sequenzVon(i.seq) ? `<div class="dseq"><span>Sequenz</span><b>${esc(sequenzVon(i.seq).titel)}</b><span>${esc(sequenzPlatz(s))}</span>${oneNoteAdresse(sequenzVon(i.seq).onenote) ? `<a ${oneNoteZiel(sequenzVon(i.seq).onenote)}>📓 In OneNote öffnen</a>` : ""}</div>` : ""}

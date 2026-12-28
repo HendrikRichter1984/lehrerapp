@@ -1,5 +1,5 @@
 // LehrerApp v1.0 – Kachel „Oberstufenkoordination“: Wochenplanung nach dem Vorbild der OneNote-Arbeitsplanung
-// Wochenraster: Mo–Fr immer nebeneinander. Am Handy kompakt, der gewählte Tag steht ausführlich darunter.
+// Wochenraster: Mo–Fr nebeneinander, je Bereich eine farbige Zeile. Am Handy kompakt, der gewählte Tag steht ausführlich darunter.
 // Je Tag (Mo–Fr): Termine · Unterricht (aus dem Stundenplan) + Sitzungen · Aufgaben Oberstufe (mit To Do verbunden) · Privat
 "use strict";
 
@@ -20,7 +20,8 @@ function osKategorie() {
   if (!k) { k = { id: "oberstufe", name: "Oberstufe", farbe: "orange" }; kategorien().unshift(k); }
   return k.id;
 }
-const osTodosAm = (iso) => todos().filter((t) => t.kategorie === "oberstufe" && t.faellig === iso).sort((a, b) => (a.angelegt || "").localeCompare(b.angelegt || ""));
+// Alle Aufgaben aus To Do, die an diesem Tag fällig sind; offene zuerst
+const osTodosAm = (iso) => todos().filter((t) => t.faellig === iso).sort((a, b) => !!a.erledigt - !!b.erledigt || (a.angelegt || "").localeCompare(b.angelegt || ""));
 
 const OS_BEREICHE = {
   termine: { titel: "Termine", platzhalter: "Eigener Eintrag, z. B. Aufsicht Deutsch-Test" },
@@ -43,67 +44,72 @@ function renderOberstufe(v) {
   const o = os();
   const tage = [0, 1, 2, 3, 4].map((i) => plusTage(basis, i));
   const edit = ansicht.osEdit || null, neu = ansicht.osNeu || null;
-  const offenFrueher = todos().filter((t) => t.kategorie === "oberstufe" && !t.erledigt && t.faellig && t.faellig < dISO(basis));
+  const offenFrueher = todos().filter((t) => !t.erledigt && t.faellig && t.faellig < dISO(basis));
+  const ohneDatum = todos().filter((t) => !t.erledigt && !t.faellig);
 
   const eingabe = (typ, iso, wert = "", id = "") => `<div class="oseingabe"><input data-oseing="${typ}" data-iso="${iso}" data-id="${id}" value="${esc(wert)}" placeholder="${esc(OS_BEREICHE[typ].platzhalter)}" autocomplete="off">
     <div class="tdaktion">${id ? `<button class="klein gefahr" data-osweg="${typ}" data-iso="${iso}" data-id="${id}">Löschen</button>` : ""}<span></span><button class="klein" data-osabbr>Abbrechen</button><button class="klein primary" data-osok="${typ}" data-iso="${iso}" data-id="${id}">${id ? "Speichern" : "Hinzufügen"}</button></div></div>`;
   const istEdit = (typ, iso, id) => edit && edit.typ === typ && edit.iso === iso && edit.id === id;
   const istNeu = (typ, iso) => neu && neu.typ === typ && neu.iso === iso;
 
+  // Klasse und Kategorie der Aufgabe; „Oberstufe“ versteht sich hier von selbst
+  const aufgabenHerkunft = (t) => {
+    const kl = klasseVon(t.klasseId), kat = t.kategorie && t.kategorie !== "oberstufe" ? kategorieName(t.kategorie) : "";
+    return kl || kat ? `<span class="osherkunft">${kl ? klassenChip(kl) : ""}${esc(kat)}</span>` : "";
+  };
   const textZeile = (typ, iso, e) => istEdit(typ, iso, e.id) ? `<li>${eingabe(typ, iso, e.text, e.id)}</li>`
     : `<li><button class="ostext" data-osedit="${typ}" data-iso="${iso}" data-id="${e.id}">${esc(e.text)}</button></li>`;
   const hakenZeile = (typ, iso, e) => istEdit(typ, iso, e.id) ? `<li>${eingabe(typ, iso, e.text, e.id)}</li>`
     : `<li class="oshaken ${e.erledigt ? "erledigt" : ""}"><button class="osrund" data-oshaken="${typ}" data-iso="${iso}" data-id="${e.id}" aria-label="erledigt">${e.erledigt ? "✓" : ""}</button>
-        <button class="ostext" data-osedit="${typ}" data-iso="${iso}" data-id="${e.id}">${esc(e.text)}</button></li>`;
-  // Raster: alle vier Bereiche immer da, damit die Zeilen über die Woche auf einer Höhe liegen.
-  // Handy-Tagesansicht: leere Bereiche weglassen, sie lassen sich unten über kleine Knöpfe anlegen
-  const bereich = (typ, iso, inhalt) => schmal && !inhalt && !istNeu(typ, iso) ? "" : `<div class="osber os-${typ}">
-      <div class="osberkopf"><span>${symbol(OS_SYMBOL[typ])}${OS_BEREICHE[typ].titel}</span><button class="osplus" data-osneu="${typ}" data-iso="${iso}" aria-label="${OS_BEREICHE[typ].titel} hinzufügen">+</button></div>
-      <ul>${inhalt}${istNeu(typ, iso) ? `<li>${eingabe(typ, iso)}</li>` : ""}</ul>
-    </div>`;
-  // Symbol je Bereich, damit er auch ohne Farbe erkennbar ist
-  const KURZ_OS = { termine: "Termin", unterricht: "Sitzung", aufgaben: "Aufgabe", privat: "Privat" };
-  const neuLeiste = (iso) => `<div class="osneuleiste">${Object.keys(KURZ_OS).map((typ) => `<button class="os-${typ}" data-osneu="${typ}" data-iso="${iso}">${symbol(OS_SYMBOL[typ])}${KURZ_OS[typ]}</button>`).join("")}</div>`;
+        <button class="ostext" data-osedit="${typ}" data-iso="${iso}" data-id="${e.id}">${esc(e.text)}${typ === "aufgaben" ? aufgabenHerkunft(e) : ""}</button></li>`;
+  const typen = Object.keys(OS_BEREICHE);
+  const outlookAm = (d) => OS_OUTLOOK.woche === dISO(basis) && OS_OUTLOOK.ev ? kalTermineAm(OS_OUTLOOK.ev, d) : kalTermineAm([], d);
+  const unterrichtAm = (d) => daten.kalender ? stundenAm(d) : [];
+  const zeilenTitel = (typ) => `<div class="oszeile os-${typ}">${symbol(OS_SYMBOL[typ])}<span>${OS_BEREICHE[typ].titel}</span></div>`;
 
-  const tagHtml = (d) => {
-    const iso = dISO(d), fi = freiInfo(iso);
-    const st = daten.kalender ? stundenAm(d) : [];
-    const unterricht = st.map((s) => `<li class="osstunde ${s.info.ausfall ? "ausfall" : ""}"><span>${esc(String(s.nr || s.von))}.</span> ${stundenChip(s)}${stundenThema(s) ? ` <i>${esc(stundenThema(s))}</i>` : ""}</li>`).join("")
-      + (o.sitzungen[iso] || []).map((e) => textZeile("unterricht", iso, e)).join("");
-    const ev = OS_OUTLOOK.woche === dISO(basis) && OS_OUTLOOK.ev ? termineAm(OS_OUTLOOK.ev, d) : [];
-    return `<article class="ostag ${iso === heuteIso ? "heute" : ""} ${fi ? "frei f-" + fi.typ : ""}">
-      <header class="ostagkopf"><span class="ostagname"><b>${TAGE_LANG[wochentag(d) - 1]}</b><span>${kurzDatum(d)}</span></span>
-        ${fi ? `<span class="kfrei">${esc(fi.name)}</span>` : ""}</header>
-      <div class="osinhalt">
-      ${bereich("termine", iso, ev.map((e) =>
-        `<li class="osoutlook"><span class="oszeit">${e.ganztag ? "ganztägig" : esc(e.von) + "–" + esc(e.bis)}</span><span>${esc(e.titel)}${e.ort ? ` <i>${esc(e.ort)}</i>` : ""}</span></li>`).join("")
-        + (o.termine[iso] || []).map((e) => textZeile("termine", iso, e)).join(""))}
-      ${bereich("unterricht", iso, unterricht)}
-      ${bereich("aufgaben", iso, osTodosAm(iso).map((t) => hakenZeile("aufgaben", iso, t)).join(""))}
-      ${bereich("privat", iso, (o.privat[iso] || []).map((e) => hakenZeile("privat", iso, e)).join(""))}
-      </div>
-      ${schmal ? neuLeiste(iso) : ""}
-    </article>`;
+  // Einträge eines Feldes; Unterrichtsstunden öffnen die echte Stunde
+  const eintraege = {
+    termine: (d, iso) => outlookAm(d).map((e) => {
+      const attr = gespAttribut(e), tag = attr ? "button" : "div";
+      return `<li><${tag} class="osoutlook" ${attr} ${attr ? `title="${e.gespraech ? "Protokoll öffnen" : "Gespräch protokollieren"}"` : ""}><span class="oszeit">${e.ganztag ? "ganztägig" : esc(gespZeit(e))}</span><span>${e.gespraech ? "💬 " : ""}${esc(e.titel)}${e.ort ? ` <i>${esc(e.ort)}</i>` : ""}</span></${tag}></li>`;
+    }).join("")
+      + (o.termine[iso] || []).map((e) => textZeile("termine", iso, e)).join(""),
+    unterricht: (d, iso) => unterrichtAm(d).map((s) =>
+      `<li><button class="osstunde ${s.info.ausfall ? "ausfall" : ""}" data-osstunde="${esc(s.key)}" data-iso="${iso}" title="Stunde öffnen"><span class="osnr">${esc(String(s.nr || s.von))}.</span> ${stundenChip(s)}${stundenThema(s) ? ` <i>${esc(stundenThema(s))}</i>` : ""}</button></li>`).join("")
+      + (o.sitzungen[iso] || []).map((e) => textZeile("unterricht", iso, e)).join(""),
+    aufgaben: (d, iso) => osTodosAm(iso).map((t) => hakenZeile("aufgaben", iso, t)).join(""),
+    privat: (d, iso) => (o.privat[iso] || []).map((e) => hakenZeile("privat", iso, e)).join("")
+  };
+  // Ein Klick auf eine freie Stelle des Feldes legt dort etwas Neues an
+  const feld = (typ, d) => {
+    const iso = dISO(d), inhalt = eintraege[typ](d, iso);
+    return `<div class="osfeld os-${typ} ${iso === heuteIso ? "heute" : ""}" data-osfeld="${typ}" data-iso="${iso}" tabindex="0" role="group"
+      aria-label="${OS_BEREICHE[typ].titel}, ${TAGE_LANG[wochentag(d) - 1]}: Eingabetaste legt einen Eintrag an">${inhalt || istNeu(typ, iso)
+      ? `<ul>${inhalt}${istNeu(typ, iso) ? `<li>${eingabe(typ, iso)}</li>` : ""}</ul>` : ""}${istNeu(typ, iso) ? "" : `<span class="osleer">Eintragen …</span>`}</div>`;
   };
 
-  // Handy: schmale Spalte zum Überblicken, Antippen wählt den Tag
+  // Handy: Raster nur zum Überblicken, Antippen wählt den Tag
   const wochenTage = tage.map(dISO);
   if (!wochenTage.includes(ansicht.osTag)) ansicht.osTag = wochenTage.includes(heuteIso) ? heuteIso : wochenTage[0];
-  const spalteHtml = (d) => {
-    const iso = dISO(d), fi = freiInfo(iso);
-    const ev = OS_OUTLOOK.woche === dISO(basis) && OS_OUTLOOK.ev ? termineAm(OS_OUTLOOK.ev, d) : [];
-    const chip = (typ, text, vor = "", kl = "") => `<span class="oschip os-${typ} ${kl}">${vor ? `<small>${esc(vor)}</small>` : ""}${esc(text)}</span>`;
-    const zellen = {
-      termine: ev.map((e) => chip("termine", e.titel, e.ganztag ? "" : e.von)).join("") + (o.termine[iso] || []).map((e) => chip("termine", e.text)).join(""),
-      unterricht: (daten.kalender ? stundenAm(d) : []).map((s) => chip("unterricht", stundenName(s), String(s.nr || s.von) + ".", (s.info.ausfall ? "weg " : "") + klassenFarbKlasse(klasseVon(s.klasseId)))).join("")
-        + (o.sitzungen[iso] || []).map((e) => chip("unterricht", e.text)).join(""),
-      aufgaben: osTodosAm(iso).map((t) => chip("aufgaben", t.text, "", t.erledigt ? "weg" : "")).join(""),
-      privat: (o.privat[iso] || []).map((e) => chip("privat", e.text, "", e.erledigt ? "weg" : "")).join("")
-    };
-    return `<div role="button" tabindex="0" class="osspalte ${iso === heuteIso ? "heute" : ""} ${iso === ansicht.osTag ? "gewaehlt" : ""} ${fi ? "f-" + fi.typ : ""}" data-ostag="${iso}" aria-pressed="${iso === ansicht.osTag}">
-      <span class="osspkopf"><b>${TAGE_LANG[wochentag(d) - 1].slice(0, 2)}</b><span>${d.getDate()}.${d.getMonth() + 1}.</span>${fi ? `<span class="osspfrei">${esc(fi.name)}</span>` : ""}</span>
-      ${Object.keys(zellen).map((typ) => `<span class="oszelle os-${typ} ${zellen[typ] ? "" : "leer"}">${zellen[typ] ? symbol(OS_SYMBOL[typ]) : ""}${zellen[typ]}</span>`).join("")}</div>`;
+  const chip = (text, vor = "", kl = "") => `<span class="oschip ${kl}">${vor ? `<small>${esc(vor)}</small>` : ""}${esc(text)}</span>`;
+  const kurz = {
+    termine: (d, iso) => outlookAm(d).map((e) => chip(e.titel, e.ganztag ? "" : e.von)).join("") + (o.termine[iso] || []).map((e) => chip(e.text)).join(""),
+    unterricht: (d, iso) => unterrichtAm(d).map((s) => chip(stundenName(s), String(s.nr || s.von) + ".", "stunde " + (s.info.ausfall ? "weg " : "") + klassenFarbKlasse(klasseVon(s.klasseId)))).join("")
+      + (o.sitzungen[iso] || []).map((e) => chip(e.text)).join(""),
+    aufgaben: (d, iso) => osTodosAm(iso).map((t) => chip(t.text, "", t.erledigt ? "weg" : "")).join(""),
+    privat: (d, iso) => (o.privat[iso] || []).map((e) => chip(e.text, "", e.erledigt ? "weg" : "")).join("")
   };
+  const kurzFeld = (typ, d) => {
+    const iso = dISO(d);
+    return `<div class="osfeld kurz os-${typ} ${iso === ansicht.osTag ? "gewaehlt" : ""}" data-ostag="${iso}">${kurz[typ](d, iso)}</div>`;
+  };
+  const tagKopf = (d) => {
+    const iso = dISO(d), fi = freiInfo(iso), name = TAGE_LANG[wochentag(d) - 1];
+    const innen = `<b>${name.slice(0, 2)}${schmal ? "" : `<i class="oslang">${name.slice(2)}</i>`}</b><span>${schmal ? `${d.getDate()}.` : kurzDatum(d)}</span>${fi && !schmal ? `<span class="osfrei">${esc(kurzName(fi.name))}</span>` : ""}`, tipp = fi ? `title="${esc(fi.name)}"` : "";
+    const klasse = `oskopf ${iso === heuteIso ? "heute" : ""} ${fi ? "frei" : ""}`;
+    return schmal ? `<button class="${klasse} ${iso === ansicht.osTag ? "gewaehlt" : ""}" data-ostag="${iso}" aria-pressed="${iso === ansicht.osTag}" ${tipp}>${innen}</button>` : `<div class="${klasse}" ${tipp}>${innen}</div>`;
+  };
+  const wahl = ausISO(ansicht.osTag);
 
   v.innerHTML = `
     <div class="kalkopf">
@@ -112,32 +118,57 @@ function renderOberstufe(v) {
       <button class="kpfeil" id="osVor" aria-label="nächste Woche">›</button>
     </div>
     ${OS_OUTLOOK.woche === dISO(basis) && OS_OUTLOOK.status ? `<div class="hinweis osstatus">${esc(OS_OUTLOOK.status)}</div>` : ""}
-    ${offenFrueher.length ? `<button class="osoffen" id="osOffen">${offenFrueher.length} offene Aufgabe${offenFrueher.length === 1 ? "" : "n"} aus früheren Wochen ›</button>` : ""}
-    <div id="osInhalt" class="oswoche ${schmal ? "schmal" : "breit"}">${tage.map(schmal ? spalteHtml : tagHtml).join("")}</div>
-    ${schmal ? `<div class="osdetail">${tagHtml(ausISO(ansicht.osTag))}</div>` : ""}`;
-
+    ${offenFrueher.length || ohneDatum.length ? `<button class="osoffen ${offenFrueher.length ? "" : "ruhig"}" id="osOffen">Offen in To Do: ${[offenFrueher.length ? `${offenFrueher.length} aus früheren Wochen` : "", ohneDatum.length ? `${ohneDatum.length} ohne Datum` : ""].filter(Boolean).join(" · ")} ›</button>` : ""}
+    <div id="osInhalt" class="osraster ${schmal ? "schmal" : ""}">${schmal ? "" : "<div></div>"}${tage.map(tagKopf).join("")}
+      ${typen.map((typ) => zeilenTitel(typ) + tage.map((d) => (schmal ? kurzFeld : feld)(typ, d)).join("")).join("")}</div>
+    ${schmal ? `<section class="osdetail"><h2>${TAGE_LANG[wochentag(wahl) - 1]}, ${kurzDatum(wahl)}${freiInfo(ansicht.osTag) ? ` · ${esc(freiInfo(ansicht.osTag).name)}` : ""}</h2>
+      ${typen.map((typ) => zeilenTitel(typ) + feld(typ, wahl)).join("")}</section>` : ""}`;
   const neuZeichnen = () => renderOberstufe(v);
   const woche = (r) => { ansicht.osWoche = dISO(plusTage(basis, 7 * r)); ansicht.osEdit = ansicht.osNeu = null; neuZeichnen(); };
   $("#osZur").onclick = () => woche(-1);
   $("#osVor").onclick = () => woche(1);
   $("#osHeute").onclick = () => { ansicht.osWoche = ansicht.osTag = null; ansicht.osEdit = ansicht.osNeu = null; neuZeichnen(); };
-  if ($("#osOffen")) $("#osOffen").onclick = () => { ansicht.todoKat = "oberstufe"; ansicht.todoKlasse = ""; ansicht.todoEdit = null; aktTab = "todo"; render(); scrollTo(0, 0); };
+  if ($("#osOffen")) $("#osOffen").onclick = () => { ansicht.todoKat = ""; ansicht.todoKlasse = ""; ansicht.todoEdit = null; aktTab = "todo"; render(); scrollTo(0, 0); };
   if (typeof wischenEinrichten === "function" && !edit && !neu) wischenEinrichten($("#osInhalt"), woche);
 
   const liste = (typ, iso) => typ === "termine" ? (o.termine[iso] = o.termine[iso] || []) : typ === "unterricht" ? (o.sitzungen[iso] = o.sitzungen[iso] || []) : (o.privat[iso] = o.privat[iso] || []);
   const finden = (typ, iso, id) => typ === "aufgaben" ? todos().find((t) => t.id === id) : liste(typ, iso).find((e) => e.id === id);
-  v.querySelectorAll("[data-ostag]").forEach((b) => (b.onclick = () => { ansicht.osTag = b.dataset.ostag; ansicht.osEdit = ansicht.osNeu = null; neuZeichnen(); }));
-  v.querySelectorAll("[data-ostag]").forEach((b) => (b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } }));
-  v.querySelectorAll("[data-osneu]").forEach((b) => (b.onclick = () => { ansicht.osNeu = { typ: b.dataset.osneu, iso: b.dataset.iso }; ansicht.osEdit = null; neuZeichnen(); }));
-  v.querySelectorAll("[data-osedit]").forEach((b) => (b.onclick = () => { ansicht.osEdit = { typ: b.dataset.osedit, iso: b.dataset.iso, id: b.dataset.id }; ansicht.osNeu = null; neuZeichnen(); }));
+  v.querySelectorAll("[data-ostag]").forEach((b) => (b.onclick = () => { ansicht.osTag = b.dataset.ostag; offenesSichern(); ansicht.osEdit = ansicht.osNeu = null; neuZeichnen(); }));
+  const ablegen = (typ, iso, id, text) => {
+    if (id) finden(typ, iso, id).text = text;
+    else if (typ === "aufgaben") todos().unshift({ id: uid(), text, faellig: iso, kategorie: osKategorie(), erledigt: false, angelegt: new Date().toISOString() });
+    else liste(typ, iso).push({ id: uid(), text, erledigt: false });
+    speichern();
+  };
+  // Wer mitten im Schreiben woanders hinklickt, verliert den Text nicht
+  const offenesSichern = () => {
+    const i = v.querySelector(".oseingabe input"), text = i ? i.value.trim() : "";
+    if (text && i.value !== i.defaultValue) ablegen(i.dataset.oseing, i.dataset.iso, i.dataset.id, text);
+  };
+  v.querySelectorAll("[data-osfeld]").forEach((f) => {
+    const anlegen = () => {
+      if (istNeu(f.dataset.osfeld, f.dataset.iso)) return $(".oseingabe input", f).focus();
+      offenesSichern();
+      ansicht.osNeu = { typ: f.dataset.osfeld, iso: f.dataset.iso }; ansicht.osEdit = null; neuZeichnen();
+    };
+    f.onclick = (e) => { if (!e.target.closest("button, a, .oseingabe")) anlegen(); };
+    f.onkeydown = (e) => { if (e.target === f && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); anlegen(); } };
+  });
+  // Gespräche und Termine öffnen das Protokoll
+  gespBinden(v);
+  v.querySelectorAll("[data-gesp], [data-termin]").forEach((b) => { const auf = b.onclick; b.onclick = () => { offenesSichern(); ansicht.osEdit = ansicht.osNeu = null; auf(); }; });
+  v.querySelectorAll("[data-osstunde]").forEach((b) => (b.onclick = () => {
+    offenesSichern(); ansicht.osEdit = ansicht.osNeu = null;
+    ansicht.kalSeite = { stunde: b.dataset.osstunde, datum: b.dataset.iso }; ansicht.kalRueck = "__oberstufe";
+    aktTab = "kalender"; aktKlasse = null; render(); scrollTo(0, 0);
+  }));
+  v.querySelectorAll("[data-osedit]").forEach((b) => (b.onclick = () => { offenesSichern(); ansicht.osEdit = { typ: b.dataset.osedit, iso: b.dataset.iso, id: b.dataset.id }; ansicht.osNeu = null; neuZeichnen(); }));
   v.querySelectorAll("[data-osabbr]").forEach((b) => (b.onclick = () => { ansicht.osEdit = ansicht.osNeu = null; neuZeichnen(); }));
   const speichernEintrag = (typ, iso, id, text) => {
     if (!text) return toast("Bitte einen Text eingeben.");
-    if (id) { finden(typ, iso, id).text = text; ansicht.osEdit = null; }
-    else if (typ === "aufgaben") todos().unshift({ id: uid(), text, faellig: iso, kategorie: osKategorie(), erledigt: false, angelegt: new Date().toISOString() });
-    else liste(typ, iso).push({ id: uid(), text, erledigt: false });
-    speichern(); neuZeichnen();
-    if (!id) { const n = v.querySelector(`[data-oseing="${typ}"][data-iso="${iso}"]`); if (n) n.focus(); }
+    ablegen(typ, iso, id, text);
+    if (id) ansicht.osEdit = null;
+    neuZeichnen();
   };
   v.querySelectorAll("[data-osok]").forEach((b) => (b.onclick = () => {
     const inp = b.closest(".oseingabe").querySelector("input");
@@ -154,13 +185,14 @@ function renderOberstufe(v) {
     ansicht.osEdit = null; speichern(); neuZeichnen();
   }));
   v.querySelectorAll("[data-oshaken]").forEach((b) => (b.onclick = () => {
+    offenesSichern(); ansicht.osEdit = ansicht.osNeu = null;
     const e = finden(b.dataset.oshaken, b.dataset.iso, b.dataset.id);
     e.erledigt = !e.erledigt;
     if (b.dataset.oshaken === "aufgaben") e.erledigtAm = e.erledigt ? new Date().toISOString() : undefined;
     speichern(); neuZeichnen();
   }));
   const f = v.querySelector(".oseingabe input");
-  if (f) { f.focus(); f.closest(".ostag").scrollIntoView({ block: "nearest" }); }
+  if (f) { f.focus(); f.closest(".osfeld").scrollIntoView({ block: "nearest" }); }
 
   // Termine aus dem Outlook-Kalender einfügen
   const wocheIso = dISO(basis);

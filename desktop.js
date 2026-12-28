@@ -2,7 +2,7 @@
 // Am Handy bleibt alles wie bisher. In den Einstellungen lässt sich die klassische Ansicht zurückholen.
 "use strict";
 
-const APP_VERSION_V17 = "1.9.0";
+const APP_VERSION_V17 = "1.9.1";
 const PC_BREITE = matchMedia("(min-width: 1000px)");
 const PC_SCHLUESSEL = "lehrerapp.pcansicht";
 function pcAnsichtWahl() { try { return localStorage.getItem(PC_SCHLUESSEL) || "neu"; } catch { return "neu"; } }
@@ -11,6 +11,66 @@ const istPC = () => PC_BREITE.matches && pcAnsichtWahl() !== "klassisch";
 
 // ---------- Seitenleiste ----------
 const PC_NAV = [["start", "Übersicht"], ["unterricht", "Unterricht"], ["kalender", "Kalender"], ["klassen", "Klassen"], ["todo", "To Do"], ["gespraeche", "Gespräche"], ["ideen", "Ideenspeicher"], ["oberstufe", "Oberstufe"], ["lehrplan", "Lehrplan"]];
+// Eigene Reihenfolge der Bereiche (daten.navReihe, gilt auf allen PCs); neue Bereiche kommen ans Ende
+function pcNavReihe() {
+  const alle = PC_NAV.map(([id]) => id), eigene = (daten.navReihe || []).filter((id) => alle.includes(id));
+  return [...new Set([...eigene, ...alle])];
+}
+const pcNavStand = () => [...document.querySelectorAll(".pcliste [data-pcziel]")].map((b) => b.dataset.pcziel);
+function pcNavOrdnen() {
+  const liste = $(".pcliste"), soll = pcNavReihe();
+  if (!liste || $(".zieht", liste) || pcNavStand().join() === soll.join()) return;
+  soll.forEach((id) => liste.appendChild($(`[data-pcziel="${id}"]`, liste)));
+}
+function pcNavMerken() {
+  const neu = pcNavStand();
+  if (neu.join() === pcNavReihe().join()) return;
+  if (neu.join() === PC_NAV.map(([id]) => id).join()) delete daten.navReihe; else daten.navReihe = neu;
+  speichern();
+}
+// Ziehen mit Maus, Stift oder Finger; mit der Tastatur Alt + Pfeil hoch/runter
+function pcNavZiehen(b) {
+  let startY = 0, griff = 0, zeiger = null, zieht = false, gezogen = false;
+  const ende = (behalten) => {
+    if (zeiger === null) return;
+    zeiger = null;
+    if (!zieht) return;
+    zieht = false; b.classList.remove("zieht"); b.style.transform = "";
+    if (behalten) pcNavMerken(); else pcNavOrdnen();
+    gezogen = true; setTimeout(() => (gezogen = false), 0);   // der Klick direkt nach dem Loslassen öffnet nichts
+  };
+  b.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    zeiger = e.pointerId; startY = e.clientY; griff = e.clientY - b.getBoundingClientRect().top;
+    b.setPointerCapture(zeiger);   // gleich beim Drücken, sonst geht eine schnelle Bewegung verloren
+  });
+  b.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== zeiger) return;
+    if (!zieht) {
+      if (Math.abs(e.clientY - startY) < 6) return;
+      zieht = true; b.classList.add("zieht");
+    }
+    // Verschoben werden die Nachbarn, das gezogene Symbol bleibt im Baum an seiner Stelle
+    b.style.transform = "";
+    const oben = e.clientY - griff, mitte = oben + b.offsetHeight / 2;
+    for (let v = b.previousElementSibling; v && mitte < v.getBoundingClientRect().bottom - v.offsetHeight / 2; v = b.previousElementSibling) b.after(v);
+    for (let n = b.nextElementSibling; n && mitte > n.getBoundingClientRect().top + n.offsetHeight / 2; n = b.nextElementSibling) b.before(n);
+    const liste = b.parentElement.getBoundingClientRect();
+    const y = Math.min(Math.max(oben, liste.top), liste.bottom - b.offsetHeight);
+    b.style.transform = `translateY(${y - b.getBoundingClientRect().top}px)`;
+  });
+  b.addEventListener("pointerup", () => ende(true));
+  b.addEventListener("pointercancel", () => ende(false));
+  b.addEventListener("click", (e) => { if (gezogen) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  b.addEventListener("keydown", (e) => {
+    if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    const hoch = e.key === "ArrowUp", nachbar = hoch ? b.previousElementSibling : b.nextElementSibling;
+    if (!nachbar) return;
+    if (hoch) b.after(nachbar); else b.before(nachbar);
+    pcNavMerken();
+  });
+}
 // Zugeklappt bleiben nur die Symbole stehen; die Wahl merkt sich das Gerät
 const PC_LEISTE = "lehrerapp.seitenleisteZu";
 const pcLeisteZu = () => lsGet(PC_LEISTE, false) === true;
@@ -23,7 +83,7 @@ function pcLeisteStand() {
   const k = $("#pcKlappen", nav), text = zu ? "Seitenleiste aufklappen" : "Seitenleiste zuklappen";
   k.title = text; k.setAttribute("aria-label", text); k.setAttribute("aria-expanded", String(!zu));
   // Zugeklappt nennt der Mauszeiger-Hinweis den Bereich
-  nav.querySelectorAll("[data-pcziel]").forEach((b) => (b.title = zu ? b.querySelector("span").textContent : ""));
+  nav.querySelectorAll("[data-pcziel]").forEach((b) => (b.title = zu ? b.querySelector("span").textContent : b.closest(".pcliste") ? "Zum Verschieben ziehen" : ""));
 }
 function pcLeisteKlappen(zu) { lsSet(PC_LEISTE, zu); pcLeisteStand(); }
 function pcRahmen() {
@@ -38,10 +98,11 @@ function pcRahmen() {
     </aside>`);
     nav = $("#pcnav");
     nav.querySelectorAll("[data-pcziel]").forEach((b) => (b.onclick = () => zeigeTab(b.dataset.pcziel)));
+    nav.querySelectorAll(".pcliste [data-pcziel]").forEach(pcNavZiehen);
     $("#pcKlappen", nav).onclick = () => pcLeisteKlappen(!pcLeisteZu());
     $("#pcKontoAuf", nav).onclick = () => { pcLeisteKlappen(false); $("#pcKonto button")?.focus(); };
   }
-  pcLeisteStand();
+  pcLeisteStand(); pcNavOrdnen();
   // Anmeldung und Abgleich-Status wandern in die Seitenleiste
   const konto = $("#account");
   if (an && konto.parentElement.id !== "pcKonto") $("#pcKonto").appendChild(konto);
@@ -293,9 +354,12 @@ renderEinstellungen = function (v) {
     <div class="segment breit pcwahl">${[["neu", "Neu mit Seitenleiste"], ["klassisch", "Klassisch"]].map(([w, t]) =>
       `<button data-pcansicht="${w}" class="${w === akt ? "aktiv" : ""}">${t}</button>`).join("")}</div>
     <div class="hinweis">Gilt nur für breite Bildschirme (ab 1000 px) auf diesem Gerät. „Klassisch“ zeigt die App wie bis Version 1.6.</div>
+    <div class="hinweis" style="margin-top:8px">Die Symbole der Seitenleiste kannst du mit gedrückter Maustaste verschieben.</div>
+    ${daten.navReihe ? `<button class="klein" id="pcReiheWeg" style="margin-top:8px">Ursprüngliche Reihenfolge</button>` : ""}
   </div>`;
   const erste = v.querySelector(":scope > .karte");
   if (erste) erste.insertAdjacentHTML("afterend", karte); else v.insertAdjacentHTML("afterbegin", karte);
+  if ($("#pcReiheWeg", v)) $("#pcReiheWeg", v).onclick = () => { delete daten.navReihe; speichern(); toast("Reihenfolge zurückgesetzt"); render(); };
   v.querySelectorAll("button[data-pcansicht]").forEach((b) => (b.onclick = () => {
     pcAnsichtSetzen(b.dataset.pcansicht);
     toast(b.dataset.pcansicht === "klassisch" ? "Klassische Ansicht" : "Neue PC-Ansicht");

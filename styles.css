@@ -856,6 +856,10 @@ button.kev[data-gesp], button.kev[data-termin], button.pczeile { cursor: pointer
 .gergebnis { min-height: 90px; }
 .gwann { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 16px; }
 
+/* v1.9.1: Bereiche in der Seitenleiste verschieben */
+.pcliste button[data-pcziel] { touch-action: none; user-select: none; }
+.pcliste button[data-pcziel].zieht { position: relative; z-index: 1; background: var(--haupt); color: var(--f-weiss); box-shadow: 0 0 0 2px var(--f-akzent); cursor: grabbing; }
+
 /* v1.7.2: Seitenleiste zuklappen – es bleiben nur die Symbole */
 .pcklappen { display: grid; place-items: center; width: 36px; height: 36px; flex: none; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--k-blau); cursor: pointer; }
 .pcklappen:hover { background: rgba(255,255,255,.08); color: var(--f-weiss); }

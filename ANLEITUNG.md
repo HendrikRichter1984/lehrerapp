@@ -91,4 +91,5 @@ Die App aktualisiert sich beim nächsten Öffnen. Deine Daten bleiben erhalten.
 Auf breiten Bildschirmen (ab 1000 px, z. B. Surface) zeigt die App links eine Seitenleiste, als Startseite eine Übersicht
 (heutiger Unterricht, Aufgaben, Woche, kleiner Monatskalender) und Klassen zweispaltig: links die Stunden, rechts Planung, Schüler oder Lehrplan.
 Die Seitenleiste lässt sich oben über das Symbol neben „LehrerApp“ zuklappen; dann bleiben nur die Symbole stehen.
+Die Reihenfolge der Bereiche änderst du, indem du ein Symbol mit gedrückter Maustaste nach oben oder unten ziehst.
 Am Handy bleibt alles wie bisher. Zurück zur alten Darstellung: **Einstellungen → Ansicht am PC → Klassisch**.

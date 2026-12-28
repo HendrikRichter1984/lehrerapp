@@ -676,6 +676,8 @@ function renderEinstellungen(v) {
 document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => zeigeTab(b.dataset.tab)));
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
 (async () => {
+  // Erst zeichnen, wenn alle Programmteile geladen sind; sonst fehlen Seitenleiste und neuere Bereiche
+  if (document.readyState === "loading") await new Promise((ok) => document.addEventListener("DOMContentLoaded", ok, { once: true }));
   await redirectVerarbeiten();
   try { await ladeLehrplaene(); }
   catch (e) { $("#view").innerHTML = `<div class="karte leer">${esc(e.message)}</div>`; return; }

@@ -809,6 +809,8 @@ button.osoutlook:hover { text-decoration: underline; }
 .ideelampe { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--fehler); color: var(--auf-fehler); animation: ideepuls 1.4s ease-in-out infinite; }
 .ideelampe .sym { width: 42px; height: 42px; }
 .ideezeit { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ideezeit.klein { font-size: 16px; font-weight: 400; color: var(--nebentext); }
+.ideediktat { width: 100%; box-sizing: border-box; min-height: 72px; max-height: 32vh; overflow-y: auto; padding: 10px 12px; border-radius: 8px; background: var(--o-aufgaben); color: var(--f-text); text-align: left; overflow-wrap: anywhere; }
 @keyframes ideepuls { 50% { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .ideelampe { animation: none; } }
 .pcraster > .pcmonat { grid-row: span 2; }

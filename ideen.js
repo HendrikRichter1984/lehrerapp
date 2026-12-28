@@ -207,6 +207,73 @@ async function ideeAufnehmen() {
     navigator.wakeLock?.request("screen").then((w) => { if (_tonLaeuft) wach = w; else w.release(); }).catch(() => {});
   } catch (e) { console.warn(e); aufraeumen(); $(".ideeaufnahme")?.remove(); toast("Die Aufnahme konnte nicht gestartet werden.", 5000); }
 }
+// ---------- Diktat: Gesprochenes direkt als Text ----------
+// Nutzt die Spracherkennung des Browsers (Chrome: Google, Edge: Microsoft). Fehlt sie oder fällt sie aus, wird stattdessen der Ton aufgenommen.
+function ideeSprechen() {
+  if (_tonLaeuft) return;
+  const Erkennung = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Erkennung) { toast("Dieser Browser wandelt Sprache nicht in Text um. Der Ton wird aufgenommen.", 5000); return ideeAufnehmen(); }
+  _tonLaeuft = true; tonHalt();
+  const teile = [], d = document.createElement("dialog"), start = Date.now();
+  let satz = "", modus = "an", fehler = "", rek = null, seit = 0, kurze = 0, wach = null, zu = false;
+  const text = () => [...teile, satz].join(" ").replace(/\s+/g, " ").trim();
+  d.className = "ideeaufnahme";
+  d.innerHTML = `<div class="ideelampe" aria-hidden="true">${symbol("mikrofon")}</div><b>Ich höre zu …</b><span class="ideezeit klein">0:00</span>
+    <div class="ideediktat" aria-live="polite"></div>
+    <button class="primary" data-tonfertig>Fertig</button><button data-alston>Lieber als Ton aufnehmen</button><button data-tonweg>Verwerfen</button>
+    <div class="hinweis">Zur Erkennung wird deine Stimme an den Anbieter des Browsers übertragen. Bitte keine Schülernamen nennen.</div>`;
+  const zeigen = () => { const f = $(".ideediktat", d); f.textContent = text(); f.scrollTop = f.scrollHeight; };
+
+  const abschluss = async () => {
+    if (zu) return;
+    zu = true;
+    clearInterval(takt); wach?.release().catch(() => {}); _tonLaeuft = false;
+    const t = text();
+    if (d.open) d.close(); d.remove();
+    if (modus === "verwerfen") return;
+    if (t) IDEE_NEU.text = [IDEE_NEU.text.trim(), t[0].toUpperCase() + t.slice(1)].filter(Boolean).join("\n");
+    if (modus === "ton") {
+      if (fehler) toast("Die Texterkennung ist gerade nicht erreichbar. Der Ton wird aufgenommen.", 5000);
+      return ideeAufnehmen();
+    }
+    if (!t) return toast(modus === "gesperrt" ? "Das Mikrofon ist gesperrt. Bitte in den Browser-Einstellungen für diese Seite erlauben." : "Es wurde nichts verstanden.", 6000);
+    const i = await ideeAnlegen(); if (!i) return;
+    zeigeTab("ideen"); toast("Idee als Text gespeichert"); ansicht.ideeEdit = i.id; render();
+  };
+  const beenden = (m) => {
+    if (modus !== "an") return;
+    modus = m;
+    try { if (m === "speichern") rek.stop(); else rek.abort(); } catch {}
+    setTimeout(abschluss, 2500);   // falls der Browser das Ende nicht meldet
+  };
+  const lauschen = () => {
+    rek = new Erkennung(); seit = Date.now();
+    rek.lang = "de-DE"; rek.interimResults = true;
+    // Android liefert bei durchgehender Erkennung Sätze doppelt; dort Satz für Satz neu starten
+    rek.continuous = !/Android/i.test(navigator.userAgent);
+    rek.onresult = (e) => { satz = Array.from(e.results, (x) => x[0].transcript).join(" "); if (!zu) zeigen(); };
+    rek.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") fehler = e.error; };
+    rek.onend = () => {
+      if (zu) return;
+      if (satz.trim()) teile.push(satz.trim());
+      satz = "";
+      if (modus !== "an") return abschluss();
+      kurze = Date.now() - seit < 400 ? kurze + 1 : 0;
+      if (kurze > 5) fehler = "bricht ab";
+      if (fehler) { modus = fehler === "not-allowed" ? "gesperrt" : "ton"; return abschluss(); }
+      lauschen();                  // nach einer Sprechpause weiter zuhören
+    };
+    try { rek.start(); } catch (e) { console.warn(e); fehler = "start"; modus = "ton"; abschluss(); }
+  };
+  $("[data-tonfertig]", d).onclick = () => beenden("speichern");
+  $("[data-alston]", d).onclick = () => beenden("ton");
+  $("[data-tonweg]", d).onclick = () => beenden("verwerfen");
+  d.onclose = () => beenden("speichern");   // Zurück-Geste und Esc: behalten, nicht verlieren
+  document.body.appendChild(d); d.showModal();
+  const takt = setInterval(() => { const s = (Date.now() - start) / 1000; $(".ideezeit", d).textContent = minSek(s); if (s >= IDEE_MAX_S) beenden("speichern"); }, 250);
+  lauschen();
+  navigator.wakeLock?.request("screen").then((w) => { if (!zu) wach = w; else w.release(); }).catch(() => {});
+}
 // Wiedergabe: immer nur eine Aufnahme gleichzeitig
 const IDEE_TON = { audio: new Audio(), id: null };
 const tonHtml = (t) => `<button class="ideeton" data-ideeton="${esc(t.id)}" data-s="${Number(t.s) || 0}"></button>`;
@@ -273,7 +340,7 @@ function ideeEingabeBinden(el, danach) {
   const dazu = async (dateien) => { if (await ideeBilderDazu(dateien)) { danach(); if (!IDEE_HANDY.matches) $("#ideeText")?.focus(); } };
   $("#ideeDatei", el).onchange = (e) => dazu(e.target.files);
   if ($("#ideeFoto", el)) $("#ideeFoto", el).onclick = ideeFotoAufnehmen;
-  $("#ideeTon", el).onclick = ideeAufnehmen;
+  $("#ideeTon", el).onclick = ideeSprechen;
   el.querySelectorAll("label.btn").forEach((l) => (l.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); l.click(); } }));
   el.querySelectorAll("[data-ideeneuweg]").forEach((b) => (b.onclick = () => { IDEE_NEU.bilder = IDEE_NEU.bilder.filter((x) => x.id !== b.dataset.ideeneuweg); danach(); }));
   neu.ondragover = (e) => { e.preventDefault(); neu.classList.add("ziel"); };
@@ -362,8 +429,8 @@ const _renderStartV19 = renderStart;
 renderStart = function (v) {
   _renderStartV19(v);
   $(".kacheln", v).insertAdjacentHTML("beforeend", `<div class="ideekachel"><button class="kachel kf-ideen" id="iKachel">${symbol("ideen")}<span class="ktname">Ideenspeicher</span><span class="ktinfo">&nbsp;</span></button>
-    <span class="ideeschnell">${IDEE_HANDY.matches ? `<button id="iKamera" aria-label="Foto für den Ideenspeicher aufnehmen">${symbol("kamera")}</button>` : ""}<button id="iTon" aria-label="Sprachnotiz für den Ideenspeicher aufnehmen">${symbol("mikrofon")}</button></span></div>`);
+    <span class="ideeschnell">${IDEE_HANDY.matches ? `<button id="iKamera" aria-label="Foto für den Ideenspeicher aufnehmen">${symbol("kamera")}</button>` : ""}<button id="iTon" aria-label="Idee für den Ideenspeicher einsprechen">${symbol("mikrofon")}</button></span></div>`);
   $("#iKachel", v).onclick = () => zeigeTab("ideen");
   if ($("#iKamera", v)) $("#iKamera", v).onclick = ideeFotoAufnehmen;
-  $("#iTon", v).onclick = ideeAufnehmen;
+  $("#iTon", v).onclick = ideeSprechen;
 };

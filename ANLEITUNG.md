@@ -67,7 +67,8 @@ Hinweis: Im Repository liegen nur die Programmdateien. Deine Daten, Schlüssel u
 - **Gespräche:** *+ Gespräch* hält kurz fest, mit wem, worum es ging und was vereinbart wurde. Outlook-Termine bis heute lassen sich im
   Kalender (Tag oder Woche) antippen und protokollieren. Alle Gespräche stehen auch im Kalender der App, in Outlook wird nichts geändert.
 - **Ideenspeicher:** kurze Ideen als Text, Screenshots (am PC mit Strg+V einfügen), Handyfotos (Kamerasymbol auf der Kachel)
-  und Sprachnotizen bis 5 Minuten (Mikrofonsymbol). Bilder und Aufnahmen liegen als Dateien im App-Ordner
+  und gesprochene Ideen bis 5 Minuten (Mikrofonsymbol), die als Text gespeichert werden. Dafür überträgt der Browser die Stimme
+  an seinen Anbieter (Chrome: Google, Edge: Microsoft). Ohne Texterkennung, z. B. in Firefox, wird der Ton gespeichert. Bilder und Aufnahmen liegen als Dateien im App-Ordner
   deines OneDrive und sind nicht in *Sicherung herunterladen* enthalten.
 - **Lehrplan:** Übersicht beider Fachlehrpläne.
 

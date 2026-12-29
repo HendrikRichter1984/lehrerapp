@@ -120,20 +120,21 @@ renderTodo = function (v) {
       <div class="tdaktion"><span></span><button class="klein" id="tdKatFertig">Fertig</button></div>
     </div>` : ""}
     ${filterKlasse ? `<div class="tdfilterpill">Klasse ${esc(klName(filterKlasse))} <button id="tdKlWeg" aria-label="Filter entfernen">✕</button></div>` : ""}
-    <div class="tdneu ${neuOffen ? "offen" : ""}" id="tdNeu">
-      <div class="tdneuzeile"><span class="tdplus">+</span>${neuOffen ? todoFormularHtml({ klasseId: filterKlasse || undefined, kategorie: filterKat && filterKat !== "__ohne" ? filterKat : undefined }) : `<button class="tdneuknopf" id="tdNeuAuf">Neue Aufgabe</button>`}</div>
-      ${neuOffen ? `<div class="tdaktion"><span></span><button class="klein" id="tdNeuZu">Abbrechen</button><button class="klein primary" id="tdPlus">Hinzufügen</button></div>` : ""}
-    </div>
     ${gruppen || `<div class="tdleer">${offen.length ? "Hier ist nichts offen." : "Alles erledigt."}</div>`}
     ${erledigt.length ? `<details class="tderledigt"><summary>Erledigt <span>${erledigt.length}</span></summary><ul>${erledigt.map(karte).join("")}</ul>
-      <div class="tdaktion"><span></span><button class="klein gefahr" id="tdAufr">Erledigte löschen</button></div></details>` : ""}`;
+      <div class="tdaktion"><span></span><button class="klein gefahr" id="tdAufr">Erledigte löschen</button></div></details>` : ""}
+    ${neuOffen ? `<section class="plusblatt" id="tdNeu" aria-label="Neue Aufgabe"><h3>Neue Aufgabe</h3>
+      ${todoFormularHtml({ klasseId: filterKlasse || undefined, kategorie: filterKat && filterKat !== "__ohne" ? filterKat : undefined })}
+      <div class="tdaktion"><span></span><button class="klein" id="tdNeuZu">Abbrechen</button><button class="klein primary" id="tdPlus">Hinzufügen</button></div></section>`
+    : plusKnopfHtml("tdNeuAuf", "Neue Aufgabe")}`;
 
   if ($("#tdNeuAuf")) $("#tdNeuAuf").onclick = () => { ansicht.todoNeuOffen = true; renderTodo(v); $(".tfText", $("#tdNeu")).focus(); };
-  if ($("#tdNeuZu")) $("#tdNeuZu").onclick = () => { ansicht.todoNeuOffen = false; renderTodo(v); };
+  const neuZu = () => { ansicht.todoNeuOffen = false; renderTodo(v); $("#tdNeuAuf").focus(); navPruefen(); };
+  if (neuOffen) { $("#tdNeuZu").onclick = neuZu; blattEsc($("#tdNeu"), neuZu); }
   const hinzufuegen = () => {
     const w = todoFormularLesen($("#tdNeu")); if (!w.text) return toast("Bitte eine Aufgabe eingeben.");
     liste.unshift({ id: uid(), ...w, erledigt: false, angelegt: new Date().toISOString() });
-    speichern(); renderTodo(v); $(".tfText", $("#tdNeu")).focus();
+    speichern(); toast("Aufgabe hinzugefügt"); neuZu();
   };
   if ($("#tdPlus")) { $("#tdPlus").onclick = hinzufuegen; $(".tfText", $("#tdNeu")).onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); hinzufuegen(); } }; }
   if ($("#tdKlWeg")) $("#tdKlWeg").onclick = () => { ansicht.todoKlasse = ""; renderTodo(v); };

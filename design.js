@@ -27,3 +27,8 @@ renderEinstellungen = function (v) {
     v.querySelectorAll("button[data-design]").forEach((x) => x.classList.toggle("aktiv", x === b));
   }));
 };
+
+// ---------- Plus-Knopf unten rechts (To Do, Gespräche, Ideenspeicher) ----------
+const plusKnopfHtml = (id, text) => `<button class="plusknopf" id="${id}" aria-label="${text}" title="${text}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
+// Esc schließt das Eingabeblatt
+function blattEsc(el, zu) { el.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); zu(); } }); }

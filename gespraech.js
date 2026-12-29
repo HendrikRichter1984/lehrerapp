@@ -107,9 +107,9 @@ function renderGespraech(v) {
 function renderGespraeche(v) {
   if (ansicht.gespSeite) return renderGespraech(v);
   v.innerHTML = `
-    <div class="gkopf"><button class="primary" id="gNeu">+ Gespräch</button>
-      ${gespraeche().length ? `<input type="search" id="gSuche" placeholder="Suchen …" aria-label="Gespräche durchsuchen" value="${esc(ansicht.gespSuche || "")}">` : ""}</div>
-    <div id="gListe"></div>`;
+    ${gespraeche().length ? `<div class="gkopf"><input type="search" id="gSuche" placeholder="Suchen …" aria-label="Gespräche durchsuchen" value="${esc(ansicht.gespSuche || "")}"></div>` : ""}
+    <div id="gListe"></div>
+    ${plusKnopfHtml("gNeu", "Neues Gespräch")}`;
   const zeichnen = () => {
     const worte = (ansicht.gespSuche || "").toLowerCase().split(/\s+/).filter(Boolean);
     const passt = (g) => { const t = [g.mit, g.anlass, g.ergebnis, klasseVon(g.klasseId)?.name].join(" ").toLowerCase(); return worte.every((w) => t.includes(w)); };

@@ -64,7 +64,8 @@ Hinweis: Im Repository liegen nur die Programmdateien. Deine Daten, Schlüssel u
 - In der Klasse erscheinen deine OneNote-Seiten. **KI-Zuordnung** → Vorschlag prüfen,
   bei Bedarf anpassen → **Bestätigen**. Nur bestätigte Zuordnungen zählen für die Abdeckung.
 - **Text einfügen:** Stunden ohne OneNote erfassen (oder zum Ausprobieren vor der Microsoft-Einrichtung).
-- **Gespräche:** *+ Gespräch* hält kurz fest, mit wem, worum es ging und was vereinbart wurde. Outlook-Termine bis heute lassen sich im
+- **Neues anlegen:** In *To Do*, *Gespräche* und *Ideenspeicher* öffnet das gelbe Plus unten rechts die Eingabe.
+- **Gespräche:** Das Plus hält kurz fest, mit wem, worum es ging und was vereinbart wurde. Outlook-Termine bis heute lassen sich im
   Kalender (Tag oder Woche) antippen und protokollieren. Alle Gespräche stehen auch im Kalender der App, in Outlook wird nichts geändert.
 - **Ideenspeicher:** kurze Ideen als Text, Screenshots (am PC mit Strg+V einfügen), Handyfotos (Kamerasymbol auf der Kachel)
   und gesprochene Ideen bis 5 Minuten (Mikrofonsymbol), die als Text gespeichert werden. Dafür überträgt der Browser die Stimme

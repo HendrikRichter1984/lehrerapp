@@ -525,13 +525,6 @@ html[data-design="dunkel"] { color-scheme: dark; }
 .tdaktion > span { flex: 1; }
 .tdfilterpill { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 8px 4px 16px; border-radius: var(--radius); background: var(--weich); color: var(--aktiv-text); margin-bottom: 16px; }
 .tdfilterpill button { border: 0; background: none; color: inherit; padding: 0 4px; width: auto; }
-.tdneu { background: var(--karte); border: 1px solid var(--rand); border-radius: var(--radius); padding: 4px 16px; margin-bottom: 24px; }
-.tdneu.offen { padding: 16px 16px; }
-.tdneuzeile { display: flex; align-items: flex-start; gap: 16px; }
-.tdplus { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px dashed var(--nebentext); color: var(--nebentext); display: grid; place-items: center; font-size: 16px; line-height: 1; margin-top: 8px; }
-.tdneu.offen .tdplus { margin-top: 16px; }
-.tdneuknopf { flex: 1; border: 0; background: none; text-align: left; padding: 16px 0; color: var(--nebentext); font-size: 16px; border-radius: 0; }
-.tdneuzeile .todoform { flex: 1; min-width: 0; }
 .todoform .tfText { border: 0; border-bottom: 1px solid var(--rand); border-radius: 0; background: none; padding: 8px 0; font-size: 16px; }
 .todoform .tfText:focus { outline: none; border-bottom-color: var(--aktiv-text); }
 .todoform .tfzeile select, .todoform .tfzeile input[type=date] { font-size: 14px; padding: 8px 8px; border-radius: var(--radius); }
@@ -851,7 +844,6 @@ button.kev[data-gesp], button.kev[data-termin], button.pczeile { cursor: pointer
 .gplus { font-size: 12px; font-weight: 600; color: var(--aktiv-text); white-space: nowrap; }
 .pcmarke-termin.g { background: var(--k-violett); color: var(--k-violett-text); }
 .gkopf { display: flex; gap: 12px; margin-bottom: 16px; }
-.gkopf button { flex: none; }
 .gkopf input { flex: 1; min-width: 0; }
 .gkarte { --kf: var(--kat-violett); }
 .gtext { white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; }
@@ -959,3 +951,17 @@ button.pczeile { cursor: pointer; }
 /* Dunkel: Kacheln und Flächen gedämpft */
 html.pc[data-design="dunkel"] :is(.pctag, .pcmtag).frei { background: var(--f-haupt); color: var(--f-grund); }
 @media (prefers-color-scheme: dark) { html.pc:not([data-design]) :is(.pctag, .pcmtag).frei { background: var(--f-haupt); color: var(--f-grund); } }
+
+/* Plus-Knopf unten rechts und das Eingabeblatt, das er öffnet */
+.plusknopf { position: fixed; right: calc(20px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 8; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: var(--akzent); color: var(--auf-akzent); box-shadow: 0 4px 14px color-mix(in srgb, var(--f-text) 45%, transparent); cursor: pointer; }
+.plusknopf:active { transform: scale(.94); }
+#view:has(> .plusknopf) { padding-bottom: 104px; }   /* der letzte Eintrag bleibt frei */
+#view:has(> .plusblatt) { padding-bottom: 300px; }
+.plusblatt { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; box-sizing: border-box; max-height: 85vh; overflow-y: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--karte); border-top: 3px solid var(--akzent); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px color-mix(in srgb, var(--f-text) 35%, transparent); }
+.plusblatt h3 { margin: 0 0 8px; }
+.blattkopf { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.blattkopf h3 { margin: 0; }
+@media (min-width: 700px) { .plusblatt { left: auto; right: 20px; bottom: 20px; width: 460px; padding-bottom: 16px; border-radius: 16px; } }
+body:has(.plusblatt) .toast { top: 72px; bottom: auto; }   /* Meldungen verdecken sonst die Knöpfe im Blatt */

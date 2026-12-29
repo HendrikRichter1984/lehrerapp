@@ -328,12 +328,12 @@ async function ideeGross(id) {
   d.onclick = () => d.close(); d.onclose = () => d.remove();
   document.body.appendChild(d); d.showModal();
 }
-function ideeEingabeBinden(el, danach) {
+function ideeEingabeBinden(el, danach, fertig = danach) {
   const feld = $("#ideeText", el), neu = $("#ideeNeu", el);
   const hoehe = () => { feld.style.height = "auto"; feld.style.height = feld.scrollHeight + 2 + "px"; };
   hoehe();
   feld.oninput = () => { IDEE_NEU.text = feld.value; hoehe(); };
-  const speichernUndWeiter = async () => { if (await ideeAnlegen()) { toast("Idee gespeichert"); danach(); if (!IDEE_HANDY.matches) $("#ideeText")?.focus(); } };
+  const speichernUndWeiter = async () => { if (await ideeAnlegen()) { toast("Idee gespeichert"); fertig(); if (!IDEE_HANDY.matches) $("#ideeText")?.focus(); } };
   // Am PC speichert die Eingabetaste, mit Umschalt gibt es eine neue Zeile
   feld.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !IDEE_HANDY.matches) { e.preventDefault(); speichernUndWeiter(); } };
   $("#ideeOk", el).onclick = speichernUndWeiter;
@@ -350,19 +350,28 @@ function ideeEingabeBinden(el, danach) {
 }
 // Strg+V nimmt einen Screenshot an, egal wo der Zeiger auf der Seite steht
 document.addEventListener("paste", (e) => {
-  const neu = $("#ideeNeu"), dateien = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/"));
-  if (!neu || !dateien.length || (e.target.closest?.("input, textarea") && e.target.id !== "ideeText")) return;
-  e.preventDefault(); neu._dazu(dateien);
+  let neu = $("#ideeNeu");
+  const dateien = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/"));
+  if (!dateien.length || (!neu && aktTab !== "ideen") || (e.target.closest?.("input, textarea") && e.target.id !== "ideeText")) return;
+  e.preventDefault();
+  if (!neu) { ansicht.ideeNeuOffen = true; renderIdeen($("#view")); navPruefen(); neu = $("#ideeNeu"); }
+  neu._dazu(dateien);
 });
 
 // ---------- Seite ----------
 function renderIdeen(v) {
-  const edit = ansicht.ideeEdit;
-  v.innerHTML = `${ideeEingabeHtml()}
-    ${tokens ? "" : `<div class="hinweis ideeinfo">Ohne Microsoft-Anmeldung bleiben Bilder und Aufnahmen nur auf diesem Gerät.</div>`}
+  const edit = ansicht.ideeEdit, neuOffen = !!ansicht.ideeNeuOffen;
+  v.innerHTML = `${tokens ? "" : `<div class="hinweis ideeinfo">Ohne Microsoft-Anmeldung bleiben Bilder und Aufnahmen nur auf diesem Gerät.</div>`}
     ${ideen().length > 5 ? `<input type="search" class="ideesuche" id="ideeSuche" placeholder="Suchen …" aria-label="Ideen durchsuchen" value="${esc(ansicht.ideeSuche || "")}">` : ""}
-    <div class="ideenliste" id="ideenListe"></div>`;
-  ideeEingabeBinden(v, () => { if (aktTab === "ideen") renderIdeen(v); });   // Bilder brauchen kurz, inzwischen kann eine andere Seite offen sein
+    <div class="ideenliste" id="ideenListe"></div>
+    ${neuOffen ? `<section class="plusblatt" id="ideeBlatt" aria-label="Neue Idee"><div class="blattkopf"><h3>Neue Idee</h3><button class="klein" id="ideeZu">Schließen</button></div>${ideeEingabeHtml()}</section>`
+    : plusKnopfHtml("ideeAuf", "Neue Idee")}`;
+  if (neuOffen) {
+    // Schließen behält Angefangenes bis zum nächsten Öffnen
+    const zu = () => { if (aktTab !== "ideen") return; ansicht.ideeNeuOffen = false; renderIdeen(v); $("#ideeAuf").focus(); navPruefen(); };
+    ideeEingabeBinden(v, () => { if (aktTab === "ideen") renderIdeen(v); }, zu);   // Bilder brauchen kurz, inzwischen kann eine andere Seite offen sein
+    $("#ideeZu", v).onclick = zu; blattEsc($("#ideeBlatt", v), zu);
+  } else $("#ideeAuf", v).onclick = () => { ansicht.ideeNeuOffen = true; renderIdeen(v); $("#ideeText", v).focus(); };
   const liste = $("#ideenListe", v);
   const zeichnen = () => {
     const worte = ideen().length > 5 ? (ansicht.ideeSuche || "").toLowerCase().split(/\s+/).filter(Boolean) : [];
@@ -422,7 +431,7 @@ render = function () {
 };
 const _zeigeTabV19 = zeigeTab;
 zeigeTab = function (tab) {
-  ansicht.ideeEdit = ansicht.ideeEditText = null; ansicht.ideeSuche = "";
+  ansicht.ideeEdit = ansicht.ideeEditText = null; ansicht.ideeSuche = ""; ansicht.ideeNeuOffen = false;
   return _zeigeTabV19(tab);
 };
 const _renderStartV19 = renderStart;
